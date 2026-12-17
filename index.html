@@ -384,6 +384,34 @@
     .divise-list .when{margin-left:0}
   }
 
+  /* ---------- Archivio ---------- */
+  .jump a.sep2{margin-left:0}
+  section#archivio{margin-top:26px;border-top:2px solid var(--ink);padding-top:34px;padding-bottom:12px}
+  .archivio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+  .archivio-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 20px;
+  }
+  .archivio-card h3{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:0}
+  .archivio-card .datebar{margin-top:12px}
+  .archivio-card .datebox b{font-size:15.5px}
+  .archivio-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .archivio-links a{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 15px;
+    border-radius:99px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;
+    font-size:13.5px;font-weight:900;
+  }
+  .archivio-links a:hover{background:var(--ink);color:var(--bg)}
+  .archivio-empty{
+    margin:0;padding:22px 16px;border:1px dashed var(--line);border-radius:13px;
+    background:var(--surface);color:var(--muted);font-size:15.5px;font-weight:800;text-align:center;
+  }
+  @media (max-width:900px){.archivio-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){
+    .archivio-grid{grid-template-columns:1fr}
+    .archivio-card{padding:18px}
+  }
+
   footer{padding:28px 0 44px;color:var(--muted);font-size:13.5px;font-weight:650}
   footer .wrap{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
   footer p{margin:0}
@@ -757,6 +785,7 @@
     <a href="#happymeal">Happy Meal</a>
     <a href="#timeline">Timeline</a>
     <a class="sep" href="#divise">Divise</a>
+    <a class="sep sep2" href="#archivio">Archivio</a>
   </div>
 </nav>
 
@@ -1537,6 +1566,26 @@
         <p class="divise-empty">Niente da ordinare</p>
       </div>
     </div>
+  </section>
+
+  <!-- ===== Archivio ===== -->
+  <section id="archivio">
+    <div class="sec-head">
+      <h2>Archivio</h2>
+    </div>
+    <!-- Campagne finite, card compatta:
+    <div class="archivio-grid">
+      <article class="archivio-card">
+        <h3>Nome campagna</h3>
+        <div class="datebar">
+          <div class="datebox"><span>Entra</span><b>1 gennaio</b></div>
+          <div class="datebox end"><span>Finisce</span><b>31 gennaio</b></div>
+        </div>
+        <div class="archivio-links"><a href="URL-GUIDA" target="_blank" rel="noopener">Guida &#8599;</a></div>
+      </article>
+    </div>
+    -->
+    <p class="archivio-empty">Nessuna campagna archiviata</p>
   </section>
 
 </main>
