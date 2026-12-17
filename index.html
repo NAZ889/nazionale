@@ -60,13 +60,14 @@
     font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
     border:1px solid rgba(255,255,255,.32);padding:7px 12px;border-radius:99px;color:var(--dark-ink);
   }
-  .hero-grid{display:grid;grid-template-columns:1fr 1.55fr;gap:16px;align-items:start}
+  .hero-layout{display:grid;grid-template-columns:minmax(0,1fr) 214px;gap:20px;align-items:start}
+  .hero-grid{display:grid;grid-template-columns:1.08fr 1.42fr;gap:16px;align-items:start}
   .hero-panel{
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
     border-radius:20px;padding:20px 22px 10px;
   }
   .hero-panel h1,.hero-panel h2{
-    font-size:clamp(24px,3vw,30px);font-weight:900;letter-spacing:-.025em;line-height:1.1;
+    font-size:clamp(24px,2.4vw,28px);font-weight:900;letter-spacing:-.025em;line-height:1.1;
     margin:0;display:flex;align-items:center;gap:12px;
   }
   .count{
@@ -100,6 +101,60 @@
     font-size:13.5px;font-weight:800;
   }
   .hero-sources a:hover{border-color:var(--yellow);color:var(--yellow)}
+
+  /* ---------- Header: Organigramma ---------- */
+  .org{border-left:1px solid rgba(255,255,255,.22);padding:8px 0 8px 18px}
+  .org h2{font-size:21px;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
+  .org-btns{display:grid;gap:10px;margin-top:18px}
+  .org-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    min-height:50px;padding:12px 15px;border-radius:14px;text-align:left;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.28);
+    color:var(--dark-ink);font-size:16px;font-weight:900;letter-spacing:-.01em;
+  }
+  .org-btn::after{
+    content:"+";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);
+    font-size:16px;font-weight:900;line-height:1;
+  }
+  .org-btn:hover{border-color:var(--yellow)}
+  .org-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .org-btn[aria-expanded="true"]{background:var(--yellow);border-color:var(--yellow);color:#171a17}
+  .org-btn[aria-expanded="true"]::after{content:"\2212";border-color:rgba(23,26,23,.45)}
+  .org-panel{
+    margin-top:16px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 22px 22px;
+  }
+  .org-panel[hidden]{display:none}
+  .org-panel h3{font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:0 0 16px}
+  .staff-grid{display:grid;gap:22px 28px;align-items:start}
+  .staff-grid.naz{grid-template-columns:repeat(4,1fr)}
+  .staff-grid.prime{grid-template-columns:repeat(3,1fr)}
+  .staff-group.wide{grid-column:span 2}
+  .staff-group.wide .names{columns:2;column-gap:28px}
+  .staff-group.wide .names li{break-inside:avoid;margin-bottom:3px}
+  .role{
+    font-size:11.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--yellow);margin:0 0 7px;line-height:1.35;
+  }
+  .branch .role{margin-top:13px}
+  .branch .role:first-of-type{margin-top:0}
+  .branch h4{font-size:18px;font-weight:900;letter-spacing:-.015em;line-height:1.2;margin:0 0 11px}
+  .names{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:15px;font-weight:650;line-height:1.32}
+  @media (max-width:1020px){
+    .hero-layout{grid-template-columns:1fr}
+    .org{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:18px 0 4px}
+    .org-btns{grid-template-columns:1fr 1fr;margin-top:14px}
+  }
+  @media (max-width:900px){
+    .staff-grid.naz{grid-template-columns:1fr 1fr}
+    .staff-grid.prime{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .org-panel{padding:18px}
+    .staff-grid.prime{grid-template-columns:1fr}
+    .staff-grid{gap:18px 20px}
+  }
 
   nav.jump{
     position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);
@@ -366,6 +421,7 @@
       <span class="updated">Aggiornato: 17 dic 2026</span>
     </div>
 
+    <div class="hero-layout">
     <div class="hero-grid">
       <div class="hero-panel">
         <h1><span class="count">3</span> Campagne in corso</h1>
@@ -417,6 +473,260 @@
             <a class="guide-link" href="https://mcboard.mcdonalds.it/guida-adesioni-happydentino" target="_blank" rel="noopener">Guida HappyDentino &#8599;</a>
           </li>
         </ul>
+      </div>
+    </div>
+
+      <aside class="org" aria-label="Organigramma">
+        <h2>Organigramma</h2>
+        <div class="org-btns">
+          <button type="button" class="org-btn" aria-expanded="false" aria-controls="org-nazionale">Nazionale</button>
+          <button type="button" class="org-btn" aria-expanded="false" aria-controls="org-prime">Prime</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="org-panel" id="org-nazionale" hidden>
+      <h3>Organigramma Nazionale</h3>
+      <div class="staff-grid naz">
+        <div class="staff-group">
+          <h4 class="role">Direttrice</h4>
+          <ul class="names"><li>Gaia D&rsquo;Errico Zenobi</li></ul>
+        </div>
+        <div class="staff-group">
+          <h4 class="role">RDM</h4>
+          <ul class="names">
+            <li>Leonardo Rossi</li>
+            <li>Manuel Cirotti</li>
+            <li>Valentina Locci</li>
+          </ul>
+        </div>
+        <div class="staff-group">
+          <h4 class="role">Manager</h4>
+          <ul class="names"><li>Gabriel Ghimiciu</li></ul>
+        </div>
+        <div class="staff-group">
+          <h4 class="role">Hospitality Lead / GEL Leader / RLS</h4>
+          <ul class="names"><li>Mohammadreza Salehpanah</li></ul>
+        </div>
+        <div class="staff-group">
+          <h4 class="role">Hospitality</h4>
+          <ul class="names">
+            <li>Louenn Luna</li>
+            <li>Ilaria Colizzi</li>
+            <li>Maya Cherchi</li>
+            <li>Cecilia Agr&ograve;</li>
+          </ul>
+        </div>
+        <div class="staff-group">
+          <h4 class="role">McCaf&eacute;</h4>
+          <ul class="names">
+            <li>Beatrice Savina</li>
+            <li>Cristiano Ferrara</li>
+            <li>Francesca Spahi</li>
+            <li>Marco Nunnari</li>
+            <li>Marta Di Pasquale</li>
+            <li>Rocco Ragazzi</li>
+            <li>Timofey Nikiforov</li>
+          </ul>
+        </div>
+        <div class="staff-group wide">
+          <h4 class="role">Crew</h4>
+          <ul class="names">
+            <li>Alessandro Cioccolini</li>
+            <li>Alessia Martino</li>
+            <li>Alweena Jo</li>
+            <li>Antonio Bentivoglio</li>
+            <li>Arman Ahmed</li>
+            <li>Arora Rishi</li>
+            <li>Beatrice D&rsquo;Angelo</li>
+            <li>Christien Ongsansoy</li>
+            <li>Daniele Sacchettoni</li>
+            <li>Diego Desideri</li>
+            <li>Francesca Temperini</li>
+            <li>Fritz Tinumpit</li>
+            <li>Gallie Garcia</li>
+            <li>Giada Ciliento</li>
+            <li>Giorgio Fronda</li>
+            <li>Jeffrey Magsino</li>
+            <li>Kien Giraud</li>
+            <li>Lucas Barrios</li>
+            <li>Martina D&rsquo;Ario</li>
+            <li>Michael Roxas</li>
+            <li>Moreno Maggisano</li>
+            <li>Omaima Chebbi</li>
+            <li>Riccardo Gauzzi</li>
+            <li>Roberto Magsino</li>
+            <li>Roberto Abate</li>
+            <li>Youssouf Plea</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="org-panel" id="org-prime" hidden>
+      <h3>Organigramma Prime</h3>
+      <div class="staff-grid prime">
+        <div class="branch">
+          <h4>Nazionale</h4>
+          <p class="role">Direttrice</p>
+          <ul class="names"><li>Gaia D&rsquo;Errico Zenobi</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Leonardo Rossi</li>
+            <li>Manuel Cirotti</li>
+            <li>Valentina Locci</li>
+            <li>Gabriel Ghimiciu</li>
+          </ul>
+          <p class="role">GEL Leader / RLS</p>
+          <ul class="names"><li>Mohammadreza Salehpanah</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Spagna</h4>
+          <p class="role">Direttore</p>
+          <ul class="names"><li>Roberto Tata</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Desir&eacute; Marchetti</li>
+            <li>Ira Cindy Bethelgrace Tolentino</li>
+            <li>Alessia Zampetti</li>
+            <li>Simona Palombelli</li>
+            <li>Alessia Cau (Manager/RLS)</li>
+            <li>Dajana Cruciani</li>
+            <li>Consuelo Cascioli</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Morena Sorgini</li></ul>
+        </div>
+        <div class="branch">
+          <h4>DLS</h4>
+          <p class="role">Direttrice</p>
+          <ul class="names"><li>Esmeralda Neziri</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Andrea Nanni</li>
+            <li>Giulia Di Falco</li>
+            <li>Jennifer Datinguinoo</li>
+            <li>Mariangela Giacchetti</li>
+            <li>Simone Cerreto</li>
+          </ul>
+        </div>
+        <div class="branch">
+          <h4>Tritone</h4>
+          <p class="role">Direttore</p>
+          <ul class="names"><li>Daniele Verdisco</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Mattia Cogoni</li>
+            <li>Francesca Margutta</li>
+            <li>Kyle &ldquo;Carla&rdquo; Dela Cruz</li>
+            <li>Alma Manzano Villanuova</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Sara Di Nola</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Pio</h4>
+          <p class="role">Direttrice</p>
+          <ul class="names"><li>Angelica Milla</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Lorenzo Belli</li>
+            <li>Giovanni Carosi</li>
+            <li>Evelin Gavilanes</li>
+            <li>Abra Visconti</li>
+          </ul>
+          <p class="role">GEL Leader / RLS</p>
+          <ul class="names"><li>Maida Duque</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Valle</h4>
+          <p class="role">Direttrice</p>
+          <ul class="names"><li>Angelica Milla</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Norlie Arago</li>
+            <li>Alessio Monti</li>
+            <li>Kevin Silang</li>
+            <li>David Quemel</li>
+          </ul>
+          <p class="role">GEL Leader / RLS</p>
+          <ul class="names"><li>Sara Conti</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Palaia</h4>
+          <p class="role">Direttore</p>
+          <ul class="names"><li>Matteo Errico</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Simone Mancini</li>
+            <li>Adriana Sculli</li>
+            <li>Alessio Scrofano</li>
+            <li>Lorenzo Covarelli</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Marzia Ulpiani</li></ul>
+          <p class="role">RLS</p>
+          <ul class="names"><li>Alessia Valerio</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Pisana</h4>
+          <p class="role">Direttore / RLS</p>
+          <ul class="names"><li>Mirco Altobelli</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Valerio Gargiulo</li>
+            <li>Marta Dromedari</li>
+            <li>Iryna Sharhorodska</li>
+            <li>Elisa D&rsquo;Antoni</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Alessia Cirinei</li></ul>
+          <p class="role">Training</p>
+          <ul class="names"><li>Lucia Gemmiti</li></ul>
+        </div>
+        <div class="branch">
+          <h4>Flaminio</h4>
+          <p class="role">Direttore</p>
+          <ul class="names"><li>Eleonora Saba</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Fausto Mosetti</li>
+            <li>Nicoletta Ercoli</li>
+            <li>Kawtar El Qarfad</li>
+            <li>Daniele Carlo Musto</li>
+            <li>Meriam Chebbi</li>
+            <li>Ken De Villa (Manager/RLS)</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Carlos Pettinari</li></ul>
+        </div>
+        <div class="branch">
+          <h4>San Pietro</h4>
+          <p class="role">Direttrice</p>
+          <ul class="names"><li>Sarah Codec&agrave;</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Micol Letizia</li>
+            <li>Daniele Carlomusto</li>
+            <li>Alessio Scrofano</li>
+            <li>Redentor Sawali Aranas</li>
+            <li>Gabriele Mostafa</li>
+          </ul>
+        </div>
+        <div class="branch">
+          <h4>Magliana</h4>
+          <p class="role">Direttore</p>
+          <ul class="names"><li>Mattia Riem</li></ul>
+          <p class="role">Manager</p>
+          <ul class="names">
+            <li>Letizia Cipriani</li>
+            <li>Roberto Vincenzi</li>
+            <li>Francesco Fiordalisi</li>
+            <li>Matteo Fasciolo</li>
+          </ul>
+          <p class="role">GEL Leader</p>
+          <ul class="names"><li>Gianluca Cataldi</li></ul>
+        </div>
       </div>
     </div>
 
@@ -1253,6 +1563,22 @@
         var show = (f === 'all' || card.getAttribute('data-status') === f);
         card.classList.toggle('hidden', !show);
       });
+    });
+  });
+
+  var orgBtns = document.querySelectorAll('.org-btn');
+  orgBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      var wasOpen = btn.getAttribute('aria-expanded') === 'true';
+      orgBtns.forEach(function(b){
+        b.setAttribute('aria-expanded','false');
+        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+      });
+      if (!wasOpen) {
+        btn.setAttribute('aria-expanded','true');
+        panel.hidden = false;
+      }
     });
   });
 })();
