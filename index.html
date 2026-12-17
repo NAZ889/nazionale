@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Campagne Nazionale — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f4f1; --surface:#ffffff; --surface2:#eceee9; --ink:#171a17; --muted:#565f56;
+    --line:#d8dcd2; --red:#c91f18; --red-soft:#fdeceb; --yellow:#ffc72c; --yellow-ink:#5c4300;
+    --green:#0b6b3a; --green-soft:#e4f3e9; --amber:#8a5700; --amber-soft:#fff2d6;
+    --blue:#1757a6; --blue-soft:#e7effa; --dark:#141713; --dark-ink:#f5f6f2;
+    --highlight:#ffe58a; --radius:18px;
+    --shadow:0 1px 2px rgba(20,25,20,.05),0 10px 30px rgba(20,25,20,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101210; --surface:#1a1d1a; --surface2:#232723; --ink:#f1f3ee; --muted:#b3bbb1;
+      --line:#343a34; --red:#ff6a5f; --red-soft:#3a1d1a; --yellow:#ffc72c; --yellow-ink:#ffd95e;
+      --green:#5bd492; --green-soft:#173325; --amber:#f2b84b; --amber-soft:#382b12;
+      --blue:#8dbcf5; --blue-soft:#1b2c44; --dark:#0b0d0b; --dark-ink:#f5f6f2;
+      --highlight:#6d570d;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.38;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  ::selection{background:var(--yellow);color:#171a17}
+  mark{
+    background:var(--highlight);color:inherit;font-weight:900;
+    padding:0 .22em;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  }
+  .action{font-weight:900}
+
+  /* ---------- Passcode gate ---------- */
+  #gate{
+    min-height:100svh;display:flex;align-items:center;justify-content:center;
+    padding:24px 18px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(560px 320px at 85% -60px, rgba(255,199,44,.35), transparent 65%),
+      radial-gradient(520px 340px at -80px 105%, rgba(210,38,30,.20), transparent 65%),
+      var(--bg);
+  }
+  .gate-card{
+    width:min(420px,100%);background:var(--surface);border:1px solid var(--line);
+    border-radius:24px;box-shadow:var(--shadow);padding:34px 28px 28px;text-align:left;
+  }
+  .gate-mark{display:flex;gap:6px;margin-bottom:22px}
+  .gate-mark i{display:block;height:8px;border-radius:99px}
+  .gate-mark i:nth-child(1){width:44px;background:var(--red)}
+  .gate-mark i:nth-child(2){width:22px;background:var(--yellow)}
+  .gate-mark i:nth-child(3){width:10px;background:var(--green)}
+  .gate-card h1{font-size:34px;line-height:1.02;font-weight:900;letter-spacing:-.025em;margin:0 0 12px}
+  .gate-scope{margin:0 0 24px;color:var(--muted);font-size:16px;font-weight:700;line-height:1.45}
+  .gate-scope span{display:block}
+  .gate-card label{display:block;font-size:13px;font-weight:800;margin-bottom:8px}
+  .gate-row{display:flex;gap:10px}
+  .gate-row input{
+    flex:1;min-width:0;min-height:52px;padding:12px 14px;border-radius:13px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;outline:none;
+  }
+  .gate-row input:focus{border-color:var(--ink)}
+  .gate-row button{
+    border:0;border-radius:13px;padding:0 24px;background:var(--ink);color:var(--bg);
+    font-weight:900;font-size:15px;
+  }
+  .gate-row button:active{transform:scale(.98)}
+  #gate-error{min-height:22px;margin:12px 2px 0;color:var(--red);font-size:14px;font-weight:700}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @media (prefers-reduced-motion:reduce){.shake{animation:none}html{scroll-behavior:auto}}
+
+  /* ---------- Layout ---------- */
+  #app{display:none}
+  #app.open{display:block}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 18px}
+  header.hero{background:var(--dark);color:var(--dark-ink);padding:34px 0 28px;position:relative;overflow:hidden}
+  header.hero::after{
+    content:"";position:absolute;right:-90px;top:-120px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,199,44,.5),rgba(255,199,44,0) 68%);
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .place{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+  .updated{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;
+    border:1px solid rgba(255,255,255,.32);padding:7px 12px;border-radius:99px;color:var(--dark-ink);
+  }
+  .hero h1{font-size:clamp(36px,6vw,58px);line-height:1;font-weight:900;letter-spacing:-.03em;margin:0 0 14px;max-width:13ch}
+  .hero-scope{
+    margin:0;color:#fff;font-size:clamp(17px,2.4vw,21px);font-weight:800;line-height:1.35;
+  }
+  .hero-source{margin:8px 0 0;color:rgba(245,246,242,.76);font-size:14.5px;font-weight:600;line-height:1.5}
+  .hero-source span{display:block}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px;max-width:660px}
+  .stat{border-top:4px solid var(--yellow);padding-top:10px}
+  .stat:nth-child(2){border-color:var(--red)}
+  .stat:nth-child(3){border-color:#3fae6a}
+  .stat b{display:block;font-size:30px;font-weight:900;line-height:1}
+  .stat span{display:block;margin-top:5px;font-size:13px;color:rgba(245,246,242,.78);font-weight:700;line-height:1.3}
+
+  nav.jump{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .jump .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  .jump .wrap::-webkit-scrollbar{display:none}
+  .jump a{
+    flex:0 0 auto;display:inline-flex;align-items:center;min-height:42px;padding:8px 15px;
+    border:1px solid var(--line);border-radius:99px;background:var(--surface);
+    color:var(--ink);text-decoration:none;font-size:14px;font-weight:800;
+  }
+  .jump a:hover{border-color:var(--ink)}
+
+  section{padding:30px 0 4px;scroll-margin-top:66px}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:16px}
+  .sec-head h2{font-size:clamp(25px,3.4vw,32px);font-weight:900;letter-spacing:-.025em;margin:0;line-height:1.1}
+  .sec-head p{margin:0;color:var(--muted);font-size:15px;font-weight:700}
+
+  /* ---------- Deadlines ---------- */
+  .deadlines{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .deadline{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+  }
+  .deadline .when{display:flex;align-items:baseline;gap:8px}
+  .deadline .day{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.04em}
+  .deadline .mon{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .deadline.urgent{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+  .deadline.urgent .day{color:var(--red)}
+  .deadline ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px;line-height:1.35}
+  .deadline li{padding-left:17px;position:relative}
+  .deadline li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:2px;background:var(--yellow);border:1px solid rgba(0,0,0,.18)}
+  .deadline.urgent li::before{background:var(--red);border-color:transparent}
+  .tag{
+    align-self:flex-start;margin-top:auto;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 10px;border-radius:99px;background:var(--amber-soft);color:var(--amber);
+  }
+  .tag.red{background:var(--red-soft);color:var(--red)}
+
+  /* ---------- Timeline ---------- */
+  .timeline-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 22px 16px}
+  .tl-scale{position:relative;height:22px;margin-left:190px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .tl-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .tl-row{display:grid;grid-template-columns:190px 1fr;align-items:center;min-height:42px;border-top:1px dashed var(--line)}
+  .tl-row:first-of-type{border-top:0}
+  .tl-name{font-size:14.5px;font-weight:800;padding-right:14px;line-height:1.25}
+  .tl-name small{display:block;font-weight:700;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .tl-track{position:relative;height:17px;background:var(--surface2);border-radius:99px}
+  .tl-bar{position:absolute;top:0;height:100%;border-radius:99px;min-width:14px}
+  .tl-bar.estimated{opacity:.58;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 6px,transparent 6px 12px)}
+  .tl-bar.open-ended{border-radius:99px 4px 4px 99px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+  .tl-note{margin:14px 0 2px;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600}
+  .tl-note li{padding-left:16px;position:relative}
+  .tl-note li::before{content:"—";position:absolute;left:0}
+  .c-red{background:var(--red)} .c-yellow{background:var(--yellow)} .c-green{background:#2e9e5b}
+  .c-blue{background:#2f74c9} .c-purple{background:#7a4fc0} .c-teal{background:#0e8a7d}
+  .c-pink{background:#d94f7e} .c-orange{background:#e07b1f} .c-brown{background:#9a6a3f}
+
+  /* ---------- Filters + cards ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .filters button{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:99px;padding:9px 17px;font-size:14px;font-weight:800;min-height:44px;
+  }
+  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .card.hidden{display:none}
+  .card-head{padding:20px 22px 0}
+  .card-head .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .badge{font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
+  .badge.live{background:var(--green-soft);color:var(--green)}
+  .badge.soon{background:var(--blue-soft);color:var(--blue)}
+  .badge.wait{background:var(--amber-soft);color:var(--amber)}
+  .badge.closing{background:var(--red-soft);color:var(--red)}
+  .card h3{font-size:24px;font-weight:900;letter-spacing:-.025em;margin:11px 0 5px;line-height:1.12}
+  .card .dates{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:600;color:var(--muted);margin:0;line-height:1.4}
+  .card .stripe{height:7px;margin-top:16px}
+  .card-body{padding:17px 22px 20px;display:grid;gap:17px}
+  .block h4{margin:0 0 8px;font-size:12px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .block ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15.5px;line-height:1.36}
+  .block li{padding-left:18px;position:relative}
+  .block li::before{content:"—";position:absolute;left:0;color:var(--muted);font-weight:900}
+  code{
+    font-family:"IBM Plex Mono",monospace;font-size:.88em;font-weight:600;
+    background:var(--highlight);color:inherit;border:1px solid color-mix(in srgb,var(--yellow) 65%,var(--line));
+    border-radius:6px;padding:1px 6px;white-space:nowrap;
+  }
+  .callout{
+    border-radius:13px;padding:14px 15px;font-size:15px;font-weight:650;line-height:1.4;
+    background:var(--amber-soft);color:var(--ink);
+  }
+  .callout.red{background:var(--red-soft)}
+  .callout.green{background:var(--green-soft)}
+  .callout > b{text-transform:uppercase;font-size:12px;letter-spacing:.08em;display:block;margin-bottom:7px}
+  .callout ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+  .callout li{padding-left:17px;position:relative}
+  .callout li::before{content:"—";position:absolute;left:0;font-weight:900}
+  .price{font-weight:900;background:var(--highlight);padding:0 .22em;border-radius:5px;white-space:nowrap}
+
+  /* ---------- Cadence ---------- */
+  .cadence{background:var(--dark);color:var(--dark-ink);border-radius:22px;padding:28px 26px;margin-bottom:8px}
+  .cadence h2{margin:0 0 12px;font-size:clamp(25px,3.4vw,32px);font-weight:900;letter-spacing:-.025em;line-height:1.1}
+  .cadence-rules{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:6px;color:rgba(245,246,242,.86);font-size:15.5px;font-weight:650}
+  .cadence-rules li{padding-left:18px;position:relative}
+  .cadence-rules li::before{content:"—";position:absolute;left:0;color:var(--yellow);font-weight:900}
+  .cadence mark{background:var(--yellow);color:#171a17}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .step{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:20px}
+  .step .n{
+    display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
+    background:var(--yellow);color:#171a17;font-weight:900;font-size:17px;margin-bottom:12px;
+  }
+  .step h3{margin:0 0 10px;font-size:19px;font-weight:900;line-height:1.25}
+  .step ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;color:rgba(245,246,242,.92);font-size:15.5px;line-height:1.36}
+  .step li{padding-left:18px;position:relative}
+  .step li::before{content:"—";position:absolute;left:0;color:var(--yellow);font-weight:900}
+  .cadence .exception{
+    margin:18px 0 0;padding:14px 15px;border:1px solid rgba(255,199,44,.45);border-radius:13px;
+    font-size:15px;color:rgba(245,246,242,.92);font-weight:650;line-height:1.45;
+  }
+  .cadence .exception b{color:var(--yellow);text-transform:uppercase;font-size:12px;letter-spacing:.08em;display:block;margin-bottom:5px}
+
+  footer{padding:28px 0 44px;color:var(--muted);font-size:13.5px;font-weight:650}
+  footer .wrap{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+  footer p{margin:0}
+
+  @media (max-width:900px){
+    .deadlines{grid-template-columns:1fr 1fr}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 14px}
+    header.hero{padding:28px 0 24px}
+    .hero-stats{gap:10px}
+    .stat b{font-size:25px}
+    .stat span{font-size:12.5px}
+    section{padding-top:26px;scroll-margin-top:118px}
+    .jump .wrap{flex-wrap:wrap;overflow:visible}
+    .jump a{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:13.5px}
+    .deadlines{grid-template-columns:1fr}
+    .deadline{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+    .deadline .when{flex:0 0 auto}
+    .deadline ul{flex:1 1 210px}
+    .deadline .tag{margin-left:72px}
+    .tl-scale{margin-left:0}
+    .tl-row{grid-template-columns:1fr;gap:5px;padding:9px 0}
+    .tl-name small{display:inline;margin-left:6px}
+    .steps{grid-template-columns:1fr}
+    .gate-row{flex-direction:column}
+    .gate-row button{min-height:52px}
+    .card-head,.card-body{padding-left:18px;padding-right:18px}
+    .timeline-card{padding:18px 16px 14px}
+    .cadence{padding:24px 18px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ GATE ============ -->
+<div id="gate">
+  <form class="gate-card" id="gate-form" autocomplete="off">
+    <div class="gate-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Campagne<br>Nazionale</h1>
+    <p class="gate-scope">
+      <span>Campagne · procedure · scadenze</span>
+      <span>McDonald&rsquo;s Roma via Nazionale</span>
+    </p>
+    <label for="code">Codice di accesso</label>
+    <div class="gate-row">
+      <input id="code" type="password" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Codice" aria-describedby="gate-error">
+      <button type="submit">Entra</button>
+    </div>
+    <p id="gate-error" role="alert"></p>
+  </form>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="place">McDonald&rsquo;s Roma · Via Nazionale</span>
+        <span class="updated">Aggiornato: 17 dic 2026</span>
+      </div>
+      <h1>Campagne, procedure, scadenze</h1>
+      <p class="hero-scope">Prodotti · meccaniche · cadenza · ordini · stampa</p>
+      <p class="hero-source">
+        <span>Fonti: guide McBoard · Fast News 14 dic 2026 · DAM</span>
+        <span>Verifica: <b>17 dicembre 2026</b></span>
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><b>3</b><span>campagne in corso</span></div>
+        <div class="stat"><b>4</b><span>scadenze entro il 29 dic</span></div>
+        <div class="stat"><b>5</b><span>lanci gen&ndash;feb</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="jump" aria-label="Sezioni">
+    <div class="wrap">
+      <a href="#scadenze">Scadenze</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#campagne">Campagne</a>
+      <a href="#mccafe">Novit&agrave; McCaf&eacute;</a>
+      <a href="#cadenza">Cadenza di lancio</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- ===== Scadenze ===== -->
+    <section id="scadenze">
+      <div class="sec-head">
+        <h2>Scadenze imminenti</h2>
+        <p>Prossime due settimane</p>
+      </div>
+      <div class="deadlines">
+        <article class="deadline urgent">
+          <div class="when"><span class="day">18</span><span class="mon">Dic</span></div>
+          <ul>
+            <li><span class="action">Versare McHappy Day</span> — solo se il ristorante ha partecipato</li>
+            <li><b>Opt-out Salvaeuro</b> — scadenza <mark>18 dic</mark></li>
+            <li>Nazionale partecipa? <mark>Nessuna azione</mark></li>
+          </ul>
+          <span class="tag red">Domani</span>
+        </article>
+        <article class="deadline">
+          <div class="when"><span class="day">21</span><span class="mon">Dic</span></div>
+          <ul>
+            <li><span class="action">Rimuovere</span> materiali <b>WinterDays</b></li>
+            <li><b>21&ndash;23 dic:</b> arrivo kit POP <b>Evento Gennaio</b></li>
+            <li><b>21&ndash;23 dic:</b> comunicazione prezzi <b>Evento Gennaio</b></li>
+            <li><b>Dal 21 dic:</b> guida posizionamento su <b>DAM</b></li>
+          </ul>
+          <span class="tag">Da fare</span>
+        </article>
+        <article class="deadline urgent">
+          <div class="when"><span class="day">23</span><span class="mon">Dic</span></div>
+          <ul>
+            <li><span class="action">Smontare</span> allestimento <b>Natale</b></li>
+            <li><b>Opt-out HappyDentino</b> — febbraio 2027</li>
+            <li>Non aderire? <mark>Azzerare quantit&agrave; gadget</mark></li>
+            <li>Altrimenti: <b>adesione automatica</b></li>
+          </ul>
+          <span class="tag red">Decisione richiesta</span>
+        </article>
+        <article class="deadline">
+          <div class="when"><span class="day">29</span><span class="mon">Dic</span></div>
+          <ul>
+            <li><span class="action">Clean-up</span> <b>Evento Gennaio</b></li>
+            <li><b>28&ndash;30 dic:</b> preassegnazione <mark>60%</mark></li>
+            <li><b>31 dic&ndash;5 gen:</b> preassegnazione <mark>40%</mark></li>
+          </ul>
+          <span class="tag">Preparazione</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== Timeline ===== -->
+    <section id="timeline">
+      <div class="sec-head">
+        <h2>Timeline campagne</h2>
+        <p>Fine novembre &rarr; inizio marzo · tratteggio = fine stimata</p>
+      </div>
+      <div class="timeline-card">
+        <div class="tl-scale" aria-hidden="true">
+          <span style="left:2%">26 nov</span><span style="left:35%">1 gen</span>
+          <span style="left:65%">1 feb</span><span style="left:93%">1 mar</span>
+        </div>
+        <div class="tl-row"><div class="tl-name">WinterDays<small>26 nov &ndash; 20 dic</small></div>
+          <div class="tl-track"><div class="tl-bar c-blue" style="left:0%;width:23%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">Natale 2026<small>in corso &ndash; 4 gen*</small></div>
+          <div class="tl-track"><div class="tl-bar c-red" style="left:0%;width:38%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">HM Palm Pals<small>4 dic &ndash; 7 gen</small></div>
+          <div class="tl-track"><div class="tl-bar c-teal" style="left:8%;width:33%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">Salvaeuro Winter<small>28 dic &ndash; 10 gen</small></div>
+          <div class="tl-track"><div class="tl-bar c-yellow" style="left:31%;width:13%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">Evento Gennaio<small>5 gen &ndash; ~28 feb</small></div>
+          <div class="tl-track"><div class="tl-bar c-green estimated" style="left:39%;width:52%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">HM Pok&eacute;mon<small>dall&rsquo;8 gen</small></div>
+          <div class="tl-track"><div class="tl-bar c-orange open-ended" style="left:42%;width:34%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">Frittelle alla Crema<small>13 gen &ndash; 9 feb</small></div>
+          <div class="tl-track"><div class="tl-bar c-brown" style="left:47%;width:26%"></div></div></div>
+        <div class="tl-row"><div class="tl-name">Evento Febbraio<small>3 feb &ndash; ~7 mar</small></div>
+          <div class="tl-track"><div class="tl-bar c-purple estimated" style="left:67%;width:31%"></div></div></div>
+        <ul class="tl-note">
+          <li><b>* Natale:</b> allestimento fino al <mark>23 dic</mark></li>
+          <li>McFlurry Triple Treat · Mac&amp;Cheese Bites · McFizz Festive Spice: fino al <mark>4 gen</mark></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Campagne ===== -->
+    <section id="campagne">
+      <div class="sec-head">
+        <h2>Campagne</h2>
+        <p>Prodotti · meccaniche · procedure · ordini · stampa</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtra campagne">
+        <button type="button" data-filter="all" aria-pressed="true">Tutte</button>
+        <button type="button" data-filter="live" aria-pressed="false">In corso</button>
+        <button type="button" data-filter="soon" aria-pressed="false">In arrivo</button>
+        <button type="button" data-filter="wait" aria-pressed="false">Guida in arrivo</button>
+      </div>
+
+      <div class="cards">
+
+        <!-- Natale -->
+        <article class="card" data-status="live">
+          <div class="card-head">
+            <div class="row"><span class="badge live">In corso</span><span class="dates">allestimento fino al 23 dic</span></div>
+            <h3>Campagna Natale 2026</h3>
+            <p class="dates">Prodotti principali: fino al 4 gennaio</p>
+            <div class="stripe c-red"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Prodotti</h4>
+              <ul>
+                <li><b>McFlurry Triple Treat</b> — fino al <mark>4 gen</mark></li>
+                <li><b>Mac&amp;Cheese Bites</b> — fino al <mark>4 gen</mark></li>
+                <li><b>McFizz Festive Spice</b> — fino al <mark>4 gen</mark></li>
+                <li><b>Bundle Home</b> — fino al <mark>23 dic</mark></li>
+                <li><b>Festive Cupcake</b> — fino a esaurimento</li>
+                <li><b>McShaker Fries Pizza</b> — fino a esaurimento</li>
+              </ul>
+            </div>
+            <div class="block"><h4>Meccanica</h4>
+              <ul>
+                <li><b>Sostituzioni Spicy:</b> seguire guida</li>
+                <li><b>Calzini:</b> seguire guida</li>
+              </ul>
+            </div>
+            <div class="block"><h4>Da fare</h4>
+              <ul>
+                <li><mark>23 dic</mark> — <span class="action">smontare</span> allestimento Natale</li>
+                <li>Cupcake esauriti? <span class="action">Disattivare subito</span> codici cassa</li>
+              </ul>
+            </div>
+            <div class="callout red"><b>Codici cupcake da disattivare</b>
+              <ul>
+                <li>Yogurt: <code>3767</code> · <code>7240</code></li>
+                <li>Red Velvet: <code>3768</code> · <code>7241</code></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- WinterDays -->
+        <article class="card" data-status="live">
+          <div class="card-head">
+            <div class="row"><span class="badge closing">Chiude il 20 dic</span><span class="dates">26 nov &ndash; 20 dic</span></div>
+            <h3>WinterDays</h3>
+            <p class="dates">Solo app · offerte giornaliere</p>
+            <div class="stripe c-blue"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Offerte TOP finali</h4>
+              <ul>
+                <li><mark>18&ndash;19 dic</mark> — <b>6 Chicken McNuggets</b></li>
+                <li><mark>20 dic</mark> — <b>McChicken</b></li>
+                <li><mark>20 dic</mark> — <b>Big Mac</b></li>
+                <li><mark>20 dic</mark> — <b>Double Chicken BBQ</b></li>
+              </ul>
+            </div>
+            <div class="block"><h4>Procedure</h4>
+              <ul>
+                <li>Meccanica: <b>solo app</b></li>
+                <li>Cassa: <b>solo riscatto</b></li>
+                <li>Entro <mark>21 dic</mark>: <span class="action">rimuovere tutti</span> i materiali</li>
+              </ul>
+            </div>
+            <div class="callout"><b>Scadenza materiali</b>
+              <ul><li><mark>21 dic</mark> — nessuna eccezione</li></ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Palm Pals -->
+        <article class="card" data-status="live">
+          <div class="card-head">
+            <div class="row"><span class="badge live">In corso</span><span class="dates">4 dic &ndash; 7 gen</span></div>
+            <h3>Happy Meal Palm Pals</h3>
+            <p class="dates">12 peluche · rotazione settimanale</p>
+            <div class="stripe c-teal"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Meccanica</h4>
+              <ul>
+                <li><b>12 peluche</b></li>
+                <li>Rotazione: <b>settimanale</b></li>
+                <li><b>Settimana 5:</b> <mark>1&ndash;7 gen</mark></li>
+                <li>Settimana 5 = <b>ultima</b></li>
+              </ul>
+            </div>
+            <div class="block"><h4>Da stampare — DAM</h4>
+              <ul>
+                <li><span class="action">Locandina evento</span></li>
+                <li><span class="action">Invito</span></li>
+              </ul>
+            </div>
+            <div class="callout"><b>Data da verificare</b>
+              <ul>
+                <li>Guida: fine <mark>7 gen</mark></li>
+                <li>DAM: fine <mark>6 gen</mark></li>
+                <li><span class="action">Verificare</span> prima della chiusura</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Salvaeuro -->
+        <article class="card" data-status="soon">
+          <div class="card-head">
+            <div class="row"><span class="badge soon">In arrivo</span><span class="dates">28 dic &ndash; 10 gen</span></div>
+            <h3>Salvaeuro Winter Edition</h3>
+            <p class="dates">Menu <span class="price">&euro;4,95</span> · add-on <span class="price">&euro;1,50</span></p>
+            <div class="stripe c-yellow"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Menu — &euro;4,95</h4>
+              <ul>
+                <li><b>Double Cheeseburger</b> <i>oppure</i> panino <b>pollo</b></li>
+                <li>+ <b>patatine</b></li>
+                <li>+ <b>bibita</b></li>
+                <li>Add-on: <span class="price">&euro;1,50</span> — secondo guida</li>
+                <li>Codici cassa dedicati — incluso <code>2038</code></li>
+              </ul>
+            </div>
+            <div class="block"><h4>Da fare</h4>
+              <ul>
+                <li><span class="action">Brief team</span> — focus upsell add-on</li>
+                <li>Al lancio: <span class="action">controllare kiosk</span></li>
+                <li>Al lancio: <span class="action">controllare menuboard</span></li>
+                <li>Opt-out: scadenza <mark>18 dic</mark></li>
+                <li>Partecipiamo? <mark>Nessuna azione</mark></li>
+              </ul>
+            </div>
+            <div class="callout green"><b>Nessuna stampa</b>
+              <ul>
+                <li>Niente da <b>ordinare</b></li>
+                <li>Niente da <b>ritirare</b></li>
+                <li>Solo <b>digital + social</b></li>
+                <li>File su <b>DAM</b></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Evento Gennaio -->
+        <article class="card" data-status="soon">
+          <div class="card-head">
+            <div class="row"><span class="badge soon">In arrivo</span><span class="dates">dal 5 gen · fine stimata ~28 feb</span></div>
+            <h3>Evento Gennaio</h3>
+            <p class="dates">Lancio principale di inizio anno</p>
+            <div class="stripe c-green"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Prodotti e meccanica</h4>
+              <ul>
+                <li><b>Patate Vertigo</b></li>
+                <li><b>Nuovo McFizz</b></li>
+                <li>Attivit&agrave; <b>sampling</b></li>
+                <li>Meccaniche <b>app</b> dedicate</li>
+                <li>Fine stimata: <mark>~28 feb</mark> — non ufficiale</li>
+              </ul>
+            </div>
+            <div class="block"><h4>Cadenza e scadenze</h4>
+              <ul>
+                <li><mark>21&ndash;23 dic</mark> — arrivo kit POP <b>HAVI</b></li>
+                <li><mark>21&ndash;23 dic</mark> — comunicazione <b>prezzi</b></li>
+                <li><mark>Dal 21 dic</mark> — guida posizionamento su <b>DAM</b></li>
+                <li><mark>28&ndash;30 dic</mark> — preassegnazione <b>60%</b></li>
+                <li><mark>31 dic&ndash;5 gen</mark> — preassegnazione <b>40%</b></li>
+                <li><mark>29 dic</mark> — <span class="action">clean-up</span></li>
+                <li><mark>Dal 5 gen</mark> — listini <b>Smart Business</b> attivi</li>
+                <li><b>Sera prima:</b> cartello ingredienti aggiornato</li>
+                <li><b>Sera prima:</b> database allergeni aggiornato</li>
+              </ul>
+            </div>
+            <div class="block"><h4>Da ricevere / stampare</h4>
+              <ul>
+                <li>Kit POP <b>HAVI</b> — <mark>21&ndash;23 dic</mark></li>
+                <li>All&rsquo;arrivo: <span class="action">controllare contenuto</span></li>
+                <li>Stampa: seguire guida posizionamento <b>DAM</b></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Pokemon -->
+        <article class="card" data-status="wait">
+          <div class="card-head">
+            <div class="row"><span class="badge wait">Guida in arrivo</span><span class="dates">dall&rsquo;8 gen</span></div>
+            <h3>Happy Meal Pok&eacute;mon</h3>
+            <p class="dates">Nuova collezione Happy Meal</p>
+            <div class="stripe c-orange"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Stato — 17 dic</h4>
+              <ul>
+                <li>Guida McBoard: <mark>non pubblicata</mark></li>
+                <li>File DAM: <mark>non disponibili</mark></li>
+                <li>Prodotti: da aggiungere</li>
+                <li>Meccanica: da aggiungere</li>
+                <li>Materiali stampa: da aggiungere</li>
+              </ul>
+            </div>
+            <div class="callout"><b>Da controllare</b>
+              <ul>
+                <li><span class="action">McBoard + DAM</span> — prossime settimane</li>
+                <li>Lancio previsto: <mark>8 gen</mark></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Frittelle -->
+        <article class="card" data-status="wait">
+          <div class="card-head">
+            <div class="row"><span class="badge wait">Guida in arrivo</span><span class="dates">13 gen &ndash; 9 feb</span></div>
+            <h3>Frittelle alla Crema</h3>
+            <p class="dates">Ritorno stagionale</p>
+            <div class="stripe c-brown"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Stato — 17 dic</h4>
+              <ul>
+                <li>Date confermate: <mark>13 gen &ndash; 9 feb</mark></li>
+                <li>Guida 2027: <mark>non pubblicata</mark></li>
+                <li>Procedure: da aggiungere</li>
+                <li>Codici: da aggiungere</li>
+                <li>Materiali: da aggiungere</li>
+              </ul>
+            </div>
+            <div class="callout"><b>In attesa</b>
+              <ul><li>Guida 2027 su <b>McBoard</b></li></ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Evento Febbraio -->
+        <article class="card" data-status="soon">
+          <div class="card-head">
+            <div class="row"><span class="badge soon">In arrivo</span><span class="dates">dal 3 feb · fine stimata ~7 mar</span></div>
+            <h3>Evento Febbraio</h3>
+            <p class="dates">Protagonista: McRoyal Special</p>
+            <div class="stripe c-purple"></div>
+          </div>
+          <div class="card-body">
+            <div class="block"><h4>Prodotto</h4>
+              <ul>
+                <li><b>McRoyal Special</b></li>
+                <li>Con <b>friarielli</b></li>
+                <li>Con <b>maionese al Parmigiano</b></li>
+                <li>Fine stimata: <mark>~7 mar</mark> — non ufficiale</li>
+              </ul>
+            </div>
+            <div class="block"><h4>Cadenza e scadenze</h4>
+              <ul>
+                <li><mark>28&ndash;30 gen</mark> — preassegnazione</li>
+                <li><mark>3 feb</mark> — lancio</li>
+                <li>Giorno prima: <span class="action">ritirare stampa</span></li>
+                <li>Sera prima: <span class="action">listini + materiali</span></li>
+              </ul>
+            </div>
+            <div class="callout red"><b>HappyDentino — febbraio 2027</b>
+              <ul>
+                <li>Opt-out entro <mark>23 dic</mark></li>
+                <li>Non aderire? <span class="action">Azzerare quantit&agrave; gadget</span></li>
+                <li>Altrimenti: <b>adesione automatica</b></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===== McCafé ===== -->
+    <section id="mccafe">
+      <div class="sec-head">
+        <h2>Novit&agrave; McCaf&eacute;</h2>
+        <p>Nuovi Macaron · inizio 2027 · a esaurimento vecchi</p>
+      </div>
+      <article class="card">
+        <div class="card-head">
+          <div class="row"><span class="badge soon">Da inizio 2027</span><span class="dates">transizione a esaurimento</span></div>
+          <h3>Nuovi Macaron</h3>
+          <p class="dates">3 nuovi gusti · nessun reso HAVI dei vecchi</p>
+          <div class="stripe c-pink"></div>
+        </div>
+        <div class="card-body" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+          <div class="block"><h4>Nuovi gusti e codici</h4>
+            <ul>
+              <li><b>Cacao e Nocciole</b> — <code>3752</code></li>
+              <li><b>Lampone</b> — <code>3753</code></li>
+              <li><b>Pistacchio</b> — <code>3754</code></li>
+            </ul>
+          </div>
+          <div class="block"><h4>Procedure</h4>
+            <ul>
+              <li>Introduzione: <b>a esaurimento vecchi</b></li>
+              <li>Reso HAVI vecchi: <mark>nessuno</mark></li>
+              <li><span class="action">Disattivare</span> vecchi codici: <code>3726</code> <code>3727</code> <code>3728</code></li>
+              <li><span class="action">Conteggio stock</span>: ogni <mark>domenica a chiusura</mark></li>
+            </ul>
+          </div>
+          <div class="block"><h4>Esposizione</h4>
+            <ul>
+              <li>Massimo <mark>8 pezzi / gusto</mark></li>
+              <li>Vetrina <b>plexiglass</b>: al centro</li>
+              <li>TAG <code>213x43</code> — su <b>DAM</b></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== Cadenza ===== -->
+    <section id="cadenza">
+      <div class="cadence">
+        <h2>Cadenza standard di lancio</h2>
+        <ul class="cadence-rules">
+          <li>Vale per <b>ogni campagna</b></li>
+          <li>Eccezioni: solo da <b>guida</b></li>
+          <li>Non in turno il giorno prima? <mark>Anticipare tutto</mark></li>
+          <li>Anticipare all&rsquo;<b>ultimo turno utile</b></li>
+        </ul>
+        <div class="steps">
+          <div class="step">
+            <span class="n">1</span>
+            <h3>Almeno 1 giorno prima</h3>
+            <ul>
+              <li><span class="action">Ritirare stampa</span></li>
+              <li><span class="action">Controllare</span>: tutto presente?</li>
+              <li><span class="action">Verificare</span> kit POP</li>
+              <li><span class="action">Verificare</span> materiali promozionali</li>
+            </ul>
+          </div>
+          <div class="step">
+            <span class="n">2</span>
+            <h3>Sera prima · o ultimo turno utile</h3>
+            <ul>
+              <li><span class="action">Aggiornare listini</span></li>
+              <li><span class="action">Aggiornare</span> cartello ingredienti</li>
+              <li><span class="action">Aggiornare</span> database allergeni</li>
+              <li><span class="action">Installare build-up</span></li>
+              <li><span class="action">Installare</span> materiale promozionale</li>
+              <li><span class="action">Brief team</span>: prodotti + meccanica</li>
+            </ul>
+          </div>
+        </div>
+        <div class="exception">
+          <b>Eccezione Salvaeuro</b>
+          Nessuna stampa · solo brief upsell · controllo kiosk + menuboard
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>McDonald&rsquo;s Roma via Nazionale · Dashboard manager</p>
+      <p>Fonti: McBoard · Fast News 14 dic 2026 · DAM · Verifica 17 dic 2026</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var gate = document.getElementById('gate');
+  var app = document.getElementById('app');
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('code');
+  var error = document.getElementById('gate-error');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (input.value.trim().toLowerCase() === 'nazionale') {
+      gate.style.display = 'none';
+      app.classList.add('open');
+      window.scrollTo(0,0);
+    } else {
+      error.textContent = 'Codice non corretto. Riprova.';
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      input.select();
+    }
+  });
+
+  var buttons = document.querySelectorAll('.filters button');
+  var cards = document.querySelectorAll('#campagne .card');
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      var f = btn.getAttribute('data-filter');
+      cards.forEach(function(card){
+        var show = (f === 'all' || card.getAttribute('data-status') === f);
+        card.classList.toggle('hidden', !show);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
