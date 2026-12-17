@@ -351,6 +351,36 @@
     .ops-date{font-size:12px;padding:3px 6px}
   }
 
+  /* ---------- Divise ---------- */
+  .jump a.sep{margin-left:10px;background:var(--dark);color:var(--dark-ink);border-color:var(--dark)}
+  .jump a.sep:hover{border-color:var(--yellow)}
+  section#divise{margin-top:26px;border-top:2px solid var(--ink);padding-top:34px}
+  .divise-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .divise-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 22px;
+  }
+  .divise-card h3{font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+  .divise-list{margin:0;padding:0;list-style:none}
+  .divise-list li{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 9px;
+    padding:11px 0;border-top:1px dashed var(--line);font-size:15.5px;line-height:1.35;
+  }
+  .divise-list li:first-child{border-top:0}
+  .divise-list .who{font-weight:900;letter-spacing:-.01em}
+  .divise-list .what{color:var(--muted);font-weight:700}
+  .divise-list .when{margin-left:auto;white-space:nowrap;font-weight:800}
+  .divise-empty{
+    margin:8px 0 2px;padding:16px;border:1px dashed var(--line);border-radius:13px;
+    background:var(--bg);color:var(--muted);font-size:15.5px;font-weight:800;text-align:center;
+  }
+  @media (max-width:900px){.divise-grid{grid-template-columns:1fr}}
+  @media (max-width:640px){
+    .jump a.sep{margin-left:0}
+    .divise-card{padding:18px}
+    .divise-list .when{margin-left:0}
+  }
+
   footer{padding:28px 0 44px;color:var(--muted);font-size:13.5px;font-weight:650}
   footer .wrap{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
   footer p{margin:0}
@@ -721,6 +751,7 @@
     <a href="#mccafe">Novit&agrave; McCaf&eacute;</a>
     <a href="#happymeal">Happy Meal</a>
     <a href="#timeline">Timeline</a>
+    <a class="sep" href="#divise">Divise</a>
   </div>
 </nav>
 
@@ -1464,6 +1495,25 @@
           <a href="https://mcboard.mcdonalds.it/sites/default/files/2026-12/Fast%20News%20471%2014%20dicembre%202026.pdf" target="_blank" rel="noopener">Fast News 14 dic &#8599;</a>
         </div>
       </article>
+    </div>
+  </section>
+
+  <!-- ===== Divise ===== -->
+  <section id="divise">
+    <div class="sec-head">
+      <h2>Divise</h2>
+    </div>
+    <div class="divise-grid">
+      <div class="divise-card">
+        <h3>Divise ordinate</h3>
+        <!-- Formato voce: <li><span class="who">Nome Cognome</span><span aria-hidden="true">—</span><span class="what">Capo · taglia M</span><span class="when">Arrivo previsto <mark>12 gen</mark></span></li> -->
+        <p class="divise-empty">Nessuna divisa in attesa</p>
+      </div>
+      <div class="divise-card">
+        <h3>Divise da ordinare</h3>
+        <!-- Formato voce: <li><span class="who">Nome Cognome</span><span aria-hidden="true">—</span><span class="what">Capo · taglia M</span><span class="when">Arrivo previsto <mark>12 gen</mark></span></li> -->
+        <p class="divise-empty">Niente da ordinare</p>
+      </div>
     </div>
   </section>
 
