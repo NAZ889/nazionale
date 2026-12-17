@@ -177,6 +177,52 @@
   .card-links a.soft{border-color:var(--line);color:var(--muted)}
   .card-links a.soft:hover{background:var(--surface2);color:var(--ink)}
 
+  /* ---------- Date entra / finisce ---------- */
+  .datebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .datebox{border-radius:12px;padding:10px 13px;background:var(--green-soft)}
+  .datebox.end{background:var(--red-soft)}
+  .datebox span{display:block;font-size:11px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--green)}
+  .datebox.end span{color:var(--red)}
+  .datebox b{display:block;font-size:17px;font-weight:900;letter-spacing:-.01em;line-height:1.25;margin-top:2px}
+  .datebox small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;line-height:1.3;margin-top:1px}
+
+  /* ---------- IN / OUT / Cadenza ---------- */
+  .block h4{display:flex;align-items:center;gap:9px}
+  .io{
+    display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;
+    padding:0 9px;border-radius:99px;font-size:12px;font-weight:900;letter-spacing:.07em;
+  }
+  .io.in{background:var(--green);color:#fff}
+  .io.out{background:var(--red);color:#fff}
+  .io.cad{background:var(--yellow);color:#171a17}
+  @media (prefers-color-scheme:dark){.io.in,.io.out{color:#101210}}
+  .block.in li::before{content:"+";color:var(--green)}
+  .block.out li::before{content:"\00d7";color:var(--red)}
+  .block li.none{color:var(--muted);font-weight:700}
+  .block li.none::before{content:"—";color:var(--muted)}
+
+  /* ---------- Toggle Note / Codici prodotti ---------- */
+  .toggles{display:grid;gap:9px}
+  details.toggle{border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+  details.toggle summary{
+    list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;
+    justify-content:space-between;gap:12px;padding:11px 15px;
+    font-size:15px;font-weight:900;letter-spacing:-.01em;border-radius:13px;
+  }
+  details.toggle summary::-webkit-details-marker{display:none}
+  details.toggle summary::after{
+    content:"+";flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:27px;height:27px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--surface);font-size:17px;font-weight:900;line-height:1;
+  }
+  details.toggle[open] summary::after{content:"\2212"}
+  details.toggle summary:hover{border-color:var(--ink)}
+  details.toggle summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .toggle-body{padding:1px 15px 14px}
+  .toggle-body ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15.5px;line-height:1.36}
+  .toggle-body li{padding-left:18px;position:relative}
+  .toggle-body li::before{content:"—";position:absolute;left:0;color:var(--muted);font-weight:900}
+
   /* ---------- Timeline + scadenze ---------- */
   .timeline-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 22px 16px}
   .tl-scale{position:relative;height:22px;margin-left:210px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--muted)}
@@ -223,6 +269,34 @@
     padding:5px 10px;border-radius:99px;background:var(--amber-soft);color:var(--amber);
   }
   .tag.red{background:var(--red-soft);color:var(--red)}
+
+  /* ---------- Tutte le date operative ---------- */
+  .ops-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 22px}
+  .ops-list{margin:0;padding:0;list-style:none}
+  .ops-list li{
+    display:grid;grid-template-columns:132px 1fr auto;gap:6px 16px;align-items:center;
+    padding:10px 0;border-top:1px dashed var(--line);font-size:15.5px;line-height:1.35;
+  }
+  .ops-list li:first-child{border-top:0}
+  .ops-date{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;white-space:nowrap;
+    background:var(--highlight);border-radius:7px;padding:3px 9px;text-align:center;
+  }
+  .ops-list li.urgent .ops-date{background:var(--red-soft);color:var(--red);font-weight:700}
+  .ops-list a{font-weight:800;text-decoration:none;border-bottom:1.5px solid color-mix(in srgb,var(--yellow) 70%,transparent)}
+  .ops-kind{
+    font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;
+    padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap;
+  }
+  .ops-kind.start{background:var(--green-soft);color:var(--green)}
+  .ops-kind.end{background:var(--red-soft);color:var(--red)}
+  .ops-kind.due{background:var(--amber-soft);color:var(--amber)}
+  @media (max-width:640px){
+    .ops-card{padding:6px 16px}
+    .ops-list li{grid-template-columns:104px 1fr;gap:4px 12px;padding:9px 0;font-size:15px}
+    .ops-kind{display:none}
+    .ops-date{font-size:12px;padding:3px 6px}
+  }
 
   /* ---------- Cadence ---------- */
   .cadence{background:var(--dark);color:var(--dark-ink);border-radius:22px;padding:28px 26px;margin-bottom:8px}
@@ -391,13 +465,16 @@
       <!-- Natale -->
       <article class="card" data-status="live">
         <div class="card-head">
-          <div class="row"><span class="badge live">In corso</span><span class="dates">allestimento fino al 23 dic</span></div>
+          <div class="row"><span class="badge live">In corso</span></div>
           <h3>Campagna Natale 2026</h3>
-          <p class="dates">Prodotti principali: fino al 4 gennaio</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b>Gi&agrave; in corso</b><small>allestimento in ristorante</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>4 gennaio</mark></b><small>prodotti principali · allestimento fino al 23 dic</small></div>
+          </div>
           <div class="stripe c-red"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Prodotti</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
               <li><b>McFlurry Triple Treat</b> — fino al <mark>4 gen</mark></li>
               <li><b>Mac&amp;Cheese Bites</b> — fino al <mark>4 gen</mark></li>
@@ -407,23 +484,41 @@
               <li><b>McShaker Fries Pizza</b> — fino a esaurimento</li>
             </ul>
           </div>
-          <div class="block"><h4>Meccanica</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><b>Sostituzioni Spicy:</b> seguire <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida Natale</a></li>
-              <li><b>Calzini:</b> seguire <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida Natale</a></li>
+              <li><b>Bundle Home</b> — esce il <mark>23 dic</mark></li>
+              <li><b>McFlurry Triple Treat</b> — esce il <mark>4 gen</mark></li>
+              <li><b>Mac&amp;Cheese Bites</b> — esce il <mark>4 gen</mark></li>
+              <li><b>McFizz Festive Spice</b> — esce il <mark>4 gen</mark></li>
+              <li><b>Festive Cupcake Yogurt</b> — a esaurimento: <span class="action">disattivare subito</span> <code>3767</code> · <code>7240</code></li>
+              <li><b>Festive Cupcake Red Velvet</b> — a esaurimento: <span class="action">disattivare subito</span> <code>3768</code> · <code>7241</code></li>
+              <li><b>McShaker Fries Pizza</b> — a esaurimento</li>
             </ul>
           </div>
-          <div class="block"><h4>Da fare</h4>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
             <ul>
               <li><mark>23 dic</mark> — <span class="action">smontare</span> allestimento Natale</li>
-              <li>Cupcake esauriti? <span class="action">Disattivare subito</span> codici cassa</li>
+              <li><mark>23 dic</mark> — fine <b>Bundle Home</b></li>
+              <li>Cupcake esauriti — <span class="action">disattivare subito</span> codici cassa</li>
+              <li><mark>4 gen</mark> — fine prodotti principali</li>
             </ul>
           </div>
-          <div class="callout red"><b>Codici cupcake da disattivare</b>
-            <ul>
-              <li>Yogurt: <code>3767</code> · <code>7240</code></li>
-              <li>Red Velvet: <code>3768</code> · <code>7241</code></li>
-            </ul>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li><b>Sostituzioni Spicy:</b> seguire <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida Natale</a></li>
+                <li><b>Calzini:</b> seguire <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida Natale</a></li>
+                <li>Allestimento Natale: <span class="action">smontare il 23 dic</span></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Cupcake <b>Yogurt</b> — da disattivare: <code>3767</code> · <code>7240</code></li>
+                <li>Cupcake <b>Red Velvet</b> — da disattivare: <code>3768</code> · <code>7241</code></li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -435,13 +530,17 @@
       <!-- WinterDays -->
       <article class="card" data-status="live">
         <div class="card-head">
-          <div class="row"><span class="badge closing">Chiude il 20 dic</span><span class="dates">26 nov &ndash; 20 dic</span></div>
+          <div class="row"><span class="badge closing">Chiude il 20 dic</span></div>
           <h3>WinterDays</h3>
           <p class="dates">Solo app · offerte giornaliere</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>26 novembre</mark></b><small>gi&agrave; in corso</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>20 dicembre</mark></b><small>materiali rimossi entro il 21 dic</small></div>
+          </div>
           <div class="stripe c-blue"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Offerte TOP finali</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Offerte in arrivo</h4>
             <ul>
               <li><mark>18&ndash;19 dic</mark> — <b>6 Chicken McNuggets</b></li>
               <li><mark>20 dic</mark> — <b>McChicken</b></li>
@@ -449,15 +548,35 @@
               <li><mark>20 dic</mark> — <b>Double Chicken BBQ</b></li>
             </ul>
           </div>
-          <div class="block"><h4>Procedure</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li>Meccanica: <b>solo app</b> — dettagli in <a href="https://mcboard.mcdonalds.it/guida-winterdays-2026" target="_blank" rel="noopener">guida WinterDays</a></li>
-              <li>Cassa: <b>solo riscatto</b></li>
-              <li>Entro <mark>21 dic</mark>: <span class="action">rimuovere tutti</span> i materiali</li>
+              <li><b>Offerte WinterDays</b> — finiscono il <mark>20 dic</mark></li>
+              <li><b>Materiali WinterDays</b> — <span class="action">rimuovere tutti</span> entro il <mark>21 dic</mark></li>
             </ul>
           </div>
-          <div class="callout"><b>Scadenza materiali</b>
-            <ul><li><mark>21 dic</mark> — nessuna eccezione</li></ul>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
+            <ul>
+              <li><mark>18&ndash;19 dic</mark> — offerta TOP <b>6 Chicken McNuggets</b></li>
+              <li><mark>20 dic</mark> — ultime offerte TOP</li>
+              <li><mark>20 dic</mark> — chiusura WinterDays</li>
+              <li>Entro <mark>21 dic</mark> — <span class="action">rimuovere tutti</span> i materiali, nessuna eccezione</li>
+            </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li>Meccanica: <b>solo app</b> — dettagli in <a href="https://mcboard.mcdonalds.it/guida-winterdays-2026" target="_blank" rel="noopener">guida WinterDays</a></li>
+                <li>Cassa: <b>solo riscatto</b></li>
+                <li>Materiali: rimozione entro <mark>21 dic</mark> — nessuna eccezione</li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -469,37 +588,55 @@
       <!-- Salvaeuro -->
       <article class="card" data-status="soon">
         <div class="card-head">
-          <div class="row"><span class="badge soon">In arrivo</span><span class="dates">28 dic &ndash; 10 gen</span></div>
+          <div class="row"><span class="badge soon">In arrivo</span></div>
           <h3>Salvaeuro Winter Edition</h3>
           <p class="dates">Menu <span class="price">&euro;4,95</span> · add-on <span class="price">&euro;1,50</span></p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>28 dicembre</mark></b><small>lancio promo</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>10 gennaio</mark></b><small>ultimo giorno promo</small></div>
+          </div>
           <div class="stripe c-yellow"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Menu — &euro;4,95</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
+              <li><b>Menu Salvaeuro</b> — <span class="price">&euro;4,95</span></li>
               <li><b>Double Cheeseburger</b> <i>oppure</i> panino <b>pollo</b></li>
               <li>+ <b>patatine</b></li>
               <li>+ <b>bibita</b></li>
-              <li>Add-on: <span class="price">&euro;1,50</span> — secondo <a href="https://mcboard.mcdonalds.it/promo-salvaeuro-menu-winter-edition" target="_blank" rel="noopener">guida Salvaeuro</a></li>
-              <li>Codici cassa dedicati — incluso <code>2038</code></li>
+              <li><b>Add-on</b> — <span class="price">&euro;1,50</span>, secondo <a href="https://mcboard.mcdonalds.it/promo-salvaeuro-menu-winter-edition" target="_blank" rel="noopener">guida Salvaeuro</a></li>
             </ul>
           </div>
-          <div class="block"><h4>Da fare</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><span class="action">Brief team</span> — focus upsell add-on</li>
-              <li>Al lancio: <span class="action">controllare kiosk</span></li>
-              <li>Al lancio: <span class="action">controllare menuboard</span></li>
-              <li>Opt-out: scadenza <mark>18 dic</mark></li>
-              <li>Partecipiamo? <mark>Nessuna azione</mark></li>
+              <li class="none">Niente in uscita</li>
             </ul>
           </div>
-          <div class="callout green"><b>Nessuna stampa</b>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
             <ul>
-              <li>Niente da <b>ordinare</b></li>
-              <li>Niente da <b>ritirare</b></li>
-              <li>Solo <b>digital + social</b></li>
-              <li>File su <b>DAM</b></li>
+              <li><mark>18 dic</mark> — scadenza <b>opt-out</b> · partecipiamo? <mark>nessuna azione</mark></li>
+              <li>Prima del lancio — <span class="action">brief team</span>, focus upsell add-on</li>
+              <li><mark>28 dic</mark> — lancio: <span class="action">controllare kiosk</span></li>
+              <li><mark>28 dic</mark> — lancio: <span class="action">controllare menuboard</span></li>
+              <li><mark>10 gen</mark> — fine promo</li>
             </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li><b>Nessuna stampa:</b> niente da ordinare, niente da ritirare</li>
+                <li>Solo <b>digital + social</b> — file su <b>DAM</b></li>
+                <li>Brief team: focus <b>upsell add-on</b></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici cassa dedicati — incluso <code>2038</code></li>
+                <li>Altri codici: in <a href="https://mcboard.mcdonalds.it/promo-salvaeuro-menu-winter-edition" target="_blank" rel="noopener">guida Salvaeuro</a></li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -511,40 +648,57 @@
       <!-- Evento Gennaio -->
       <article class="card" data-status="soon">
         <div class="card-head">
-          <div class="row"><span class="badge soon">In arrivo</span><span class="dates">dal 5 gen · fine stimata ~28 feb</span></div>
+          <div class="row"><span class="badge soon">In arrivo</span></div>
           <h3>Evento Gennaio</h3>
           <p class="dates">Lancio principale di inizio anno</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>5 gennaio</mark></b><small>lancio</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>~28 febbraio</mark></b><small>fine stimata — non ufficiale</small></div>
+          </div>
           <div class="stripe c-green"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Prodotti e meccanica</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
               <li><b>Patate Vertigo</b></li>
               <li><b>Nuovo McFizz</b></li>
               <li>Attivit&agrave; <b>sampling</b></li>
               <li>Meccaniche <b>app</b> dedicate</li>
-              <li>Fine stimata: <mark>~28 feb</mark> — non ufficiale</li>
             </ul>
           </div>
-          <div class="block"><h4>Cadenza e scadenze</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
+            <ul>
+              <li class="none">Niente in uscita</li>
+            </ul>
+          </div>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
             <ul>
               <li><mark>21&ndash;23 dic</mark> — arrivo kit POP <b>HAVI</b></li>
               <li><mark>21&ndash;23 dic</mark> — comunicazione <b>prezzi</b></li>
               <li><mark>Dal 21 dic</mark> — guida posizionamento su <b>DAM</b></li>
               <li><mark>28&ndash;30 dic</mark> — preassegnazione <b>60%</b></li>
-              <li><mark>31 dic&ndash;5 gen</mark> — preassegnazione <b>40%</b></li>
               <li><mark>29 dic</mark> — <span class="action">clean-up</span></li>
+              <li><mark>31 dic&ndash;5 gen</mark> — preassegnazione <b>40%</b></li>
+              <li><b>Sera prima</b> — cartello ingredienti aggiornato</li>
+              <li><b>Sera prima</b> — database allergeni aggiornato</li>
               <li><mark>Dal 5 gen</mark> — listini <b>Smart Business</b> attivi</li>
-              <li><b>Sera prima:</b> cartello ingredienti aggiornato</li>
-              <li><b>Sera prima:</b> database allergeni aggiornato</li>
             </ul>
           </div>
-          <div class="block"><h4>Da ricevere / stampare</h4>
-            <ul>
-              <li>Kit POP <b>HAVI</b> — <mark>21&ndash;23 dic</mark></li>
-              <li>All&rsquo;arrivo: <span class="action">controllare contenuto</span></li>
-              <li>Stampa: seguire guida posizionamento <b>DAM</b></li>
-            </ul>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li>Kit POP <b>HAVI</b> in arrivo <mark>21&ndash;23 dic</mark>: all&rsquo;arrivo <span class="action">controllare contenuto</span></li>
+                <li>Stampa: seguire guida posizionamento <b>DAM</b></li>
+                <li>Fine <mark>~28 feb</mark>: stimata, non ufficiale</li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -556,23 +710,48 @@
       <!-- Frittelle -->
       <article class="card" data-status="wait">
         <div class="card-head">
-          <div class="row"><span class="badge wait">Guida in arrivo</span><span class="dates">13 gen &ndash; 9 feb</span></div>
+          <div class="row"><span class="badge wait">Guida in arrivo</span></div>
           <h3>Frittelle alla Crema</h3>
           <p class="dates">Ritorno stagionale</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>13 gennaio</mark></b><small>lancio</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>9 febbraio</mark></b><small>ultimo giorno</small></div>
+          </div>
           <div class="stripe c-brown"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Stato — 17 dic</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
-              <li>Date confermate: <mark>13 gen &ndash; 9 feb</mark></li>
-              <li>Guida 2027: <mark>non pubblicata</mark></li>
-              <li>Procedure: da aggiungere</li>
-              <li>Codici: da aggiungere</li>
-              <li>Materiali: da aggiungere</li>
+              <li><b>Frittelle alla Crema</b> — ritorno stagionale</li>
             </ul>
           </div>
-          <div class="callout"><b>In attesa</b>
-            <ul><li>Guida 2027 su <b>McBoard</b> — controllare <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> e <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li></ul>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
+            <ul>
+              <li class="none">Niente in uscita</li>
+            </ul>
+          </div>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
+            <ul>
+              <li><mark>13 gen</mark> — lancio</li>
+              <li><mark>9 feb</mark> — fine</li>
+              <li>Guida 2027: <mark>non ancora pubblicata</mark></li>
+            </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li>Stato al <mark>17 dic</mark>: date confermate, guida 2027 non pubblicata</li>
+                <li>Procedure, codici e materiali: da aggiungere con la guida</li>
+                <li>Controllare <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> e <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -584,30 +763,51 @@
       <!-- Evento Febbraio -->
       <article class="card" data-status="wait">
         <div class="card-head">
-          <div class="row"><span class="badge wait">Guida in arrivo</span><span class="dates">dal 3 feb · fine stimata ~7 mar</span></div>
+          <div class="row"><span class="badge wait">Guida in arrivo</span></div>
           <h3>Evento Febbraio</h3>
           <p class="dates">Protagonista: McRoyal Special</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>3 febbraio</mark></b><small>lancio</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>~7 marzo</mark></b><small>fine stimata — non ufficiale</small></div>
+          </div>
           <div class="stripe c-purple"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Prodotto</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
               <li><b>McRoyal Special</b></li>
               <li>Con <b>friarielli</b></li>
               <li>Con <b>maionese al Parmigiano</b></li>
-              <li>Fine stimata: <mark>~7 mar</mark> — non ufficiale</li>
             </ul>
           </div>
-          <div class="block"><h4>Cadenza e scadenze</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><mark>28&ndash;30 gen</mark> — preassegnazione</li>
-              <li><mark>3 feb</mark> — lancio</li>
-              <li>Giorno prima: <span class="action">ritirare stampa</span></li>
-              <li>Sera prima: <span class="action">listini + materiali</span></li>
+              <li class="none">Niente in uscita</li>
             </ul>
           </div>
-          <div class="callout"><b>Guida in arrivo</b>
-            <ul><li>Guida non ancora pubblicata — controllare <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> e <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li></ul>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
+            <ul>
+              <li><mark>28&ndash;30 gen</mark> — preassegnazione <b>100%</b></li>
+              <li><b>Giorno prima</b> — <span class="action">ritirare stampa</span></li>
+              <li><b>Sera prima</b> — <span class="action">listini + materiali</span></li>
+              <li><mark>3 feb</mark> — lancio</li>
+            </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li>Guida non ancora pubblicata</li>
+                <li>Fine <mark>~7 mar</mark>: stimata, non ufficiale</li>
+                <li>Controllare <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> e <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -627,34 +827,56 @@
     </div>
     <article class="card">
       <div class="card-head">
-        <div class="row"><span class="badge soon">Da inizio 2027</span><span class="dates">transizione a esaurimento</span></div>
+        <div class="row"><span class="badge soon">Da inizio 2027</span></div>
         <h3>Nuovi Macaron</h3>
         <p class="dates">3 nuovi gusti · nessun reso HAVI dei vecchi</p>
+        <div class="datebar">
+          <div class="datebox"><span>Entra</span><b><mark>Inizio 2027</mark></b><small>a esaurimento dei vecchi</small></div>
+          <div class="datebox end"><span>Finisce</span><b>Nessuna data</b><small>transizione a esaurimento</small></div>
+        </div>
         <div class="stripe c-pink"></div>
       </div>
-      <div class="card-body" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-        <div class="block"><h4>Nuovi gusti e codici</h4>
+      <div class="card-body">
+        <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
           <ul>
-            <li><b>Cacao e Nocciole</b> — <code>3752</code></li>
-            <li><b>Lampone</b> — <code>3753</code></li>
-            <li><b>Pistacchio</b> — <code>3754</code></li>
+            <li><b>Macaron Cacao e Nocciole</b></li>
+            <li><b>Macaron Lampone</b></li>
+            <li><b>Macaron Pistacchio</b></li>
           </ul>
         </div>
-        <div class="block"><h4>Procedure</h4>
+        <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
           <ul>
-            <li>Introduzione: <b>a esaurimento vecchi</b></li>
-            <li>Reso HAVI vecchi: <mark>nessuno</mark></li>
-            <li><span class="action">Disattivare</span> vecchi codici: <code>3726</code> <code>3727</code> <code>3728</code></li>
-            <li><span class="action">Conteggio stock</span>: ogni <mark>domenica a chiusura</mark></li>
+            <li><b>Vecchi macaron</b> — escono a esaurimento</li>
+            <li>Vecchi codici da <span class="action">disattivare</span>: <code>3726</code> <code>3727</code> <code>3728</code></li>
+            <li>Reso HAVI dei vecchi: <mark>nessuno</mark></li>
           </ul>
         </div>
-        <div class="block"><h4>Esposizione</h4>
+        <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
           <ul>
-            <li>Massimo <mark>8 pezzi / gusto</mark></li>
-            <li>Vetrina <b>plexiglass</b>: al centro</li>
-            <li>TAG <code>213x43</code> — su <b>DAM</b></li>
-            <li>Dettagli: <a href="https://mcboard.mcdonalds.it/guida-nuovi-macaron-mccafe" target="_blank" rel="noopener">guida Macaron McCaf&eacute;</a></li>
+            <li><mark>Inizio 2027</mark> — introduzione nuovi gusti, a esaurimento dei vecchi</li>
+            <li>Ogni <mark>domenica a chiusura</mark> — <span class="action">conteggio stock</span></li>
           </ul>
+        </div>
+        <div class="toggles">
+          <details class="toggle">
+            <summary>Note</summary>
+            <div class="toggle-body"><ul>
+              <li>Esposizione: massimo <mark>8 pezzi / gusto</mark></li>
+              <li>Vetrina <b>plexiglass</b>: al centro</li>
+              <li>TAG <code>213x43</code> — su <b>DAM</b></li>
+              <li>Dettagli: <a href="https://mcboard.mcdonalds.it/guida-nuovi-macaron-mccafe" target="_blank" rel="noopener">guida Macaron McCaf&eacute;</a></li>
+            </ul></div>
+          </details>
+          <details class="toggle">
+            <summary>Codici prodotti</summary>
+            <div class="toggle-body"><ul>
+              <li><b>Cacao e Nocciole</b> — <code>3752</code></li>
+              <li><b>Lampone</b> — <code>3753</code></li>
+              <li><b>Pistacchio</b> — <code>3754</code></li>
+              <li>Vecchi codici da disattivare: <code>3726</code> <code>3727</code> <code>3728</code></li>
+              <li>TAG esposizione: <code>213x43</code></li>
+            </ul></div>
+          </details>
         </div>
       </div>
       <div class="card-links">
@@ -675,32 +897,53 @@
       <!-- Palm Pals -->
       <article class="card">
         <div class="card-head">
-          <div class="row"><span class="badge live">In corso</span><span class="dates">4 dic &ndash; 7 gen</span></div>
+          <div class="row"><span class="badge live">In corso</span></div>
           <h3>Happy Meal Palm Pals</h3>
           <p class="dates">12 peluche · rotazione settimanale</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>4 dicembre</mark></b><small>gi&agrave; in corso</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>7 gennaio</mark></b><small>da verificare: DAM indica 6 gen</small></div>
+          </div>
           <div class="stripe c-teal"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Meccanica</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
-              <li><b>12 peluche</b></li>
+              <li><b>12 peluche Palm Pals</b></li>
               <li>Rotazione: <b>settimanale</b></li>
-              <li><b>Settimana 5:</b> <mark>1&ndash;7 gen</mark></li>
-              <li>Settimana 5 = <b>ultima</b></li>
+              <li><b>Settimana 5</b> — <mark>1&ndash;7 gen</mark>, ultima settimana</li>
             </ul>
           </div>
-          <div class="block"><h4>Da stampare — DAM</h4>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><span class="action">Locandina evento</span></li>
-              <li><span class="action">Invito</span></li>
+              <li><b>Peluche Palm Pals</b> — escono il <mark>7 gen</mark></li>
+              <li>Data da <span class="action">verificare</span>: guida <mark>7 gen</mark>, DAM <mark>6 gen</mark></li>
             </ul>
           </div>
-          <div class="callout"><b>Data da verificare</b>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
             <ul>
-              <li>Guida: fine <mark>7 gen</mark></li>
-              <li>DAM: fine <mark>6 gen</mark></li>
-              <li><span class="action">Verificare</span> prima della chiusura</li>
+              <li>Rotazione peluche: <b>settimanale</b></li>
+              <li><mark>1&ndash;7 gen</mark> — settimana 5, ultima</li>
+              <li>Da stampare da <b>DAM</b>: <span class="action">locandina evento</span></li>
+              <li>Da stampare da <b>DAM</b>: <span class="action">invito</span></li>
+              <li>Prima della chiusura — <span class="action">verificare</span> data di fine</li>
             </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li><b>Data da verificare:</b> guida fine <mark>7 gen</mark>, DAM fine <mark>6 gen</mark></li>
+                <li><span class="action">Verificare</span> prima della chiusura</li>
+                <li>Stampa da DAM: locandina evento + invito</li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -712,27 +955,49 @@
       <!-- Pokemon -->
       <article class="card">
         <div class="card-head">
-          <div class="row"><span class="badge wait">Guida in arrivo</span><span class="dates">dall&rsquo;8 gen</span></div>
+          <div class="row"><span class="badge wait">Guida in arrivo</span></div>
           <h3>Happy Meal Pok&eacute;mon</h3>
           <p class="dates">Nuova collezione Happy Meal</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>8 gennaio</mark></b><small>lancio previsto</small></div>
+            <div class="datebox end"><span>Finisce</span><b>Data in arrivo</b><small>con la guida</small></div>
+          </div>
           <div class="stripe c-orange"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Stato — 17 dic</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
-              <li>Guida McBoard: <mark>non pubblicata</mark></li>
-              <li>File DAM: <mark>non disponibili</mark></li>
-              <li>Prodotti: da aggiungere</li>
-              <li>Meccanica: da aggiungere</li>
-              <li>Materiali stampa: da aggiungere</li>
+              <li><b>Nuova collezione Pok&eacute;mon</b> — prodotti da aggiungere con la guida</li>
             </ul>
           </div>
-          <div class="callout"><b>Da controllare</b>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><span class="action">McBoard + DAM</span> — prossime settimane</li>
-              <li>Lancio previsto: <mark>8 gen</mark></li>
-              <li>Guida: <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> · novità in <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li>
+              <li><b>Happy Meal Palm Pals</b> — collezione precedente, finisce il <mark>7 gen</mark></li>
             </ul>
+          </div>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
+            <ul>
+              <li>Prossime settimane — <span class="action">controllare McBoard + DAM</span></li>
+              <li><mark>8 gen</mark> — lancio previsto</li>
+              <li>Guida McBoard: <mark>non ancora pubblicata</mark></li>
+              <li>File DAM: <mark>non ancora disponibili</mark></li>
+            </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li>Stato al <mark>17 dic</mark>: guida e file DAM non disponibili</li>
+                <li>Prodotti, meccanica e materiali stampa: da aggiungere</li>
+                <li>Guida: <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> · novit&agrave; in <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News</a></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -744,26 +1009,49 @@
       <!-- HappyDentino -->
       <article class="card">
         <div class="card-head">
-          <div class="row"><span class="badge soon">Febbraio 2027</span><span class="dates">adesione / opt-out</span></div>
+          <div class="row"><span class="badge soon">Febbraio 2027</span></div>
           <h3>HappyDentino</h3>
           <p class="dates">Gadget Happy Meal · decisione entro il 23 dic</p>
+          <div class="datebar">
+            <div class="datebox"><span>Entra</span><b><mark>Febbraio 2027</mark></b><small>periodo gadget</small></div>
+            <div class="datebox end"><span>Finisce</span><b><mark>Febbraio 2027</mark></b><small>date precise in guida</small></div>
+          </div>
           <div class="stripe c-blue"></div>
         </div>
         <div class="card-body">
-          <div class="block"><h4>Adesione</h4>
+          <div class="block in"><h4><span class="io in">IN</span> Prodotti in arrivo</h4>
             <ul>
-              <li>Periodo: <mark>febbraio 2027</mark></li>
-              <li>Opt-out entro <mark>23 dic</mark></li>
-              <li>Non aderire? <span class="action">Azzerare quantit&agrave; gadget</span></li>
-              <li>Altrimenti: <b>adesione automatica</b></li>
-              <li>Procedura: <a href="https://mcboard.mcdonalds.it/guida-adesioni-happydentino" target="_blank" rel="noopener">guida adesioni HappyDentino</a></li>
+              <li><b>Gadget HappyDentino</b> — se il ristorante aderisce</li>
             </ul>
           </div>
-          <div class="callout red"><b>Decisione richiesta</b>
+          <div class="block out"><h4><span class="io out">OUT</span> Prodotti in uscita</h4>
             <ul>
-              <li><mark>23 dic</mark> — ultimo giorno per l&rsquo;opt-out</li>
-              <li>Senza azione: <b>adesione automatica</b></li>
+              <li class="none">Niente in uscita</li>
             </ul>
+          </div>
+          <div class="block cad"><h4><span class="io cad">Cadenza</span></h4>
+            <ul>
+              <li>Entro <mark>23 dic</mark> — scadenza <b>opt-out</b></li>
+              <li>Non aderire? <span class="action">Azzerare quantit&agrave; gadget</span></li>
+              <li>Senza azione: <b>adesione automatica</b></li>
+              <li><mark>Febbraio 2027</mark> — periodo gadget</li>
+            </ul>
+          </div>
+          <div class="toggles">
+            <details class="toggle">
+              <summary>Note</summary>
+              <div class="toggle-body"><ul>
+                <li><b>Decisione richiesta</b> entro <mark>23 dic</mark></li>
+                <li>Senza azione: <b>adesione automatica</b></li>
+                <li>Procedura: <a href="https://mcboard.mcdonalds.it/guida-adesioni-happydentino" target="_blank" rel="noopener">guida adesioni HappyDentino</a></li>
+              </ul></div>
+            </details>
+            <details class="toggle">
+              <summary>Codici prodotti</summary>
+              <div class="toggle-body"><ul>
+                <li>Codici in arrivo con la guida</li>
+              </ul></div>
+            </details>
           </div>
         </div>
         <div class="card-links">
@@ -810,6 +1098,38 @@
         <li><b>* Natale:</b> allestimento fino al <mark>23 dic</mark> — <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida Natale</a></li>
         <li>McFlurry Triple Treat · Mac&amp;Cheese Bites · McFizz Festive Spice: fino al <mark>4 gen</mark></li>
         <li>Novit&agrave; e date: <a href="https://mcboard.mcdonalds.it/fast-news" target="_blank" rel="noopener">Fast News McBoard</a> · <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative</a> · <a href="https://mcboard.mcdonalds.it/guide-marketing" target="_blank" rel="noopener">Guide Marketing</a></li>
+      </ul>
+    </div>
+
+    <h3 class="sub-head">Tutte le date operative, in ordine</h3>
+    <div class="ops-card">
+      <ul class="ops-list">
+        <li class="urgent"><span class="ops-date">18 dic</span><span><span class="action">Versare McHappy Day</span> — solo se il ristorante ha partecipato</span><span class="ops-kind due">Scadenza</span></li>
+        <li class="urgent"><span class="ops-date">18 dic</span><span><mark>Opt-out Salvaeuro</mark> — scadenza · partecipiamo? <b>nessuna azione</b> · <a href="https://mcboard.mcdonalds.it/promo-salvaeuro-menu-winter-edition" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind due">Opt-out</span></li>
+        <li><span class="ops-date">20 dic</span><span><b>Fine WinterDays</b> — ultime offerte TOP · <a href="https://mcboard.mcdonalds.it/guida-winterdays-2026" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind end">Fine</span></li>
+        <li><span class="ops-date">21 dic</span><span><span class="action">Rimuovere tutti i materiali</span> <b>WinterDays</b></span><span class="ops-kind due">Da fare</span></li>
+        <li><span class="ops-date">21&ndash;23 dic</span><span><mark>Arrivo kit POP HAVI</mark> — <b>Evento Gennaio</b> · all&rsquo;arrivo controllare il contenuto · <a href="https://mcboard.mcdonalds.it/evento-gennaio-2027" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind">Consegna</span></li>
+        <li><span class="ops-date">21&ndash;23 dic</span><span><mark>Comunicazione prezzi</mark> — <b>Evento Gennaio</b></span><span class="ops-kind">Prezzi</span></li>
+        <li><span class="ops-date">dal 21 dic</span><span>Guida posizionamento <b>Evento Gennaio</b> disponibile su <b>DAM</b></span><span class="ops-kind">Materiali</span></li>
+        <li class="urgent"><span class="ops-date">23 dic</span><span><span class="action">Smontare allestimento Natale</span> · fine Bundle Home · <a href="https://mcboard.mcdonalds.it/campagna-di-natale-2026" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind due">Da fare</span></li>
+        <li class="urgent"><span class="ops-date">23 dic</span><span><mark>Opt-out HappyDentino</mark> — scadenza · non aderire? <b>azzerare quantit&agrave; gadget</b>, altrimenti adesione automatica · <a href="https://mcboard.mcdonalds.it/guida-adesioni-happydentino" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind due">Opt-out</span></li>
+        <li><span class="ops-date">28 dic</span><span><b>Inizio Salvaeuro Winter Edition</b> — menu &euro;4,95 · controllare kiosk e menuboard</span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">28&ndash;30 dic</span><span><mark>Preassegnazione 60%</mark> — <b>Evento Gennaio</b></span><span class="ops-kind">Preassegnazione</span></li>
+        <li><span class="ops-date">29 dic</span><span><span class="action">Clean-up</span> — <b>Evento Gennaio</b></span><span class="ops-kind due">Da fare</span></li>
+        <li><span class="ops-date">31 dic&ndash;5 gen</span><span><mark>Preassegnazione 40%</mark> — <b>Evento Gennaio</b></span><span class="ops-kind">Preassegnazione</span></li>
+        <li><span class="ops-date">4 gen</span><span><b>Fine prodotti Natale</b> — McFlurry Triple Treat · Mac&amp;Cheese Bites · McFizz Festive Spice</span><span class="ops-kind end">Fine</span></li>
+        <li><span class="ops-date">5 gen</span><span><b>Inizio Evento Gennaio</b> — listini Smart Business attivi · sera prima: cartello ingredienti e database allergeni · <a href="https://mcboard.mcdonalds.it/evento-gennaio-2027" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">inizio 2027</span><span><b>Nuovi Macaron McCaf&eacute;</b> — introduzione a esaurimento dei vecchi · <a href="https://mcboard.mcdonalds.it/guida-nuovi-macaron-mccafe" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">7 gen</span><span><b>Fine HM Palm Pals</b> — verificare: DAM indica 6 gen · <a href="https://mcboard.mcdonalds.it/guida-campagna-natale-happy-meal-palm-pals" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind end">Fine</span></li>
+        <li><span class="ops-date">8 gen</span><span><b>Inizio HM Pok&eacute;mon</b> — guida in arrivo · <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">10 gen</span><span><b>Fine Salvaeuro Winter Edition</b></span><span class="ops-kind end">Fine</span></li>
+        <li><span class="ops-date">13 gen</span><span><b>Inizio Frittelle alla Crema</b> — guida in arrivo · <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">Guide Operative &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">28&ndash;30 gen</span><span><mark>Preassegnazione 100%</mark> — <b>Evento Febbraio</b></span><span class="ops-kind">Preassegnazione</span></li>
+        <li><span class="ops-date">3 feb</span><span><b>Inizio Evento Febbraio</b> — McRoyal Special · giorno prima ritirare stampa, sera prima listini e materiali · <a href="https://mcboard.mcdonalds.it/guide-operative" target="_blank" rel="noopener">guida in arrivo &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">febbraio</span><span><b>HappyDentino</b> — gadget Happy Meal (se aderito) · <a href="https://mcboard.mcdonalds.it/guida-adesioni-happydentino" target="_blank" rel="noopener">guida &#8599;</a></span><span class="ops-kind start">Inizio</span></li>
+        <li><span class="ops-date">9 feb</span><span><b>Fine Frittelle alla Crema</b></span><span class="ops-kind end">Fine</span></li>
+        <li><span class="ops-date">~28 feb</span><span><b>Fine stimata Evento Gennaio</b> — non ufficiale</span><span class="ops-kind end">Fine stimata</span></li>
+        <li><span class="ops-date">~7 mar</span><span><b>Fine stimata Evento Febbraio</b> — non ufficiale</span><span class="ops-kind end">Fine stimata</span></li>
       </ul>
     </div>
 
