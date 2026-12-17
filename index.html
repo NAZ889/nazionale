@@ -121,6 +121,9 @@
   .org-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
   .org-btn[aria-expanded="true"]{background:var(--yellow);border-color:var(--yellow);color:#171a17}
   .org-btn[aria-expanded="true"]::after{content:"\2212";border-color:rgba(23,26,23,.45)}
+  .org-sep{border:0;border-top:1px solid rgba(255,255,255,.22);margin:16px 0 14px}
+  a.org-btn{text-decoration:none;box-sizing:border-box}
+  a.org-btn::after{content:"\2193"}
   .org-panel{
     margin-top:16px;background:rgba(255,255,255,.05);
     border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 22px 22px;
@@ -486,6 +489,8 @@
           <button type="button" class="org-btn" aria-expanded="false" aria-controls="org-nazionale">Nazionale</button>
           <button type="button" class="org-btn" aria-expanded="false" aria-controls="org-prime">Prime</button>
         </div>
+        <hr class="org-sep" aria-hidden="true" />
+        <a class="org-btn" href="#divise">Divise</a>
       </aside>
     </div>
 
