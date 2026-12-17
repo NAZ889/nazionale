@@ -110,6 +110,7 @@
   .org-btn{
     display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
     min-height:50px;padding:12px 15px;border-radius:14px;text-align:left;
+    position:relative;z-index:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.28);
     color:var(--dark-ink);font-size:16px;font-weight:900;letter-spacing:-.01em;
   }
@@ -126,7 +127,7 @@
   a.org-btn{text-decoration:none;box-sizing:border-box}
   a.org-btn::after{content:"\2193"}
   .org-panel{
-    margin-top:16px;background:rgba(255,255,255,.05);
+    margin-top:16px;scroll-margin-top:12px;background:rgba(255,255,255,.05);
     border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 22px 22px;
   }
   .org-panel[hidden]{display:none}
@@ -1697,18 +1698,28 @@
     });
   });
 
-  var orgBtns = document.querySelectorAll('.org-btn');
+  /* Only the toggle buttons: the Divise link shares .org-btn but has no
+     aria-controls/panel, and including it threw before the panel opened. */
+  var orgBtns = document.querySelectorAll('button.org-btn[aria-controls]');
   orgBtns.forEach(function(btn){
     btn.addEventListener('click', function(){
       var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!panel) return;
       var wasOpen = btn.getAttribute('aria-expanded') === 'true';
       orgBtns.forEach(function(b){
         b.setAttribute('aria-expanded','false');
-        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+        var p = document.getElementById(b.getAttribute('aria-controls'));
+        if (p) p.hidden = true;
       });
       if (!wasOpen) {
         btn.setAttribute('aria-expanded','true');
         panel.hidden = false;
+        /* On phones the panel opens below the fold; bring it into view. */
+        var rect = panel.getBoundingClientRect();
+        if (rect.top > window.innerHeight - 80 || rect.bottom < 0) {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          panel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
       }
     });
   });
