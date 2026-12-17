@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="locked">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23da291c'/%3E%3Ctext x='32' y='46' font-family='Arial,Helvetica,sans-serif' font-size='40' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23da291c'/%3E%3Ctext x='32' y='46' font-family='Arial,Helvetica,sans-serif' font-size='40' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
 <title>Campagne Nazionale — Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -444,9 +445,65 @@
     .card-links{padding-left:18px;padding-right:18px}
     .timeline-card{padding:18px 16px 14px}
   }
+
+  /* ---------- Password ---------- */
+  html.locked{overflow:hidden}
+  html.locked header.hero,html.locked nav.jump,html.locked main,html.locked footer{display:none}
+  #password-gate{display:none}
+  html.locked #password-gate{
+    display:flex;align-items:center;justify-content:center;
+    min-height:100dvh;padding:24px 18px;background:var(--dark);color:var(--dark-ink);
+    position:relative;overflow:hidden;
+  }
+  #password-gate::after{
+    content:"";position:absolute;right:-90px;top:-140px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,199,44,.45),rgba(255,199,44,0) 68%);pointer-events:none;
+  }
+  .gate-card{position:relative;z-index:1;width:100%;max-width:380px}
+  .gate-card .place{display:block;margin-bottom:14px}
+  .gate-card h1{font-size:30px;font-weight:900;letter-spacing:-.025em;line-height:1.12;margin:0 0 22px}
+  .gate-card form{display:grid;gap:12px}
+  .gate-card input{
+    width:100%;min-height:54px;padding:13px 16px;border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.06);
+    color:var(--dark-ink);font:inherit;font-size:17px;font-weight:700;outline:none;
+  }
+  .gate-card input::placeholder{color:rgba(245,246,242,.55);font-weight:650}
+  .gate-card input:focus{border-color:var(--yellow)}
+  .gate-card button{
+    width:100%;min-height:54px;padding:13px 16px;border:0;border-radius:14px;
+    background:var(--yellow);color:#171a17;font-size:17px;font-weight:900;letter-spacing:-.01em;
+  }
+  .gate-card button:hover{filter:brightness(1.05)}
+  .gate-card button:focus-visible{outline:3px solid var(--dark-ink);outline-offset:2px}
+  .gate-error{
+    display:none;margin:0;padding:12px 14px;border-radius:12px;
+    background:var(--red-soft);color:var(--red);font-size:15px;font-weight:800;
+  }
+  .gate-error.show{display:block}
 </style>
+<script>
+  try{
+    if (sessionStorage.getItem('nazionale-unlocked') === '1') {
+      document.documentElement.classList.remove('locked');
+    }
+  }catch(e){}
+</script>
 </head>
 <body>
+
+<div id="password-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <span class="place">McDonald&rsquo;s Roma · Via Nazionale</span>
+    <h1 id="gate-title">Inserisci la password</h1>
+    <form id="gate-form" novalidate>
+      <input id="gate-password" type="password" placeholder="Password" aria-label="Password"
+             autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      <p class="gate-error" id="gate-error" role="alert">Password errata. Riprova.</p>
+      <button type="submit">Entra</button>
+    </form>
+  </div>
+</div>
 
 <!-- ============ HEADER ============ -->
 <header class="hero">
@@ -1605,6 +1662,27 @@
 
 <script>
 (function(){
+  var gateForm = document.getElementById('gate-form');
+  var gateInput = document.getElementById('gate-password');
+  var gateError = document.getElementById('gate-error');
+  if (document.documentElement.classList.contains('locked')) {
+    gateInput.focus();
+  }
+  gateForm.addEventListener('submit', function(event){
+    event.preventDefault();
+    if (gateInput.value.trim() === 'nazionale') {
+      try{ sessionStorage.setItem('nazionale-unlocked', '1'); }catch(e){}
+      gateError.classList.remove('show');
+      gateInput.value = '';
+      document.documentElement.classList.remove('locked');
+      window.scrollTo(0, 0);
+    } else {
+      gateError.classList.add('show');
+      gateInput.value = '';
+      gateInput.focus();
+    }
+  });
+
   var buttons = document.querySelectorAll('.filters button');
   var cards = document.querySelectorAll('#campagne .card');
   buttons.forEach(function(btn){
