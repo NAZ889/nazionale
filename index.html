@@ -180,6 +180,47 @@
   .sec-head h2{font-size:clamp(25px,3.4vw,32px);font-weight:900;letter-spacing:-.025em;margin:0;line-height:1.1}
   .sub-head{font-size:20px;font-weight:900;letter-spacing:-.02em;margin:26px 0 14px}
 
+  /* ---------- Sezioni richiudibili ---------- */
+  section.collapsible{padding:16px 0 2px}
+  section.collapsible:first-child{padding-top:24px}
+  section#divise.collapsible,section#archivio.collapsible{margin-top:20px;padding-top:20px}
+  section#archivio.collapsible{padding-bottom:16px}
+  .collapsible .sec-head{margin-bottom:0}
+  .collapsible .sec-head h2{flex:1 1 auto;min-width:0}
+  .sec-toggle{
+    width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;text-align:left;padding:16px 20px;border-radius:var(--radius);
+    background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+    color:var(--ink);font:inherit;font-weight:900;letter-spacing:-.025em;line-height:1.1;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .sec-toggle:hover{border-color:var(--ink)}
+  .sec-toggle:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .sec-toggle[aria-expanded="true"]{background:var(--dark);border-color:var(--dark);color:var(--dark-ink)}
+  .sec-ind{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto}
+  .sec-hint{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .sec-hint::before{content:"Apri"}
+  .sec-toggle[aria-expanded="true"] .sec-hint{color:var(--yellow)}
+  .sec-toggle[aria-expanded="true"] .sec-hint::before{content:"Chiudi"}
+  .sec-icon{
+    width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:900;line-height:1;color:var(--ink);
+  }
+  .sec-icon::before{content:"+"}
+  .sec-toggle[aria-expanded="true"] .sec-icon{background:var(--yellow);border-color:var(--yellow);color:#171a17}
+  .sec-toggle[aria-expanded="true"] .sec-icon::before{content:"\2212"}
+  .sec-body{padding-top:18px;padding-bottom:14px}
+  .sec-body[hidden]{display:none}
+  @media print{.sec-body[hidden]{display:block}}
+  @media (max-width:640px){
+    section.collapsible{padding-top:12px}
+    section.collapsible:first-child{padding-top:18px}
+    .sec-toggle{min-height:58px;padding:14px 16px;gap:12px}
+    .sec-hint{font-size:12px}
+    .sec-icon{width:32px;height:32px}
+  }
+
   /* ---------- Cards ---------- */
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
   .filters button{
@@ -851,10 +892,11 @@
 <main class="wrap">
 
   <!-- ===== Campagne ===== -->
-  <section id="campagne">
+  <section id="campagne" class="collapsible">
     <div class="sec-head">
-      <h2>Campagne</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="campagne-body"><span>Campagne</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="campagne-body" hidden>
     <div class="filters" role="group" aria-label="Filtra campagne">
       <button type="button" data-filter="all" aria-pressed="true">Tutte</button>
       <button type="button" data-filter="live" aria-pressed="false">In corso</button>
@@ -1276,13 +1318,15 @@
       </article>
 
     </div>
+    </div>
   </section>
 
   <!-- ===== McCafé ===== -->
-  <section id="mccafe">
+  <section id="mccafe" class="collapsible">
     <div class="sec-head">
-      <h2>Novit&agrave; McCaf&eacute;</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="mccafe-body"><span>Novit&agrave; McCaf&eacute;</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="mccafe-body" hidden>
     <article class="card">
       <div class="card-head">
         <div class="row"><span class="badge soon">Da inizio 2027</span></div>
@@ -1342,13 +1386,15 @@
         <a class="soft" href="https://mcboard.mcdonalds.it/sites/default/files/2026-12/Fast%20News%20471%2014%20dicembre%202026.pdf" target="_blank" rel="noopener">Fast News 14 dic &#8599;</a>
       </div>
     </article>
+    </div>
   </section>
 
   <!-- ===== Happy Meal ===== -->
-  <section id="happymeal">
+  <section id="happymeal" class="collapsible">
     <div class="sec-head">
-      <h2>Happy Meal</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="happymeal-body"><span>Happy Meal</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="happymeal-body" hidden>
     <div class="cards">
 
       <!-- Palm Pals -->
@@ -1518,13 +1564,15 @@
       </article>
 
     </div>
+    </div>
   </section>
 
   <!-- ===== Timeline ===== -->
-  <section id="timeline">
+  <section id="timeline" class="collapsible">
     <div class="sec-head">
-      <h2>Timeline</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="timeline-body"><span>Timeline</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="timeline-body" hidden>
     <div class="timeline-card">
       <div class="tl-scale" aria-hidden="true">
         <span style="left:2%">26 nov</span><span style="left:35%">1 gen</span>
@@ -1648,13 +1696,15 @@
         </div>
       </article>
     </div>
+    </div>
   </section>
 
   <!-- ===== Divise ===== -->
-  <section id="divise">
+  <section id="divise" class="collapsible">
     <div class="sec-head">
-      <h2>Divise</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="divise-body"><span>Divise</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="divise-body" hidden>
     <div class="divise-grid">
       <div class="divise-card">
         <h3>Divise da consegnare</h3>
@@ -1686,13 +1736,15 @@
         </ul>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- ===== Archivio ===== -->
-  <section id="archivio">
+  <section id="archivio" class="collapsible">
     <div class="sec-head">
-      <h2>Archivio</h2>
+      <h2><button type="button" class="sec-toggle" aria-expanded="false" aria-controls="archivio-body"><span>Archivio</span><span class="sec-ind" aria-hidden="true"><span class="sec-hint"></span><span class="sec-icon"></span></span></button></h2>
     </div>
+    <div class="sec-body" id="archivio-body" hidden>
     <!-- Campagne finite, card compatta:
     <div class="archivio-grid">
       <article class="archivio-card">
@@ -1706,6 +1758,7 @@
     </div>
     -->
     <p class="archivio-empty">Nessuna campagna archiviata</p>
+    </div>
   </section>
 
 </main>
@@ -1725,6 +1778,55 @@
 
 <script>
 (function(){
+  /* ---- Sezioni richiudibili: chiuse all'avvio, titolo per aprire/chiudere ---- */
+  function setSection(section, open){
+    var toggle = section.querySelector('.sec-toggle');
+    var body = section.querySelector('.sec-body');
+    if (!toggle || !body) return;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    body.hidden = !open;
+  }
+  function sectionForHash(hash){
+    if (!hash || hash.length < 2) return null;
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(hash.slice(1))); } catch(e) {}
+    if (!el) return null;
+    var section = el.classList && el.classList.contains('collapsible')
+      ? el
+      : (el.closest ? el.closest('section.collapsible') : null);
+    return section ? { el: el, section: section } : null;
+  }
+  function openForHash(hash){
+    var found = sectionForHash(hash);
+    if (found) setSection(found.section, true);
+    return found;
+  }
+  function scrollToTarget(el){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  document.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
+    toggle.addEventListener('click', function(){
+      var section = toggle.closest('section.collapsible');
+      if (section) setSection(section, toggle.getAttribute('aria-expanded') !== 'true');
+    });
+  });
+  /* Nav, pulsante Divise in header e qualsiasi link interno: aprono la
+     sezione di destinazione prima di saltarci. */
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){
+    link.addEventListener('click', function(event){
+      var hash = link.getAttribute('href');
+      var found = openForHash(hash);
+      if (!found) return;
+      event.preventDefault();
+      try { history.pushState(null, '', hash); } catch(e) {}
+      scrollToTarget(found.el);
+    });
+  });
+  window.addEventListener('hashchange', function(){ openForHash(location.hash); });
+  /* Arrivo con un link diretto (es. #divise): sezione già aperta. */
+  openForHash(location.hash);
+
   var gateForm = document.getElementById('gate-form');
   var gateInput = document.getElementById('gate-password');
   var gateError = document.getElementById('gate-error');
@@ -1740,7 +1842,8 @@
       gateError.classList.remove('show');
       gateInput.value = '';
       document.documentElement.classList.remove('locked');
-      window.scrollTo(0, 0);
+      var found = openForHash(location.hash);
+      if (found) { scrollToTarget(found.el); } else { window.scrollTo(0, 0); }
     } else {
       gateError.classList.add('show');
       gateInput.value = '';
