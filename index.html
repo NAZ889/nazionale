@@ -7,7 +7,10 @@
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#101210" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<!-- "black" (opaca), non "black-translucent": nell'app installata iOS
+     sovrapponeva alla barra di stato una sfumatura chiara sfocata sopra
+     icona, titolo, campanella e aggiorna. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
 <meta name="apple-mobile-web-app-title" content="Nazionale" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23da291c'/%3E%3Ctext x='32' y='46' font-family='Arial,Helvetica,sans-serif' font-size='40' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -15,7 +18,9 @@
 <meta property="og:title" content="Dashboard Nazionale" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<!-- Aperçu è un carattere commerciale con licenza: Hanken Grotesk è
+     l'equivalente libero più vicino (grotesque, ExtraBold per i titoli). -->
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#f4f4f1; --surface:#ffffff; --surface2:#eceee9; --ink:#171a17; --muted:#565f56;
@@ -36,11 +41,13 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  /* Sfondo scuro anche fuori dal contenuto: nell'app installata la zona
+     della barra di stato non deve mostrare il fondo chiaro della pagina */
+  html{scroll-behavior:smooth;background:#141713}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   body{
     margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
     -webkit-font-smoothing:antialiased;line-height:1.38;font-synthesis-weight:none;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
@@ -1093,12 +1100,14 @@
     display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
     min-height:100dvh;padding:0;color:var(--dark-ink);
     background:
-      radial-gradient(760px 500px at 92% 240px,rgba(255,199,44,.20),rgba(255,199,44,0) 64%),
+      radial-gradient(760px 500px at 92% 380px,rgba(255,199,44,.20),rgba(255,199,44,0) 64%),
       radial-gradient(540px 440px at -12% 110%,rgba(201,31,24,.18),rgba(201,31,24,0) 60%),
       linear-gradient(180deg,#141713 0%,#101210 48%,#0c0e0c 100%);
   }
+  /* Il bagliore resta sotto la barra superiore: non deve velare
+     icona, titolo, campanella e aggiorna */
   #gate::after{
-    right:-150px;top:120px;width:400px;height:400px;
+    right:-150px;top:260px;width:400px;height:400px;
     background:radial-gradient(circle,rgba(255,199,44,.26),rgba(255,199,44,0) 68%);
   }
   .gate-topbar{
@@ -1120,7 +1129,7 @@
   .gate-mark svg{display:block;width:100%;height:100%}
   .gate-brand-text{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.15}
   .gate-brand-text strong{
-    font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#fff;
+    font-size:16.5px;font-weight:800;letter-spacing:-.015em;color:#fff;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .gate-brand-text small{
@@ -1166,7 +1175,7 @@
   .tile-icon--red{background:rgba(218,41,28,.20);border-color:rgba(255,106,95,.38);color:#ff8a7d}
   .tile-icon--orange{background:rgba(224,123,31,.18);border-color:rgba(242,184,75,.36);color:#f2b84b}
   .tile-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-  .tile-name{font-size:22px}
+  .tile-name{font-size:22px;font-weight:800;letter-spacing:-.02em}
   .tile-desc{font-size:14.5px;font-weight:500;padding-right:0;color:rgba(245,246,242,.72)}
   .tile-arrow{
     position:static;flex:0 0 auto;width:36px;height:36px;
@@ -1219,7 +1228,7 @@
     }
     .channel-tile{min-height:90px;padding:17px 18px;gap:14px;border-radius:20px}
     .tile-icon{width:50px;height:50px;border-radius:15px}
-    .tile-name{font-size:20.5px}
+    .tile-name{font-size:20px}
     .tile-desc{font-size:14px}
     .tile-arrow{width:34px;height:34px}
     .gate-password{max-width:none;padding:24px 20px;border-radius:22px}
@@ -1244,7 +1253,7 @@
   <header class="gate-topbar">
     <div class="gate-topbar-inner">
       <div class="gate-brand">
-        <span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#c8102e"/><text x="256" y="360" font-family="Arial,Helvetica,sans-serif" font-size="320" font-weight="bold" fill="#ffffff" text-anchor="middle">N</text></svg></span>
+        <span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#c8102e"/><text x="256" y="360" font-family="'Hanken Grotesk',Arial,Helvetica,sans-serif" font-size="320" font-weight="800" fill="#ffffff" text-anchor="middle">N</text></svg></span>
         <span class="gate-brand-text">
           <strong>McDonald&rsquo;s Roma</strong>
           <small>Via Nazionale</small>
