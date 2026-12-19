@@ -1127,7 +1127,7 @@
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           Novità
         </h2>
-        <p class="novita-sub">Cosa è cambiato nella dashboard: tocca una novità per andare dritto alla sezione giusta.</p>
+        <p class="novita-sub">Nuove campagne, divise e contenuti: tocca una novità per andare dritto alla sezione giusta.</p>
       </div>
       <button type="button" class="novita-close" id="novita-close" aria-label="Chiudi le novità">&times;</button>
     </div>
@@ -1383,8 +1383,16 @@
      a short list of what changed. Tapping an entry goes straight to the
      channel and section that changed (through the password step when
      the channel is still locked).
-     EVERY republish that changes anything visible should add one entry
-     at the TOP of UPDATES, with the next id. Keep each entry SHORT,
+     Entries are ONLY for actual CONTENT the managers need to know
+     about: a new or changed campaign or product, new dates or guides,
+     a new divisa, updated people/organigramma, new sales figures.
+     NEVER add an entry for a change to the dashboard itself (layout,
+     sections, navigation, labels, links moving, new features such as
+     this bell): managers do not need a notification for those.
+     When content does change, add one entry at the TOP of UPDATES,
+     with the next id (ids keep counting up: the next one is 7, even
+     though the list is currently empty, so devices that already saw
+     the removed entries still get the badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
      the channel + section hash it leads to (e.g. campagne / #mccafe,
      hospitality / #divise, azienda, cruscotto).
@@ -1399,32 +1407,9 @@
      comes back only when a newer entry is published. No password and
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
-  var UPDATES = [
-    { id:6, date:'19 dicembre 2026', tag:'Dashboard',
-      title:'Una sezione alla volta',
-      text:'Aprendone una, le altre si chiudono da sole. Provala subito!',
-      channel:'campagne', hash:'#campagne' },
-    { id:5, date:'19 dicembre 2026', tag:'Campagne',
-      title:'Sezioni sempre in vista',
-      text:'Su telefono restano fisse in alto mentre scorri. Niente più risalite!',
-      channel:'campagne', hash:'#timeline' },
-    { id:4, date:'19 dicembre 2026', tag:'Campagne',
-      title:'Link utili, solo in fondo',
-      text:'Le Fonti McBoard ora sono in fondo alla pagina, senza affollare l\u2019inizio.',
-      channel:'campagne', hash:'#archivio' },
-    { id:3, date:'19 dicembre 2026', tag:'Novità McCafé',
-      title:'Frittelle alla Crema tra le Novità McCafé',
-      text:'Ora la trovi lì, con la sua etichetta McCafé. Dai un\u2019occhiata!',
-      channel:'campagne', hash:'#mccafe' },
-    { id:2, date:'19 dicembre 2026', tag:'Dashboard',
-      title:'Più comoda su telefono e computer',
-      text:'Telefono in una colonna, computer a più colonne: stessa dashboard, più leggibile.',
-      channel:'campagne', hash:null },
-    { id:1, date:'19 dicembre 2026', tag:'Azienda',
-      title:'Organigramma più semplice',
-      text:'Tocca il nome di un ristorante e vedi solo la sua squadra.',
-      channel:'azienda', hash:null }
-  ];
+  /* Empty on purpose: the first entries announced dashboard changes
+     and were removed. The next content entry takes id 7. */
+  var UPDATES = [];
   var NOVITA_KEY = 'nazionale-novita-viste';
   var novitaSeenFallback = 0;
   function novitaReadSeen(){
