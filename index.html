@@ -1264,10 +1264,24 @@
   }
 
   /* ---- behaviour inside an unlocked channel (as before) ---- */
+  /* Sections behave like tabs: opening one closes every other, so
+     switching from the fixed tab bar (Campagne, Novita' McCafe',
+     Timeline, Archivio) or tapping a section header never leaves two
+     sections open at once. Closing the open section leaves them all
+     closed. */
   function setSection(section, open){
     var toggle = section.querySelector('.sec-toggle');
     var body = section.querySelector('.sec-body');
     if (!toggle || !body) return;
+    if (open) {
+      root.querySelectorAll('section.collapsible').forEach(function(other){
+        if (other === section) return;
+        var otherToggle = other.querySelector('.sec-toggle');
+        var otherBody = other.querySelector('.sec-body');
+        if (otherToggle) otherToggle.setAttribute('aria-expanded', 'false');
+        if (otherBody) otherBody.hidden = true;
+      });
+    }
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     body.hidden = !open;
   }
@@ -1470,7 +1484,24 @@
     scope.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
       toggle.addEventListener('click', function(){
         var section = toggle.closest('section.collapsible');
-        if (section) setSection(section, toggle.getAttribute('aria-expanded') !== 'true');
+        if (!section) return;
+        var opening = toggle.getAttribute('aria-expanded') !== 'true';
+        /* If the section that is about to auto-close sits above this
+           one, closing it shifts this header up the page and out of
+           view; remember that so it can be brought back under the
+           fixed bars once open. (Tab-bar clicks already scroll to
+           their section through applyHash.) */
+        var shifted = opening && Array.prototype.some.call(
+          scope.querySelectorAll('section.collapsible'), function(other){
+            if (other === section) return false;
+            var otherToggle = other.querySelector('.sec-toggle');
+            return !!(otherToggle &&
+              otherToggle.getAttribute('aria-expanded') === 'true' &&
+              (section.compareDocumentPosition(other) &
+               Node.DOCUMENT_POSITION_PRECEDING));
+          });
+        setSection(section, opening);
+        if (shifted) scrollToTarget(section);
       });
     });
     scope.querySelectorAll('a[href^="#"]').forEach(function(link){
