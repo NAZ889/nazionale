@@ -1423,9 +1423,23 @@
     });
   }
 
+  /* The Campagne header used to repeat the "Fonti McBoard" links
+     (Fast News, guides) that already sit at the end of the page.
+     Keep only the ones at the end so the top of the page stays
+     uncluttered; the removal is applied when the channel unlocks.
+     If a future edit drops the block from the payload directly,
+     this becomes a no-op. */
+  function initRemoveHeroSources(scope){
+    if (!scope.querySelector('#campagne')) return;
+    scope.querySelectorAll('header.hero .hero-sources').forEach(function(el){
+      el.parentNode.removeChild(el);
+    });
+  }
+
   function initChannel(scope){
     initOrgTabs(scope);
     initFrittelleMcCafe(scope);
+    initRemoveHeroSources(scope);
     scope.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
       toggle.addEventListener('click', function(){
         var section = toggle.closest('section.collapsible');
