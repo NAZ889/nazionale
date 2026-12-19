@@ -167,6 +167,41 @@
     .staff-grid{gap:18px 20px}
   }
 
+  /* ---------- Organigramma: schede ristoranti ----------
+     Una scheda per ristorante (Nazionale, Spagna, ...), senza passaggio
+     intermedio: toccando un nome compare solo la lista di quel
+     ristorante, toccandolo di nuovo si richiude. */
+  .branch-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .branch-tab{
+    display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:99px;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.3);color:var(--dark-ink);
+    font-size:16px;font-weight:900;letter-spacing:-.01em;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .branch-tab:hover{border-color:var(--yellow)}
+  .branch-tab:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .branch-tab[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:#171a17}
+  .staff-grid.prime.tabbed{grid-template-columns:1fr}
+  .staff-grid.prime.tabbed .branch[hidden]{display:none}
+  .staff-grid.prime.tabbed .branch h4{
+    font-size:21px;margin:0 0 15px;padding-bottom:12px;
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .branch-roles{display:grid;gap:18px 28px;align-items:start}
+  .staff-grid.prime.tabbed .branch-roles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .branch-role .role{margin-top:0}
+  @media (max-width:640px){
+    .branch-tab{min-height:44px;padding:8px 15px;font-size:15px}
+    .staff-grid.prime.tabbed .branch-roles{grid-template-columns:1fr;gap:16px}
+  }
+  @media print{
+    .branch-tabs{display:none!important}
+    .org-panel[hidden]{display:block}
+    .staff-grid.prime.tabbed{grid-template-columns:1fr 1fr}
+    .staff-grid.prime.tabbed .branch[hidden]{display:block}
+    .staff-grid.prime.tabbed .branch-roles{grid-template-columns:1fr}
+  }
+
   nav.jump{
     position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
@@ -1028,13 +1063,120 @@
       ? el : (el.closest ? el.closest('section.collapsible') : null);
     if (section) setSection(section, true);
     if (el.classList && el.classList.contains('org-panel')) {
-      var btn = root.querySelector('button.org-btn[aria-controls="' + el.id + '"]');
-      if (btn && btn.getAttribute('aria-expanded') !== 'true') btn.click();
+      var btn = root.querySelector('.branch-tab[aria-controls="' + el.id + '"]') ||
+                root.querySelector('button.org-btn[aria-controls="' + el.id + '"]');
+      if (btn && btn.getAttribute('aria-pressed') !== 'true' &&
+          btn.getAttribute('aria-expanded') !== 'true') btn.click();
     }
     scrollToTarget(el);
     return true;
   }
+  /* Organigramma, one tab per restaurant: Nazionale, Spagna, and so on,
+     with no intermediate step. The Nazionale tab opens the Nazionale
+     panel; every other tab opens only that restaurant's list from the
+     Prime panel (whose own heading and duplicate Nazionale entry go
+     away). Tapping the open tab again closes it. Tab labels come from
+     the branch headings themselves, so the tabs always match whatever
+     restaurants the unlocked content contains. */
+  function initOrgTabs(scope){
+    var primePanel = scope.querySelector('#org-prime');
+    var nazPanel = scope.querySelector('#org-nazionale');
+    if (!primePanel || scope.querySelector('.branch-tabs')) return;
+    var grid = primePanel.querySelector('.staff-grid.prime') || primePanel.querySelector('.staff-grid');
+    if (!grid) return;
+    var branches = Array.prototype.slice.call(grid.children).filter(function(el){
+      if (!(el.classList && el.classList.contains('branch') && el.querySelector('h4'))) return false;
+      if (el.querySelector('h4').textContent.trim().toLowerCase() === 'nazionale') {
+        el.parentNode.removeChild(el);
+        return false;
+      }
+      return true;
+    });
+    if (!branches.length) return;
+
+    /* Group each role heading with the names under it, so a selected
+       restaurant can lay its roles out in columns on wider screens. */
+    branches.forEach(function(branch){
+      var wrap = document.createElement('div');
+      wrap.className = 'branch-roles';
+      var group = null;
+      Array.prototype.slice.call(branch.children).forEach(function(child){
+        if (child.tagName === 'H4') return;
+        if (child.classList && child.classList.contains('role')) {
+          group = document.createElement('div');
+          group.className = 'branch-role';
+          wrap.appendChild(group);
+        }
+        (group || wrap).appendChild(child);
+      });
+      branch.appendChild(wrap);
+      branch.hidden = true;
+    });
+    grid.classList.add('tabbed');
+    var primeHeading = primePanel.querySelector('h3');
+    if (primeHeading) primeHeading.parentNode.removeChild(primeHeading);
+    primePanel.hidden = true;
+    if (nazPanel) nazPanel.hidden = true;
+
+    var entries = [];
+    if (nazPanel) entries.push({ label:'Nazionale', panel:nazPanel, branch:null });
+    branches.forEach(function(branch){
+      entries.push({
+        label: branch.querySelector('h4').textContent.trim(),
+        panel: primePanel,
+        branch: branch
+      });
+    });
+
+    var tabs = document.createElement('div');
+    tabs.className = 'branch-tabs';
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', 'Ristoranti');
+    var buttons = entries.map(function(entry){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'branch-tab';
+      btn.textContent = entry.label;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-controls', entry.panel.id);
+      btn.addEventListener('click', function(){
+        var opening = btn.getAttribute('aria-pressed') !== 'true';
+        buttons.forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+        branches.forEach(function(b){ b.hidden = true; });
+        primePanel.hidden = true;
+        if (nazPanel) nazPanel.hidden = true;
+        if (opening) {
+          btn.setAttribute('aria-pressed', 'true');
+          entry.panel.hidden = false;
+          if (entry.branch) entry.branch.hidden = false;
+          var rect = entry.panel.getBoundingClientRect();
+          if (rect.top > window.innerHeight - 80 || rect.bottom < 0) scrollToTarget(entry.panel);
+        }
+      });
+      tabs.appendChild(btn);
+      return btn;
+    });
+
+    /* The tabs take the place of the old Nazionale / Prime buttons;
+       anything else sharing their container is kept, after the tabs. */
+    var oldBtn = scope.querySelector('button.org-btn[aria-controls="org-prime"]') ||
+                 scope.querySelector('button.org-btn[aria-controls="org-nazionale"]');
+    var holder = oldBtn ? oldBtn.parentNode : null;
+    if (holder && holder.parentNode) {
+      holder.parentNode.insertBefore(tabs, holder);
+      Array.prototype.slice.call(holder.children).forEach(function(child){
+        var controls = child.getAttribute && child.getAttribute('aria-controls');
+        if (controls === 'org-prime' || controls === 'org-nazionale') {
+          holder.removeChild(child);
+        }
+      });
+      if (!holder.children.length) holder.parentNode.removeChild(holder);
+    } else if (primePanel.parentNode) {
+      primePanel.parentNode.insertBefore(tabs, primePanel);
+    }
+  }
   function initChannel(scope){
+    initOrgTabs(scope);
     scope.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
       toggle.addEventListener('click', function(){
         var section = toggle.closest('section.collapsible');
