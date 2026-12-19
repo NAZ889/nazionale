@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#101210" />
+<meta name="theme-color" content="#0e100e" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <!-- "black" (opaca), non "black-translucent": nell'app installata iOS
      sovrapponeva alla barra di stato una sfumatura chiara sfocata sopra
@@ -1248,6 +1248,471 @@
     .channel-tile:active{transform:none}
     .channel-tile:hover .tile-arrow{transform:none}
   }
+
+  /* =====================================================================
+     Tutta la dashboard nella stessa lingua della schermata iniziale
+     ---------------------------------------------------------------------
+     La home e' piaciuta cosi': fondo piatto #0e100e, schede #171a17 con
+     bordo sottile e filo di luce in alto, icone in quadratini colorati
+     traslucidi, testo secondario attenuato, niente bagliori ne' ombre
+     pesanti. Qui la stessa lingua viene applicata a ogni canale
+     (Azienda, Cruscotto Vendite, Campagne e Prodotti, Hospitality),
+     alla barra superiore, ai collegamenti rapidi, al pannello Novita' e
+     agli avvisi di aggiornamento, su mobile e su desktop. Il tema e'
+     sempre quello scuro della home, anche con il telefono in modalita'
+     chiara: le sezioni non cambiano faccia passando dalla home a un
+     canale. Contenuti e comportamenti restano identici; cambia solo
+     l'aspetto. In stampa torna tutto chiaro e leggibile su carta.
+     ===================================================================== */
+  :root{
+    color-scheme:dark;
+    --app-bg:#0e100e;
+    --app-surface:#171a17;
+    --app-surface-2:#1b1f1b;
+    --app-surface-3:#1e221e;
+    --app-inset:rgba(0,0,0,.24);
+    --app-border:rgba(255,255,255,.09);
+    --app-border-strong:rgba(255,255,255,.18);
+    --app-text:#f5f6f2;
+    --app-muted:rgba(245,246,242,.62);
+    --app-faint:rgba(245,246,242,.45);
+    --app-top-light:inset 0 1px 0 rgba(255,255,255,.04);
+
+    /* Le variabili storiche vengono rimappate sui toni della home, cosi'
+       ogni componente gia' esistente eredita la nuova faccia. */
+    --bg:var(--app-bg);
+    --surface:var(--app-surface);
+    --surface2:#232823;
+    --ink:var(--app-text);
+    --muted:#a7aea4;
+    --line:var(--app-border);
+    --red:#ff8a7d;        --red-soft:rgba(218,41,28,.18);
+    --yellow:#ffc72c;     --yellow-ink:#ffd95e;
+    --green:#5bd492;      --green-soft:rgba(46,158,91,.16);
+    --amber:#f2b84b;      --amber-soft:rgba(224,123,31,.16);
+    --blue:#8dbcf5;       --blue-soft:rgba(47,116,201,.20);
+    --dark:var(--app-bg); --dark-ink:var(--app-text);
+    --highlight:rgba(255,199,44,.30);
+    --radius:20px;
+    --shadow:none;
+  }
+  html{background:var(--app-bg)}
+  body{background:var(--app-bg);color:var(--app-text)}
+  a{color:var(--blue)}
+  mark{background:var(--highlight);color:var(--app-text)}
+  code{
+    background:rgba(255,199,44,.13);color:var(--yellow-ink);
+    border-color:rgba(255,199,44,.28);
+  }
+  .price{background:rgba(255,199,44,.16);color:var(--yellow-ink)}
+
+  /* ---------- Barra superiore del canale: come la barra della home --- */
+  #channel-bar{background:var(--app-bg);border-bottom:1px solid rgba(255,255,255,.08)}
+  #channel-bar .wrap{min-height:60px;padding-top:10px;padding-bottom:10px;gap:10px}
+  .bar-btn{
+    min-height:40px;padding:8px 15px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+    color:rgba(255,255,255,.92);font-size:14.5px;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .bar-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff}
+  .bar-btn:active{background:rgba(255,255,255,.14)}
+  #channel-bar .bell-btn,#channel-bar .refresh-btn{
+    width:40px;height:40px;min-height:40px;color:rgba(255,255,255,.92);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  #channel-bar .bell-btn:hover,#channel-bar .refresh-btn:hover{
+    background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;
+  }
+  .bar-title{
+    text-align:left;font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;
+  }
+  .bell-badge{background:#da291c;border-color:var(--app-bg);color:#fff}
+
+  /* ---------- Collegamenti rapidi: barra solida, pillole discrete ---- */
+  nav.jump{
+    top:61px;background:var(--app-bg);backdrop-filter:none;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .jump a{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);color:var(--app-text);
+    transition:background-color .15s ease,border-color .15s ease;
+  }
+  .jump a:hover{background:var(--app-surface-2);border-color:var(--app-border-strong)}
+  .jump a:active{background:var(--app-surface-3)}
+  .jump a.sep,.jump a.sep2{
+    background:var(--app-surface);border-color:rgba(255,199,44,.30);color:var(--yellow-ink);
+  }
+  .jump a.sep:hover,.jump a.sep2:hover{border-color:rgba(255,199,44,.55)}
+  section{scroll-margin-top:140px}
+  .org-panel{scroll-margin-top:76px}
+
+  /* ---------- Testata canale: piatta, come la home ------------------- */
+  header.hero{background:var(--app-bg);color:var(--app-text);padding:40px 0 26px}
+  header.hero::after{content:none}
+  .place{color:var(--yellow)}
+  .updated{
+    border-color:var(--app-border-strong);color:var(--app-muted);
+    background:rgba(255,255,255,.04);
+  }
+  .channel-title{
+    font-size:clamp(30px,4.4vw,36px);font-weight:800;letter-spacing:-.025em;
+    line-height:1.1;margin:0 0 7px;color:#fff;
+  }
+  .channel-sub{font-size:15.5px;font-weight:500;color:var(--app-muted)}
+  .hero-panel,.org-panel{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;
+  }
+  .hero-panel h1,.hero-panel h2{color:#fff}
+  .count{background:var(--yellow);color:#171a17}
+  .hero-panel.soon .count{background:transparent;color:var(--yellow);border-color:var(--yellow)}
+  .hero-list li{border-top:1px solid rgba(255,255,255,.08)}
+  .hero-list .name b{color:#fff}
+  .hero-list .when{color:var(--app-faint)}
+  .hero-list .cat{
+    border-color:var(--app-border-strong);color:var(--app-muted);
+    background:rgba(255,255,255,.04);
+  }
+  .guide-link{color:var(--yellow-ink);border-bottom-color:rgba(255,199,44,.40)}
+  .guide-link:hover{border-bottom-color:var(--yellow)}
+  .guide-link.pending{color:var(--app-muted);border-bottom-color:var(--app-border-strong)}
+  .hero-sources .lbl{color:var(--app-faint)}
+  .hero-sources a{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);color:var(--app-text);
+  }
+  .hero-sources a:hover{background:var(--app-surface-2);border-color:var(--app-border-strong);color:#fff}
+
+  /* ---------- Organigramma ------------------------------------------- */
+  .org{border-left-color:rgba(255,255,255,.10)}
+  .org h2,.org-full h2{color:#fff}
+  .org-sep{border-top-color:rgba(255,255,255,.10)}
+  .org-btn,.branch-tab{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);color:var(--app-text);
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .org-btn:hover,.branch-tab:hover{background:var(--app-surface-2);border-color:var(--app-border-strong)}
+  .org-btn:active,.branch-tab:active{background:var(--app-surface-3)}
+  .org-btn::after{border-color:var(--app-border-strong);color:var(--app-muted)}
+  .org-btn[aria-expanded="true"],.branch-tab[aria-pressed="true"]{
+    background:var(--yellow);border-color:var(--yellow);color:#171a17;box-shadow:none;
+  }
+  .org-btn[aria-expanded="true"]::after{border-color:rgba(23,26,23,.45);color:#171a17}
+  .org-panel h3,.branch h4{color:#fff}
+  .staff-grid.prime.tabbed .branch h4{border-bottom-color:rgba(255,255,255,.10)}
+  .role{color:var(--yellow)}
+  .names{color:var(--app-text);font-weight:600}
+
+  /* ---------- Sezioni richiudibili: righe-scheda come in home -------- */
+  section#divise.collapsible,section#archivio.collapsible{border-top:0}
+  .sec-toggle{
+    justify-content:flex-start;min-height:72px;padding:14px 18px;gap:14px;
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;color:#fff;
+    transition:background-color .15s ease,border-color .15s ease;
+  }
+  .sec-toggle:hover{background:var(--app-surface-2);border-color:var(--app-border-strong)}
+  .sec-toggle:active{background:var(--app-surface-3)}
+  .sec-toggle[aria-expanded="true"]{
+    background:var(--app-surface-2);border-color:var(--app-border-strong);color:#fff;
+  }
+  /* Quadratino icona della sezione, stessa famiglia di quelli in home
+     (lo inserisce lo script all'apertura del canale). */
+  .sec-chip{width:44px;height:44px;border-radius:13px}
+  .sec-chip svg{display:block;width:23px;height:23px}
+  .tile-icon--blue{background:rgba(47,116,201,.18);border-color:rgba(141,188,245,.30);color:#8dbcf5}
+  .sec-ind{margin-left:auto}
+  .sec-hint{color:var(--app-faint)}
+  .sec-toggle[aria-expanded="true"] .sec-hint{color:var(--yellow)}
+  .sec-icon{
+    border-color:var(--app-border-strong);background:rgba(255,255,255,.05);color:var(--app-muted);
+  }
+  .sec-toggle[aria-expanded="true"] .sec-icon{
+    background:var(--yellow);border-color:var(--yellow);color:#171a17;
+  }
+  .sec-head h2,.sub-head{color:#fff}
+
+  /* ---------- Filtri -------------------------------------------------- */
+  .filters button{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);color:var(--app-text);
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .filters button:hover{background:var(--app-surface-2);border-color:var(--app-border-strong)}
+  .filters button[aria-pressed="true"]{
+    background:var(--yellow);border-color:var(--yellow);color:#171a17;box-shadow:none;
+  }
+
+  /* ---------- Schede campagna e prodotto ------------------------------ */
+  .card,.timeline-card,.deadline,.ops-card,.divise-card,.archivio-card,
+  .kpi,.vendite-card{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;color:var(--app-text);
+  }
+  .card h3,.divise-card h3,.archivio-card h3,.vendite-card h2{color:#fff}
+  .card .dates{color:var(--app-muted)}
+  .card .stripe{height:4px;opacity:.92}
+  .badge{border:1px solid transparent}
+  .badge.live{background:var(--green-soft);color:var(--green);border-color:rgba(91,212,146,.28)}
+  .badge.soon{background:var(--blue-soft);color:var(--blue);border-color:rgba(141,188,245,.30)}
+  .badge.wait{background:var(--amber-soft);color:var(--amber);border-color:rgba(242,184,75,.30)}
+  .badge.closing{background:var(--red-soft);color:var(--red);border-color:rgba(255,106,95,.32)}
+  .block h4{color:var(--app-muted)}
+  .block li::before{color:var(--app-faint)}
+  .block li.none{color:var(--app-muted)}
+  .io{border:1px solid transparent}
+  .io.in{background:var(--green-soft);color:var(--green);border-color:rgba(91,212,146,.28)}
+  .io.out{background:var(--red-soft);color:var(--red);border-color:rgba(255,106,95,.32)}
+  .io.cad{background:rgba(255,199,44,.14);color:var(--yellow);border-color:rgba(255,199,44,.28)}
+  .block.in li::before{color:var(--green)}
+  .block.out li::before{color:var(--red)}
+
+  .datebox{background:var(--green-soft);border:1px solid rgba(91,212,146,.22);border-radius:14px}
+  .datebox.end{background:var(--red-soft);border-color:rgba(255,106,95,.26)}
+  .datebox span{color:var(--green)}
+  .datebox.end span{color:var(--red)}
+  .datebox b{color:#fff}
+  .datebox small{color:var(--app-muted)}
+
+  .callout{
+    background:var(--amber-soft);border:1px solid rgba(242,184,75,.26);
+    border-radius:14px;color:var(--app-text);
+  }
+  .callout.red{background:var(--red-soft);border-color:rgba(255,106,95,.28)}
+  .callout.green{background:var(--green-soft);border-color:rgba(91,212,146,.24)}
+  .callout > b{color:var(--amber)}
+  .callout.red > b{color:var(--red)}
+  .callout.green > b{color:var(--green)}
+
+  details.toggle{
+    background:var(--app-inset);border:1px solid var(--app-border);border-radius:14px;
+  }
+  details.toggle summary{color:var(--app-text)}
+  details.toggle summary::after{
+    border-color:var(--app-border-strong);background:rgba(255,255,255,.05);color:var(--app-muted);
+  }
+  details.toggle[open] summary::after{background:var(--yellow);border-color:var(--yellow);color:#171a17}
+  .toggle-body li::before{color:var(--app-faint)}
+
+  .card-links a,.archivio-links a,.deadline .links a{
+    background:rgba(255,255,255,.05);border:1px solid var(--app-border-strong);
+    color:var(--app-text);
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .card-links a:hover,.archivio-links a:hover,.deadline .links a:hover{
+    background:rgba(255,255,255,.10);border-color:rgba(255,199,44,.55);color:#fff;
+  }
+  .card-links a.soft{border-color:var(--app-border);color:var(--app-muted);background:transparent}
+  .card-links a.soft:hover{background:rgba(255,255,255,.06);color:#fff}
+
+  /* ---------- Timeline, scadenze, date operative ---------------------- */
+  .tl-scale{color:var(--app-faint)}
+  .tl-row{border-top:1px solid rgba(255,255,255,.07)}
+  .tl-name{color:var(--app-text)}
+  .tl-name small{color:var(--app-muted)}
+  .tl-name a{color:var(--yellow-ink);border-bottom-color:rgba(255,199,44,.40)}
+  .tl-track{background:rgba(255,255,255,.08)}
+  .tl-note{color:var(--app-muted)}
+  .deadline .day{color:#fff}
+  .deadline .mon{color:var(--app-muted)}
+  .deadline.urgent{border-color:rgba(255,106,95,.42)}
+  .deadline.urgent .day{color:var(--red)}
+  .deadline li::before{background:var(--yellow);border-color:transparent}
+  .deadline.urgent li::before{background:#da291c}
+  .tag{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(242,184,75,.28)}
+  .tag.red{background:var(--red-soft);color:var(--red);border-color:rgba(255,106,95,.30)}
+  .ops-list li{border-top:1px solid rgba(255,255,255,.07)}
+  .ops-date{background:rgba(255,199,44,.13);color:var(--yellow-ink)}
+  .ops-list li.urgent .ops-date{background:var(--red-soft);color:var(--red)}
+  .ops-list a{color:var(--app-text);border-bottom-color:rgba(255,199,44,.40)}
+  .ops-list a:hover{color:#fff}
+  .ops-kind{background:rgba(255,255,255,.06);color:var(--app-muted)}
+  .ops-kind.start{background:var(--green-soft);color:var(--green)}
+  .ops-kind.end{background:var(--red-soft);color:var(--red)}
+  .ops-kind.due{background:var(--amber-soft);color:var(--amber)}
+
+  /* ---------- Divise e archivio --------------------------------------- */
+  .divise-list li{border-top:1px solid rgba(255,255,255,.07)}
+  .divise-list .who{color:#fff}
+  .divise-list .what{color:var(--app-muted)}
+  .divise-list .when{color:var(--yellow-ink)}
+  .divise-empty,.archivio-empty{
+    background:transparent;border:1px dashed var(--app-border-strong);
+    border-radius:14px;color:var(--app-muted);
+  }
+
+  /* ---------- Cruscotto Vendite --------------------------------------- */
+  .vendite-banner{
+    background:var(--amber-soft);border:1px solid rgba(242,184,75,.26);
+    border-radius:16px;color:var(--app-text);
+  }
+  .kpi-label{color:var(--app-muted)}
+  .kpi-value{color:var(--app-faint)}
+  .kpi-sub{color:var(--app-muted)}
+  .week-day{color:var(--app-text)}
+  .week-track,.goal-track{background:rgba(255,255,255,.08)}
+  .week-value,.goal-list b,.vendite-table td{color:var(--app-muted)}
+  .goal-value{color:var(--app-faint)}
+  .goal-list li{border-top:1px solid rgba(255,255,255,.07);color:var(--app-text)}
+  .vendite-table th,.vendite-table td{border-top:1px solid rgba(255,255,255,.07)}
+  .vendite-table thead th{color:var(--app-muted)}
+  .vendite-table th:first-child{color:var(--app-text)}
+
+  /* ---------- Novita', aggiornamento, piede pagina -------------------- */
+  .novita-panel{
+    background:var(--app-surface);border:1px solid var(--app-border-strong);
+    border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--app-text);
+  }
+  .novita-head{background:var(--app-surface);border-bottom:1px solid rgba(255,255,255,.08)}
+  .novita-head h2{color:#fff}
+  .novita-head h2 svg{color:var(--yellow)}
+  .novita-close{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#fff;
+  }
+  .novita-close:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+  .novita-date{color:var(--app-faint)}
+  .novita-entry{border-top:1px solid rgba(255,255,255,.07);color:var(--app-text)}
+  button.novita-entry:hover{background:var(--app-surface-2)}
+  .novita-entry.is-new{background:rgba(255,199,44,.10)}
+  button.novita-entry.is-new:hover{background:rgba(255,199,44,.15)}
+  .novita-tag{background:rgba(255,255,255,.07);color:var(--app-muted)}
+  .novita-title{color:#fff}
+  .novita-text{color:var(--app-muted)}
+  .novita-arrow{border-color:var(--app-border-strong);background:rgba(255,255,255,.05);color:var(--app-muted)}
+  .novita-empty{color:var(--app-muted)}
+  .refresh-card{
+    background:var(--app-surface);border:1px solid var(--app-border-strong);
+    border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--app-text);
+  }
+  .refresh-spinner{border-color:rgba(255,255,255,.14);border-top-color:var(--yellow)}
+  .refresh-title{color:#fff}
+  .refresh-note{color:var(--app-muted)}
+  .refresh-dismiss{background:var(--yellow);border-color:var(--yellow);color:#171a17}
+  #refresh-toast{
+    background:var(--app-surface-2);border:1px solid var(--app-border-strong);color:#fff;
+    box-shadow:0 12px 34px rgba(0,0,0,.40);
+  }
+  footer{color:var(--app-muted)}
+  footer .wrap{border-top:1px solid rgba(255,255,255,.08)}
+  footer a{color:var(--app-muted);border-bottom-color:var(--app-border-strong)}
+  footer a:hover{color:#fff;border-bottom-color:var(--yellow)}
+
+  /* ---------- Desktop: stessa lingua, piu' aria ----------------------- */
+  @media (min-width:1024px){
+    header.hero{padding:44px 0 30px}
+    .hero-panel{padding:22px 24px 12px}
+    .org-panel{padding:24px 26px 26px}
+    .sec-toggle{min-height:76px;padding:16px 22px;gap:16px}
+    .sec-chip{width:46px;height:46px;border-radius:14px}
+    .card-head{padding:22px 24px 0}
+    .card-body{padding:18px 24px 22px}
+    .card-links{padding:0 24px 22px}
+    .timeline-card{padding:22px 24px 16px}
+    .deadline,.divise-card,.archivio-card{padding:20px 22px}
+    .ops-card{padding:8px 24px}
+    .kpi{padding:20px 22px}
+    .vendite-card{padding:22px 24px}
+  }
+  @media (hover:hover) and (min-width:1024px){
+    .card,.deadline,.divise-card,.archivio-card,.kpi,.vendite-card{
+      transition:border-color .15s ease;
+    }
+    .card:hover,.deadline:hover,.divise-card:hover,.archivio-card:hover,
+    .kpi:hover,.vendite-card:hover{border-color:var(--app-border-strong)}
+  }
+
+  /* ---------- Mobile: stessa lingua, bersagli da pollice -------------- */
+  @media (max-width:640px){
+    #channel-bar .wrap{
+      min-height:calc(56px + env(safe-area-inset-top,0px));
+      padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;gap:8px;
+    }
+    .bar-title{font-size:16px}
+    nav.jump{top:calc(56px + env(safe-area-inset-top,0px))}
+    section{scroll-margin-top:calc(178px + env(safe-area-inset-top,0px))}
+    .org-panel{scroll-margin-top:72px}
+    header.hero{padding:30px 0 22px}
+    .channel-title{font-size:29px}
+    .channel-sub{font-size:15px}
+    .hero-panel,.org-panel{border-radius:18px}
+    .hero-panel{padding:18px 18px 8px}
+    .org-panel{padding:18px}
+    .sec-toggle{min-height:68px;padding:13px 16px;gap:12px;border-radius:18px}
+    .sec-chip{width:40px;height:40px;border-radius:12px}
+    .sec-chip svg{width:21px;height:21px}
+    .card,.timeline-card,.deadline,.ops-card,.divise-card,.archivio-card,
+    .kpi,.vendite-card{border-radius:18px}
+    .card-head{padding:18px 18px 0}
+    .card-body{padding:16px 18px 18px}
+    .card-links{padding:0 18px 18px}
+    .timeline-card{padding:18px 16px 14px}
+    .deadline,.divise-card,.archivio-card{padding:18px}
+    .vendite-banner{border-radius:14px}
+    .novita-panel{border-radius:22px}
+  }
+  @media (max-width:380px){
+    .channel-title{font-size:27px}
+    .sec-toggle{gap:10px;padding:12px 14px}
+    .sec-chip{width:38px;height:38px}
+    .sec-hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bar-btn,#channel-bar .bell-btn,#channel-bar .refresh-btn,.jump a,
+    .org-btn,.branch-tab,.sec-toggle,.filters button,.card,.deadline,
+    .divise-card,.archivio-card,.kpi,.vendite-card,
+    .card-links a,.archivio-links a,.deadline .links a{transition:none}
+  }
+
+  /* ---------- Stampa: chiaro su carta, senza barre -------------------- */
+  @media print{
+    :root{
+      color-scheme:light;
+      --app-bg:#ffffff;--app-surface:#ffffff;--app-surface-2:#ffffff;
+      --app-surface-3:#ffffff;--app-inset:#f6f6f4;
+      --app-border:#d9dcd4;--app-border-strong:#b9beb2;
+      --app-text:#171a17;--app-muted:#4c554c;--app-faint:#6a726a;
+      --app-top-light:none;
+      --bg:#ffffff;--surface:#ffffff;--surface2:#eceee9;--ink:#171a17;
+      --muted:#4c554c;--line:#d9dcd4;
+      --red:#c91f18;--red-soft:#fdeceb;--yellow-ink:#5c4300;
+      --green:#0b6b3a;--green-soft:#e4f3e9;
+      --amber:#8a5700;--amber-soft:#fff2d6;
+      --blue:#1757a6;--blue-soft:#e7effa;
+      --dark:#ffffff;--dark-ink:#171a17;--highlight:#ffe58a;
+    }
+    html,body{background:#ffffff;color:#171a17}
+    nav.jump{display:none!important}
+    header.hero{background:#ffffff;color:#171a17;padding:10px 0 16px}
+    .channel-title,.hero-panel h1,.hero-panel h2,.org h2,.org-full h2,
+    .org-panel h3,.branch h4,.sec-head h2,.sub-head,.card h3,
+    .divise-card h3,.archivio-card h3,.vendite-card h2,.hero-list .name b,
+    .datebox b,.deadline .day,.divise-list .who,.tl-name,.week-day,
+    .vendite-table th:first-child,.novita-head h2,.novita-title,
+    .refresh-title{color:#171a17}
+    .sec-chip{display:none}
+    .sec-toggle{background:#ffffff;border-color:#d9dcd4;color:#171a17;box-shadow:none}
+    .sec-toggle[aria-expanded="true"]{background:#ffffff;border-color:#b9beb2;color:#171a17}
+    .hero-panel,.org-panel,.card,.timeline-card,.deadline,.ops-card,
+    .divise-card,.archivio-card,.kpi,.vendite-card{
+      background:#ffffff;border-color:#d9dcd4;box-shadow:none;
+    }
+    .hero-list li,.ops-list li,.divise-list li,.tl-row,.goal-list li,
+    .vendite-table th,.vendite-table td{border-top-color:#e2e5dc}
+    .hero-list .cat{border-color:#b9beb2;color:#4c554c;background:#ffffff}
+    .guide-link,.tl-name a,.ops-list a{color:#8a5700}
+    .role,.place{color:#8a5700}
+    .names,.block li,.toggle-body li{color:#171a17}
+    .ops-date{background:#fff2d6;color:#5c4300}
+    .divise-list .when{color:#171a17}
+    .kpi-value,.goal-value{color:#8a918a}
+    code{background:#fff2d6;color:#5c4300;border-color:#e8cf8a}
+    .price{background:#ffe58a;color:#171a17}
+    footer .wrap{border-top-color:#d9dcd4}
+  }
 </style>
 </head>
 <body>
@@ -2149,7 +2614,56 @@
     });
   }
 
+  /* Section headers carry the same coloured icon chip as the tiles on
+     the start screen, so a channel page reads as part of the same app.
+     The chip is decorative (aria-hidden) and chosen from the section id
+     or its heading; unknown sections get a neutral list icon. */
+  var SECTION_CHIPS = [
+    { match:/mc\s?caf/i, cls:'tile-icon--orange',
+      svg:'<path d="M17 9h1a3.5 3.5 0 0 1 0 7h-1"></path>' +
+          '<path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"></path>' +
+          '<path d="M7 2v3M11 2v3"></path>' },
+    { match:/happy/i, cls:'tile-icon--yellow',
+      svg:'<circle cx="12" cy="12" r="9"></circle>' +
+          '<path d="M8.5 14.5a5 5 0 0 0 7 0"></path>' +
+          '<path d="M9 9.5h.01M15 9.5h.01"></path>' },
+    { match:/timeline|scadenze|date operative/i, cls:'tile-icon--blue',
+      svg:'<rect x="3" y="5" width="18" height="16" rx="3"></rect>' +
+          '<path d="M3 10h18M8 3v4M16 3v4"></path>' },
+    { match:/archivio/i, cls:'tile-icon--green',
+      svg:'<rect x="3" y="4" width="18" height="5" rx="1.5"></rect>' +
+          '<path d="M5 9v10a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9"></path>' +
+          '<path d="M10 13.5h4"></path>' },
+    { match:/divise|hospitality/i, cls:'tile-icon--orange',
+      svg:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>' },
+    { match:/campagne|prodotti/i, cls:'tile-icon--red',
+      svg:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path>' +
+          '<circle cx="7.5" cy="7.5" r="1" fill="currentColor"></circle>' }
+  ];
+  function initSectionChips(scope){
+    scope.querySelectorAll('section.collapsible').forEach(function(section){
+      var toggle = section.querySelector('.sec-toggle');
+      if (!toggle || toggle.querySelector('.sec-chip')) return;
+      var key = (section.id || '') + ' ' + toggle.textContent;
+      var chip = null;
+      SECTION_CHIPS.forEach(function(candidate){
+        if (!chip && candidate.match.test(key)) chip = candidate;
+      });
+      if (!chip) chip = { cls:'tile-icon--yellow',
+        svg:'<path d="M8 6h13M8 12h13M8 18h13"></path>' +
+            '<path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path>' };
+      var el = document.createElement('span');
+      el.className = 'tile-icon sec-chip ' + chip.cls;
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ' +
+        'aria-hidden="true">' + chip.svg + '</svg>';
+      toggle.insertBefore(el, toggle.firstChild);
+    });
+  }
+
   function initChannel(scope){
+    initSectionChips(scope);
     initOrgTabs(scope);
     initFrittelleMcCafe(scope);
     initRemoveHeroSources(scope);
