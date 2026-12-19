@@ -717,6 +717,224 @@
     .vendite-table th,.vendite-table td{padding:10px 5px}
     .vendite-table thead th{font-size:10.5px;letter-spacing:.05em}
   }
+
+  /* =====================================================================
+     Desktop e mobile: due layout diversi
+     ---------------------------------------------------------------------
+     Desktop (>=1024px): panoramica larga, piu' colonne affiancate
+     (sezioni 2x2, campagne 2 per riga, scadenze 4, divise/archivio 3,
+     KPI 4, organigramma a colonne), barra di navigazione fissa in alto.
+     Mobile (<=640px): una sola colonna da scorrere col pollice, sezioni
+     come righe a tutta larghezza, schede ristorante e collegamenti rapidi
+     a griglia regolare, barra superiore compatta, bersagli touch >=44px.
+     Tablet (641-1023px): via di mezzo a due colonne.
+     ===================================================================== */
+  a,button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .jump a:focus-visible,.filters button:focus-visible,.card-links a:focus-visible,
+  .hero-sources a:focus-visible,.deadline .links a:focus-visible,
+  .archivio-links a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  /* Le etichette ai bordi della timeline non devono uscire dalla scheda */
+  .tl-scale span:first-child{transform:none}
+  .tl-scale span:last-child{transform:translateX(-100%)}
+
+  /* ---------- Desktop ---------- */
+  @media (min-width:1024px){
+    .wrap{max-width:1260px;padding:0 32px}
+    header.hero{padding:38px 0 34px}
+    .hero-layout{grid-template-columns:minmax(0,1fr) 244px;gap:26px}
+    .hero-panel{padding:22px 24px 12px}
+    .gate-inner{max-width:980px}
+    .gate-inner h1{font-size:44px}
+    .channel-grid{gap:16px}
+    .channel-tile{min-height:154px;padding:26px 28px;border-radius:22px}
+    .tile-name{font-size:29px}
+    .tile-desc{font-size:16px}
+    .tile-arrow{width:38px;height:38px;right:22px;bottom:20px}
+    .gate-password{max-width:440px}
+    #channel-bar .wrap{min-height:62px}
+    .bar-title{font-size:18px}
+    nav.jump{top:62px}
+    .jump .wrap{padding-top:12px;padding-bottom:12px}
+    .jump a{min-height:44px;padding:9px 18px}
+    section{padding-top:36px}
+    section.collapsible{padding-top:18px}
+    .sec-toggle{min-height:70px;padding:18px 24px}
+    .cards{gap:20px}
+    .card-head{padding:22px 24px 0}
+    .card-body{padding:18px 24px 22px}
+    .card-links{padding:0 24px 22px}
+    .deadlines,.divise-grid,.archivio-grid{gap:18px}
+    .branch-tabs{gap:10px}
+    .branch-tab{min-height:50px;padding:11px 20px}
+    .staff-grid.naz{gap:26px 34px}
+    .kpi{padding:20px 22px}
+    .vendite-card{padding:22px 24px}
+  }
+  @media (hover:hover) and (min-width:1024px){
+    .channel-tile{transition:transform .18s ease,border-color .18s ease}
+    .channel-tile:hover{transform:translateY(-3px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .channel-tile{transition:none}
+    .channel-tile:hover{transform:none}
+  }
+
+  /* ---------- Tablet ---------- */
+  @media (min-width:641px) and (max-width:1023px){
+    .wrap{padding:0 24px}
+    .deadlines{grid-template-columns:1fr 1fr}
+    .divise-grid{grid-template-columns:1fr 1fr}
+    .archivio-grid{grid-template-columns:1fr 1fr}
+    .kpi-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:820px) and (max-width:1023px){
+    .cards{grid-template-columns:1fr 1fr}
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:640px){
+    .wrap{padding:0 14px}
+
+    /* Schermata iniziale: righe a tutta larghezza, freccia centrata */
+    #gate{
+      align-items:flex-start;
+      padding:calc(24px + env(safe-area-inset-top,0px)) 16px
+              calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    }
+    .gate-inner .place{font-size:11.5px;letter-spacing:.11em;padding-right:56px}
+    .gate-inner h1{font-size:32px}
+    .gate-sub{font-size:16px;margin-bottom:20px}
+    .channel-grid{gap:10px}
+    .channel-tile{
+      min-height:84px;justify-content:center;border-radius:16px;
+      padding:16px 60px 16px 18px;
+    }
+    .tile-name{font-size:21px}
+    .tile-desc{font-size:14.5px;padding-right:0}
+    .tile-arrow{
+      right:16px;bottom:auto;top:50%;transform:translateY(-50%);
+      width:36px;height:36px;
+    }
+    .gate-password{max-width:none}
+    .gate-password h1{font-size:28px}
+    .gate-password input{min-height:56px}
+    .gate-submit{min-height:56px}
+
+    /* Barra superiore compatta: solo freccia per tornare alle sezioni */
+    #channel-bar .wrap{
+      gap:8px;min-height:56px;
+      padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;
+    }
+    #bar-sections{
+      width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;
+      font-size:17px;
+    }
+    .bar-btn-label{display:none}
+    .bar-title{text-align:left;font-size:16px}
+    #bar-lock{min-height:44px;padding:8px 13px;font-size:14px}
+
+    /* Collegamenti rapidi: griglia regolare, non fissa, cosi' non
+       occupa schermo mentre si scorre il contenuto */
+    nav.jump{position:static}
+    .jump .wrap{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
+      padding-top:12px;padding-bottom:12px;overflow:visible;
+    }
+    .jump a{
+      justify-content:center;text-align:center;min-height:44px;
+      padding:8px 6px;font-size:13px;line-height:1.2;border-radius:12px;
+    }
+    section{scroll-margin-top:72px;padding-top:22px}
+    .org-panel{scroll-margin-top:72px}
+
+    /* Testata campagne */
+    header.hero{padding:22px 0 20px}
+    .hero-top{margin-bottom:14px;gap:8px}
+    .place{font-size:12px}
+    .updated{font-size:11.5px;padding:6px 10px}
+    .hero-panel{padding:16px 16px 6px;border-radius:16px}
+    .hero-panel h1,.hero-panel h2{font-size:23px;gap:10px}
+    .count{min-width:34px;height:34px;font-size:17px}
+    .hero-list li{padding:10px 0 11px}
+    .hero-list .name b{font-size:16.5px}
+    .guide-link{display:inline-flex;align-items:center;min-height:44px;margin-top:0}
+    .hero-sources{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .hero-sources .lbl{grid-column:1/-1;margin-right:0}
+    .hero-sources a{justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
+    .channel-title{font-size:30px}
+    .channel-sub{font-size:15.5px}
+
+    /* Organigramma: schede ristorante a griglia, nomi in una colonna */
+    .branch-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+    .branch-tab{
+      justify-content:center;text-align:center;min-height:46px;
+      padding:8px 6px;font-size:14px;line-height:1.15;border-radius:12px;
+    }
+    .org-panel{padding:16px;border-radius:16px}
+    .staff-grid.naz,.staff-grid.prime{grid-template-columns:1fr}
+    .staff-group.wide{grid-column:auto}
+    .staff-group.wide .names{columns:1}
+    .names{font-size:15.5px;gap:5px}
+    .org-full .org-btns{grid-template-columns:1fr 1fr}
+
+    /* Sezioni richiudibili e filtri */
+    .sec-toggle{min-height:60px;padding:14px 16px;border-radius:16px}
+    .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+    .filters button{min-height:44px;padding:8px 6px;font-size:13.5px;border-radius:12px}
+
+    /* Schede campagna: una colonna, codici che vanno a capo */
+    .cards{gap:14px}
+    .card{border-radius:16px}
+    .card h3{font-size:22px}
+    .card-head{padding:16px 16px 0}
+    .card-body{padding:15px 16px 18px;gap:15px}
+    .card-links{padding:0 16px 18px}
+    .card-links a{
+      flex:1 1 auto;justify-content:center;text-align:center;min-height:44px;
+    }
+    code{white-space:normal;overflow-wrap:anywhere}
+    .datebar{gap:8px}
+    .datebox{padding:9px 11px}
+    .datebox b{font-size:15.5px}
+    details.toggle summary{min-height:52px}
+
+    /* Timeline e scadenze */
+    .timeline-card{padding:16px 14px 12px;border-radius:16px}
+    .tl-scale{font-size:10.5px;height:18px}
+    .tl-scale span:nth-child(even){display:none}
+    .deadlines{gap:12px}
+    .deadline{padding:16px;border-radius:16px}
+    .deadline .day{font-size:38px}
+    .deadline .links{margin-left:0;width:100%}
+    .deadline .links a{flex:1 1 auto;justify-content:center;min-height:42px}
+    .ops-card{border-radius:16px}
+    .ops-list li{grid-template-columns:96px 1fr}
+
+    /* Divise, archivio, vendite */
+    .divise-card,.archivio-card{padding:16px;border-radius:16px}
+    .kpi-grid{gap:10px}
+    .kpi{padding:14px;border-radius:16px}
+    .kpi-value{font-size:30px}
+    .vendite-banner{padding:14px 16px;border-radius:16px}
+    .vendite-card{padding:16px 14px;border-radius:16px}
+    .week-list li{grid-template-columns:76px 1fr 36px}
+    .vendite-table{font-size:13.5px}
+    .vendite-table th,.vendite-table td{padding:9px 4px}
+    footer{padding-bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* ---------- Telefoni stretti ---------- */
+  @media (max-width:380px){
+    .gate-inner h1{font-size:29px}
+    .channel-tile{min-height:78px;padding-left:16px}
+    .tile-name{font-size:20px}
+    .bar-title{font-size:15px}
+    #bar-lock{padding:8px 10px;font-size:13.5px}
+    .branch-tab{font-size:13.5px}
+    .jump a{font-size:12.5px}
+    .datebox b{font-size:15px}
+    .kpi-value{font-size:27px}
+  }
 </style>
 </head>
 <body>
@@ -772,7 +990,7 @@
 
 <div id="channel-bar" hidden>
   <div class="wrap">
-    <button type="button" class="bar-btn" id="bar-sections">&larr; Sezioni</button>
+    <button type="button" class="bar-btn" id="bar-sections" aria-label="Torna alle sezioni">&larr;<span class="bar-btn-label">Sezioni</span></button>
     <span class="bar-title" id="bar-title" tabindex="-1"></span>
     <button type="button" class="refresh-btn" aria-label="Aggiorna la pagina" title="Aggiorna la pagina">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
@@ -1175,8 +1393,39 @@
       primePanel.parentNode.insertBefore(tabs, primePanel);
     }
   }
+  /* Frittelle alla Crema is a McCafe' product: its card belongs in the
+     Novita' McCafe' section, not with the other campaigns. The move is
+     applied when the channel unlocks, so the card keeps its dates,
+     notes, codes and links exactly as they are; the category tag next
+     to its name in the header list follows it. If a future edit bakes
+     the card into the McCafe' section directly, this becomes a no-op. */
+  function initFrittelleMcCafe(scope){
+    var target = scope.querySelector('#mccafe');
+    if (!target) return;
+    var card = null;
+    scope.querySelectorAll('.card h3').forEach(function(h){
+      if (!card && /frittelle\s+alla\s+crema/i.test(h.textContent)) {
+        card = h.closest('.card');
+      }
+    });
+    if (card && !target.contains(card)) {
+      var container = target.querySelector('.cards') ||
+                      target.querySelector('.sec-body') || target;
+      card.classList.remove('hidden');
+      container.appendChild(card);
+    }
+    scope.querySelectorAll('.hero-list li').forEach(function(li){
+      var name = li.querySelector('.name b');
+      var cat = li.querySelector('.cat');
+      if (name && cat && /frittelle\s+alla\s+crema/i.test(name.textContent)) {
+        cat.textContent = 'McCaf\u00e9';
+      }
+    });
+  }
+
   function initChannel(scope){
     initOrgTabs(scope);
+    initFrittelleMcCafe(scope);
     scope.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
       toggle.addEventListener('click', function(){
         var section = toggle.closest('section.collapsible');
