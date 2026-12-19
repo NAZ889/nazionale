@@ -1396,9 +1396,12 @@
   /* Frittelle alla Crema is a McCafe' product: its card belongs in the
      Novita' McCafe' section, not with the other campaigns. The move is
      applied when the channel unlocks, so the card keeps its dates,
-     notes, codes and links exactly as they are; the category tag next
-     to its name in the header list follows it. If a future edit bakes
-     the card into the McCafe' section directly, this becomes a no-op. */
+     notes, codes and links exactly as they are. In the header list at
+     the top of the channel it also carries the little McCafe' label,
+     like the Macaron entry: an existing label is corrected, a missing
+     one is added in the same position the Macaron label sits. If a
+     future edit bakes all of this into the payload directly, this
+     becomes a no-op. */
   function initFrittelleMcCafe(scope){
     var target = scope.querySelector('#mccafe');
     if (!target) return;
@@ -1414,11 +1417,32 @@
       card.classList.remove('hidden');
       container.appendChild(card);
     }
+    /* Where the reference label sits relative to its name (the Macaron
+       entry at the top of the channel), so the added label matches it. */
+    var labelBeforeName = true;
+    scope.querySelectorAll('.hero-list li').forEach(function(li){
+      var refName = li.querySelector('.name b');
+      var refCat = li.querySelector('.cat');
+      if (refName && refCat && /macaron/i.test(refName.textContent)) {
+        labelBeforeName = !!(refName.compareDocumentPosition(refCat) &
+                             Node.DOCUMENT_POSITION_PRECEDING);
+      }
+    });
     scope.querySelectorAll('.hero-list li').forEach(function(li){
       var name = li.querySelector('.name b');
+      if (!name || !/frittelle\s+alla\s+crema/i.test(name.textContent)) return;
       var cat = li.querySelector('.cat');
-      if (name && cat && /frittelle\s+alla\s+crema/i.test(name.textContent)) {
+      if (cat) {
         cat.textContent = 'McCaf\u00e9';
+        return;
+      }
+      cat = document.createElement('span');
+      cat.className = 'cat';
+      cat.textContent = 'McCaf\u00e9';
+      if (labelBeforeName) {
+        name.parentNode.insertBefore(cat, name);
+      } else {
+        name.parentNode.insertBefore(cat, name.nextSibling);
       }
     });
   }
