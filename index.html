@@ -833,18 +833,21 @@
     .bar-title{text-align:left;font-size:16px}
     #bar-lock{min-height:44px;padding:8px 13px;font-size:14px}
 
-    /* Collegamenti rapidi: griglia regolare, non fissa, cosi' non
-       occupa schermo mentre si scorre il contenuto */
-    nav.jump{position:static}
+    /* Collegamenti rapidi (Campagne, Novita' McCafe', Timeline, Archivio):
+       griglia regolare fissa sotto la barra superiore, cosi' restano
+       sempre visibili e si cambia sezione senza risalire la pagina */
+    nav.jump{
+      position:sticky;top:calc(56px + env(safe-area-inset-top,0px));
+    }
     .jump .wrap{
-      display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
-      padding-top:12px;padding-bottom:12px;overflow:visible;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+      padding-top:8px;padding-bottom:8px;overflow:visible;
     }
     .jump a{
       justify-content:center;text-align:center;min-height:44px;
       padding:8px 6px;font-size:13px;line-height:1.2;border-radius:12px;
     }
-    section{scroll-margin-top:72px;padding-top:22px}
+    section{scroll-margin-top:calc(178px + env(safe-area-inset-top,0px));padding-top:22px}
     .org-panel{scroll-margin-top:72px}
 
     /* Testata campagne */
