@@ -592,6 +592,22 @@
     .bar-btn{padding:8px 12px;font-size:13.5px}
     .bar-title{font-size:15.5px}
   }
+  /* ---------- Pulsante aggiorna (ricarica la pagina / app) ---------- */
+  .refresh-btn{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3);color:var(--dark-ink);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .refresh-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+  .refresh-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .gate-refresh{
+    position:absolute;z-index:2;
+    top:calc(16px + env(safe-area-inset-top,0px));right:16px;
+  }
+  @keyframes refresh-spin{to{transform:rotate(360deg)}}
+  .refresh-btn.is-spinning svg{animation:refresh-spin .7s linear infinite}
+  @media (prefers-reduced-motion:reduce){.refresh-btn.is-spinning svg{animation:none}}
   nav.jump{top:58px}
   section{scroll-margin-top:134px}
   .org-panel{scroll-margin-top:74px}
@@ -671,6 +687,9 @@
 <body>
 
 <div id="gate">
+  <button type="button" class="refresh-btn gate-refresh" aria-label="Aggiorna la pagina" title="Aggiorna la pagina">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+  </button>
   <div class="gate-inner" id="gate-picker">
     <span class="place">McDonald&rsquo;s Roma &middot; Via Nazionale</span>
     <h1>Cosa vuoi vedere?</h1>
@@ -720,6 +739,9 @@
   <div class="wrap">
     <button type="button" class="bar-btn" id="bar-sections">&larr; Sezioni</button>
     <span class="bar-title" id="bar-title" tabindex="-1"></span>
+    <button type="button" class="refresh-btn" aria-label="Aggiorna la pagina" title="Aggiorna la pagina">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+    </button>
     <button type="button" class="bar-btn" id="bar-lock">Blocca</button>
   </div>
 </div>
@@ -929,6 +951,39 @@
     pendingHash = null;
     clearHash();
     showPicker();
+  });
+
+  /* Refresh button: in the installed app there is no browser reload, and
+     the offline copy can keep showing an older version. When online, ask
+     the service worker to check for an update and drop its caches so the
+     reload fetches the newest page; offline, a plain reload still works
+     from the saved copy. A timeout guarantees the reload always happens. */
+  var refreshing = false;
+  function refreshPage(btn){
+    if (refreshing) return;
+    refreshing = true;
+    if (btn) btn.classList.add('is-spinning');
+    var reloaded = false;
+    function reload(){
+      if (!reloaded){ reloaded = true; location.reload(); }
+    }
+    setTimeout(reload, 1600);
+    if (!navigator.onLine){ reload(); return; }
+    var jobs = [];
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+      jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){
+        return reg ? reg.update() : null;
+      }).catch(function(){}));
+    }
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }).catch(function(){}));
+    }
+    Promise.all(jobs).then(reload, reload);
+  }
+  document.querySelectorAll('.refresh-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ refreshPage(btn); });
   });
 
   function openChannel(channel, htmlText){
