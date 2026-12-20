@@ -3496,7 +3496,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 14, so
+     with the next id (ids keep counting up: the next one is 15, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -3517,6 +3517,11 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [
+    { id: 14, date: '20 dicembre 2026', tag: 'Divise',
+      title: 'Divise aggiornate',
+      text: 'Controlla chi deve ricevere cosa in Hospitality, ' +
+            'sezione Divise. Dai un\u2019occhiata!',
+      channel: 'hospitality', hash: '#divise' },
     { id: 13, date: '20 dicembre 2026', tag: 'Turni',
       title: 'Turni aggiornati',
       text: 'I turni della settimana 21\u201327 dicembre sono stati ' +
@@ -4336,6 +4341,72 @@
       note.textContent = 'Niente da ordinare';
       remaining.parentNode.replaceChild(note, remaining);
     }
+  }
+
+  /* Divise: sync with the Work Hub list (20 dicembre 2026), applied
+     when the channel unlocks like the Alina move above. Carrella's
+     incoming items now also include the GEL trousers, Alessia's
+     entry is gone, Maya's shoes are size 37 and Jimmy's size 45
+     shoes are incoming too. Everything else stays as it is, and
+     "Da ordinare" stays empty. Idempotent: if a future edit bakes
+     this into the payload directly, this becomes a no-op. */
+  function initDiviseSync(scope){
+    var divise = scope.querySelector('#divise');
+    if (!divise) return;
+    var inArrivo = null;
+    divise.querySelectorAll('.divise-card').forEach(function(card){
+      var h = card.querySelector('h3');
+      if (h && /in\s+arrivo/i.test(h.textContent)) inArrivo = card;
+    });
+    if (!inArrivo) return;
+    var list = inArrivo.querySelector('.divise-list');
+    if (!list) return;
+
+    function findItem(container, name){
+      var found = null;
+      container.querySelectorAll('.divise-list li').forEach(function(li){
+        if (!found && name.test(li.textContent)) found = li;
+      });
+      return found;
+    }
+    function setWhat(li, text){
+      var what = li.querySelector('.what');
+      if (!what) {
+        what = document.createElement('span');
+        what.className = 'what';
+        li.appendChild(what);
+      }
+      what.textContent = text;
+    }
+    function addItem(who, what){
+      var template = list.querySelector('li');
+      if (!template) return;
+      var li = template.cloneNode(true);
+      var whoEl = li.querySelector('.who');
+      if (whoEl) whoEl.textContent = who;
+      var whenEl = li.querySelector('.when');
+      if (whenEl) whenEl.parentNode.removeChild(whenEl);
+      setWhat(li, what);
+      list.appendChild(li);
+    }
+
+    /* Alessia: entry removed entirely, from whichever card. */
+    divise.querySelectorAll('.divise-list li').forEach(function(li){
+      if (/alessia/i.test(li.textContent)) {
+        li.parentNode.removeChild(li);
+      }
+    });
+
+    var carrella = findItem(inArrivo, /carrella/i);
+    if (carrella) setWhat(carrella, 'Foulard, 2 Pantaloni Gel 44-46');
+
+    var maya = findItem(inArrivo, /maya/i);
+    if (maya) setWhat(maya, 'Scarpe 37');
+    else addItem('Maya', 'Scarpe 37');
+
+    var jimmy = findItem(inArrivo, /jimmy/i);
+    if (jimmy) setWhat(jimmy, 'Scarpe 45');
+    else addItem('Jimmy', 'Scarpe 45');
   }
 
   /* Inside Azienda the sections read, top to bottom: Comunicazioni,
@@ -5365,6 +5436,7 @@
     initFrittelleMcCafe(scope);
     initRemoveHeroSources(scope);
     initDiviseAlinaInArrivo(scope);
+    initDiviseSync(scope);
     scope.querySelectorAll('section.collapsible .sec-toggle').forEach(function(toggle){
       toggle.addEventListener('click', function(){
         var section = toggle.closest('section.collapsible');
