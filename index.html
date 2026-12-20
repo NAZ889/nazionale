@@ -1772,7 +1772,7 @@
     background:rgba(218,41,28,.18);color:#ff8a7d;font-size:14.5px;font-weight:800;line-height:1.4;
   }
   .direzione-error.show{display:block}
-  .direzione-tipi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+  .direzione-tipi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}
   .direzione-tipo{
     min-height:46px;padding:9px 6px;border-radius:12px;
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
@@ -1951,8 +1951,6 @@
             <span class="direzione-label" id="direzione-tipo-label">Tipo di invio</span>
             <div class="direzione-tipi" role="group" aria-labelledby="direzione-tipo-label">
               <button type="button" class="direzione-tipo" data-tipo="Turni" aria-pressed="true">Turni</button>
-              <button type="button" class="direzione-tipo" data-tipo="Cruscotto" aria-pressed="false">Cruscotto</button>
-              <button type="button" class="direzione-tipo" data-tipo="Comando" aria-pressed="false">Comando</button>
               <button type="button" class="direzione-tipo" data-tipo="Altro" aria-pressed="false">Altro</button>
             </div>
             <label class="direzione-label" for="direzione-messaggio">Messaggio</label>
@@ -1969,7 +1967,7 @@
             </label>
             <ul class="direzione-files" id="direzione-files-list"></ul>
             <p class="direzione-status" id="direzione-status" role="status" aria-live="polite"></p>
-            <button type="submit" class="direzione-send" id="direzione-send">Invia alla Direzione</button>
+            <button type="submit" class="direzione-send" id="direzione-send">Invia</button>
           </form>
 
           <div class="direzione-success" id="direzione-success" hidden>
@@ -3210,7 +3208,7 @@
     }).then(function(){
       sending = false;
       sendBtn.disabled = false;
-      sendBtn.textContent = 'Invia alla Direzione';
+      sendBtn.textContent = 'Invia';
     });
   });
 
