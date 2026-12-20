@@ -1144,7 +1144,7 @@
   }
   .gate-inner{width:100%;max-width:none}
   .gate-inner[hidden]{display:none}
-  #gate-picker[hidden],#gate-password-step[hidden]{display:none!important}
+  #gate-picker[hidden],#gate-password-step[hidden],#gate-biometric-step[hidden]{display:none!important}
   #gate-picker{display:flex;flex-direction:column;flex:1 1 auto}
   .gate-inner h1{font-size:clamp(30px,4.4vw,36px);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:0 0 7px}
   .gate-sub{margin:0 0 28px;font-size:15.5px;font-weight:500;color:rgba(245,246,242,.62)}
@@ -1203,6 +1203,59 @@
   .gate-password h1{font-size:27px}
   .gate-password input{background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.22)}
   .gate-submit{box-shadow:none}
+
+  /* Sblocco biometrico (Face ID / impronta): stessa scheda piatta,
+     pulsante primario giallo come "Entra", password sempre sotto. */
+  .gate-biometric[hidden],.gate-bio-disable[hidden],.gate-bio-status[hidden]{display:none!important}
+  .gate-bio-btn{
+    width:100%;min-height:56px;padding:13px 16px;border:0;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--yellow);color:#171a17;font-size:17px;font-weight:800;letter-spacing:-.01em;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .gate-bio-btn svg{flex:0 0 auto}
+  .gate-bio-btn:hover{filter:brightness(1.05)}
+  .gate-bio-btn:disabled{opacity:.6;cursor:wait}
+  .gate-bio-btn:focus-visible{outline:3px solid var(--dark-ink);outline-offset:2px}
+  .gate-bio-divider{
+    display:flex;align-items:center;gap:12px;margin:18px 0 14px;
+    font-size:13px;font-weight:700;color:rgba(245,246,242,.5);white-space:nowrap;
+  }
+  .gate-bio-divider::before,.gate-bio-divider::after{
+    content:"";flex:1 1 auto;height:1px;background:rgba(255,255,255,.14);
+  }
+  .gate-bio-status{
+    margin:14px 0 0;padding:12px 14px;border-radius:12px;
+    background:rgba(91,212,146,.14);color:#5bd492;font-size:14.5px;font-weight:800;
+  }
+  .gate-bio-disable{
+    display:block;width:100%;min-height:44px;margin-top:8px;padding:10px 4px;
+    background:none;border:0;color:rgba(245,246,242,.55);
+    font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;
+  }
+  .gate-bio-disable:hover{color:var(--yellow)}
+  .gate-bio-disable:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:8px}
+  .gate-bio-icon{
+    width:56px;height:56px;border-radius:16px;margin-bottom:18px;
+    display:grid;place-items:center;color:var(--yellow);
+    background:rgba(255,199,44,.14);border:1px solid rgba(255,199,44,.26);
+  }
+  .gate-bio-icon svg{width:28px;height:28px}
+  .gate-bio-setup h1{margin-bottom:10px}
+  .gate-bio-text{
+    margin:0 0 22px;font-size:15.5px;font-weight:500;line-height:1.5;
+    color:rgba(245,246,242,.68);
+  }
+  .gate-bio-setup .gate-error{margin-bottom:14px}
+  .gate-bio-skip{
+    width:100%;min-height:52px;margin-top:10px;padding:12px 16px;border-radius:14px;
+    background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--dark-ink);
+    font-size:16px;font-weight:800;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .gate-bio-skip:hover{border-color:rgba(255,255,255,.4)}
+  .gate-bio-skip:disabled{opacity:.55;cursor:wait}
+  .gate-bio-skip:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 
   /* Barra sezione dopo lo sblocco: stesso fondo, pulsanti discreti */
   #channel-bar{background:#0e100e;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -2405,20 +2458,42 @@
 
       <p class="gate-note">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-        Accesso riservato &middot; password richiesta
+        <span id="gate-note-text">Accesso riservato &middot; password richiesta</span>
       </p>
     </div>
 
     <div class="gate-inner gate-password" id="gate-password-step" hidden>
       <button type="button" class="gate-back" id="gate-back">&larr; Cambia sezione</button>
       <div><span class="gate-channel" id="gate-channel-name"></span></div>
-      <h1>Inserisci la password</h1>
+      <h1 id="gate-password-title">Inserisci la password</h1>
+      <div class="gate-biometric" id="gate-biometric" hidden>
+        <button type="button" class="gate-bio-btn" id="gate-bio-unlock">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8.5 10h.01"></path><path d="M15.5 10h.01"></path><path d="M12 10v3h-1"></path><path d="M9.5 16.5a3.5 3.5 0 0 0 5 0"></path></svg>
+          <span id="gate-bio-unlock-label">Sblocca con Face ID</span>
+        </button>
+        <p class="gate-bio-divider"><span>oppure con la password</span></p>
+      </div>
       <form id="gate-form" novalidate>
         <input id="gate-password" type="password" placeholder="Password" aria-label="Password"
                autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" />
         <p class="gate-error" id="gate-error" role="alert">Password errata. Riprova.</p>
         <button type="submit" class="gate-submit" id="gate-submit">Entra</button>
       </form>
+      <p class="gate-bio-status" id="gate-bio-status" role="status" hidden></p>
+      <button type="button" class="gate-bio-disable" id="gate-bio-disable" hidden>Disattiva Face ID su questo dispositivo</button>
+    </div>
+
+    <div class="gate-inner gate-password gate-bio-setup" id="gate-biometric-step" hidden>
+      <span class="gate-bio-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M8.5 10h.01"></path><path d="M15.5 10h.01"></path><path d="M12 10v3h-1"></path><path d="M9.5 16.5a3.5 3.5 0 0 0 5 0"></path></svg></span>
+      <h1>Accedi pi&ugrave; in fretta</h1>
+      <p class="gate-bio-text" id="gate-bio-setup-text">
+        La prossima volta sblocchi la dashboard con Face ID, senza scrivere
+        la password. Vale solo su questo dispositivo e la password resta
+        sempre valida come alternativa.
+      </p>
+      <p class="gate-error" id="gate-bio-setup-error" role="alert"></p>
+      <button type="button" class="gate-submit" id="gate-bio-enable">Attiva Face ID</button>
+      <button type="button" class="gate-bio-skip" id="gate-bio-skip">Non ora</button>
     </div>
   </div>
 </div>
@@ -2483,8 +2558,11 @@
      To edit a channel: decrypt its payload with its password (the password
      is trimmed before key derivation), edit the HTML, re-encrypt with a
      fresh salt and IV, and replace only that payload. Passwords and keys
-     are kept in memory for the session only, never in web storage, so
-     reloading the page asks for the password again.
+     are kept in memory for the session only, so reloading the page asks
+     for the password again -- with one opt-in exception: a manager who
+     activates Face ID / fingerprint on their phone (see the biometric
+     block below) keeps an encrypted copy of the password on that device,
+     wrapped so it is released only after biometric verification.
      ===================================================================== */
   var CHANNELS = {
     azienda: {"kdf":"PBKDF2-SHA256","iter":600000,"salt":"SHcgBNF39UkNe2pgmVRbhw==","iv":"WBafqWrYHqQk71z/","data":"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"},
@@ -2517,6 +2595,18 @@
   var gateInput = document.getElementById('gate-password');
   var gateError = document.getElementById('gate-error');
   var gateSubmit = document.getElementById('gate-submit');
+  var gateTitle = document.getElementById('gate-password-title');
+  var bioBlock = document.getElementById('gate-biometric');
+  var bioUnlockBtn = document.getElementById('gate-bio-unlock');
+  var bioUnlockLabel = document.getElementById('gate-bio-unlock-label');
+  var bioStatus = document.getElementById('gate-bio-status');
+  var bioDisableBtn = document.getElementById('gate-bio-disable');
+  var biometricStep = document.getElementById('gate-biometric-step');
+  var bioSetupText = document.getElementById('gate-bio-setup-text');
+  var bioSetupError = document.getElementById('gate-bio-setup-error');
+  var bioEnableBtn = document.getElementById('gate-bio-enable');
+  var bioSkipBtn = document.getElementById('gate-bio-skip');
+  var gateNoteText = document.getElementById('gate-note-text');
   var bar = document.getElementById('channel-bar');
   var barTitle = document.getElementById('bar-title');
   var root = document.getElementById('channel-root');
@@ -2561,14 +2651,439 @@
     });
   }
 
+  /* =====================================================================
+     Sblocco biometrico / Face ID e impronta (WebAuthn)
+     ---------------------------------------------------------------------
+     Optional, per-device convenience on top of the password. After a
+     correct password the manager is offered activation on that phone;
+     from then on, tapping a section asks the device to verify them
+     (Face ID, fingerprint, Windows Hello...) instead of typing the
+     password. The password is never stored in plain text: what stays
+     on the device is a copy encrypted with AES-256-GCM under a
+     wrapping key the page cannot read on its own.
+       - Where the browser supports the WebAuthn PRF extension, the
+         wrapping key is derived from the PRF output, which the
+         authenticator releases only after successful biometric
+         verification.
+       - Otherwise the wrapping key is a non-extractable CryptoKey in
+         IndexedDB, and the copy is decrypted only after a WebAuthn
+         assertion with user verification succeeds. That fallback is a
+         device lock, not cryptography against someone who can run
+         code on the already-unlocked phone; the encrypted channels
+         and the password remain the real protection, and "Blocca"
+         still locks the session.
+     The credential is bound to this site's origin, so activation is
+     per phone (and again if the dashboard ever moves address). If the
+     shared password changes, the stored copy stops opening the
+     channels: it is deleted, the manager enters the new password and
+     activation is offered again. Cancelling the biometric prompt
+     always falls back to the password field, and the password keeps
+     working whether or not biometrics are active. "Non ora" snoozes
+     the offer for two weeks. Nothing here is sent anywhere.
+     ===================================================================== */
+  var BIO_KEY = 'nazionale-biometric-v1';
+  var BIO_DECLINED_KEY = 'nazionale-biometric-declined-v1';
+  var bioUa = navigator.userAgent || '';
+  var bioAppleTouch = /iPhone|iPad|iPod/.test(bioUa) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var BIO_OBJECT = bioAppleTouch ? 'Face ID'
+    : /Mac/.test(navigator.platform || '') ? 'Touch ID'
+    : /Windows/.test(bioUa) ? 'Windows Hello'
+    : /Android/.test(bioUa) ? 'impronta o volto'
+    : 'lo sblocco biometrico';
+  var bioSupportedPromise = null;
+  var bioSetupBusy = false;
+  var pendingOpen = null;   // channel waiting on the activation offer
+
+  function bytesToB64(bytes){
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function bioRandomBytes(n){
+    var bytes = new Uint8Array(n);
+    crypto.getRandomValues(bytes);
+    return bytes;
+  }
+  function biometricRecord(){
+    try {
+      var record = JSON.parse(window.localStorage.getItem(BIO_KEY) || 'null');
+      if (record && record.credId && record.iv && record.data &&
+          (record.mode === 'prf' ? !!record.salt : record.mode === 'device')) {
+        return record;
+      }
+    } catch(e){}
+    return null;
+  }
+  function biometricDeclinedRecently(){
+    try {
+      var when = parseInt(window.localStorage.getItem(BIO_DECLINED_KEY), 10);
+      return !isNaN(when) && (Date.now() - when) < 14 * 24 * 60 * 60 * 1000;
+    } catch(e){ return false; }
+  }
+  function biometricSupported(){
+    if (!bioSupportedPromise) {
+      bioSupportedPromise = Promise.resolve().then(function(){
+        if (!window.isSecureContext || !location.hostname ||
+            !window.PublicKeyCredential || !navigator.credentials ||
+            !navigator.credentials.create || !navigator.credentials.get ||
+            !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+          return false;
+        }
+        return PublicKeyCredential
+          .isUserVerifyingPlatformAuthenticatorAvailable()
+          .then(function(ok){ return !!ok; }, function(){ return false; });
+      }).catch(function(){ return false; });
+    }
+    return bioSupportedPromise;
+  }
+  function bioIdb(mode, action){
+    return new Promise(function(resolve, reject){
+      if (!window.indexedDB) { reject(new Error('indexeddb-unavailable')); return; }
+      var open = indexedDB.open('nazionale-biometric', 1);
+      open.onupgradeneeded = function(){ open.result.createObjectStore('keys'); };
+      open.onerror = function(){ reject(open.error); };
+      open.onsuccess = function(){
+        var db = open.result;
+        var request;
+        try {
+          request = action(db.transaction('keys', mode).objectStore('keys'));
+        } catch(e){ db.close(); reject(e); return; }
+        request.onsuccess = function(){ resolve(request.result); db.close(); };
+        request.onerror = function(){ reject(request.error); db.close(); };
+      };
+    });
+  }
+  function bioIdbGetKey(){
+    return bioIdb('readonly', function(store){ return store.get('wrap'); });
+  }
+  function bioIdbPutKey(key){
+    return bioIdb('readwrite', function(store){ return store.put(key, 'wrap'); });
+  }
+  function bioIdbDeleteKey(){
+    return bioIdb('readwrite', function(store){ return store.delete('wrap'); })
+      .catch(function(){});
+  }
+  function deriveWrapKey(prfBytes, saltBytes){
+    return crypto.subtle.importKey('raw', prfBytes, 'HKDF', false, ['deriveKey'])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          { name:'HKDF', hash:'SHA-256', salt:saltBytes,
+            info:new TextEncoder().encode('nazionale-biometric-wrap-v1') },
+          base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+      });
+  }
+  function wrapPassword(password, key){
+    var iv = bioRandomBytes(12);
+    return crypto.subtle.encrypt(
+      { name:'AES-GCM', iv:iv }, key, new TextEncoder().encode(password)
+    ).then(function(buf){
+      return { iv:bytesToB64(iv), data:bytesToB64(new Uint8Array(buf)) };
+    });
+  }
+  function unwrapPassword(record, key){
+    return crypto.subtle.decrypt(
+      { name:'AES-GCM', iv:b64ToBytes(record.iv) }, key, b64ToBytes(record.data)
+    ).then(function(buf){ return new TextDecoder().decode(buf); });
+  }
+  function prfResultFrom(credential){
+    try {
+      var ext = credential.getClientExtensionResults();
+      var first = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+      return first ? new Uint8Array(first) : null;
+    } catch(e){ return null; }
+  }
+  function bioAssertion(credIdBytes, prfSaltBytes){
+    var options = {
+      challenge: bioRandomBytes(32),
+      allowCredentials: [{ type:'public-key', id:credIdBytes,
+                           transports:['internal'] }],
+      userVerification: 'required',
+      timeout: 60000
+    };
+    if (prfSaltBytes) options.extensions = { prf:{ eval:{ first:prfSaltBytes } } };
+    return navigator.credentials.get({ publicKey:options });
+  }
+  function saveBiometricRecord(credIdBytes, mode, saltBytes, wrapped){
+    window.localStorage.setItem(BIO_KEY, JSON.stringify({
+      v:1, credId:bytesToB64(credIdBytes), mode:mode,
+      salt:saltBytes ? bytesToB64(saltBytes) : null,
+      iv:wrapped.iv, data:wrapped.data
+    }));
+    try { window.localStorage.removeItem(BIO_DECLINED_KEY); } catch(e){}
+  }
+  function clearBiometric(){
+    try { window.localStorage.removeItem(BIO_KEY); } catch(e){}
+    bioIdbDeleteKey();
+    refreshBiometricUI();
+  }
+  /* Creates the platform credential (the system prompt is the permit
+     the manager grants) and stores the wrapped password copy. */
+  function setupBiometric(password){
+    var existing = biometricRecord();
+    if (existing) {
+      /* Re-activation with a new password reuses the same credential. */
+      var existingId = b64ToBytes(existing.credId);
+      if (existing.mode === 'prf') {
+        var existingSalt = b64ToBytes(existing.salt);
+        return bioAssertion(existingId, existingSalt).then(function(cred){
+          var prf = prfResultFrom(cred);
+          if (!prf) throw new Error('prf-unavailable');
+          return deriveWrapKey(prf, existingSalt);
+        }).then(function(key){ return wrapPassword(password, key); })
+          .then(function(wrapped){
+            saveBiometricRecord(existingId, 'prf', existingSalt, wrapped);
+          });
+      }
+      return bioAssertion(existingId, null)
+        .then(function(){ return bioIdbGetKey(); })
+        .then(function(key){
+          if (key) return key;
+          return crypto.subtle.generateKey(
+            { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+          ).then(function(newKey){
+            return bioIdbPutKey(newKey).then(function(){ return newKey; });
+          });
+        })
+        .then(function(key){ return wrapPassword(password, key); })
+        .then(function(wrapped){
+          saveBiometricRecord(existingId, 'device', null, wrapped);
+        });
+    }
+    var prfSalt = bioRandomBytes(32);
+    return navigator.credentials.create({ publicKey:{
+      challenge: bioRandomBytes(32),
+      rp: { name:'Dashboard Nazionale' },
+      user: { id:bioRandomBytes(16), name:'Nazionale',
+              displayName:'Dashboard Nazionale' },
+      pubKeyCredParams: [{ type:'public-key', alg:-7 },
+                         { type:'public-key', alg:-257 }],
+      authenticatorSelection: { authenticatorAttachment:'platform',
+                                residentKey:'preferred',
+                                requireResidentKey:false,
+                                userVerification:'required' },
+      timeout: 60000,
+      attestation: 'none',
+      extensions: { prf:{ eval:{ first:prfSalt } } }
+    }}).then(function(cred){
+      if (!cred) throw new Error('no-credential');
+      var credId = new Uint8Array(cred.rawId);
+      function saveWithKey(mode, key, saltBytes){
+        return wrapPassword(password, key).then(function(wrapped){
+          saveBiometricRecord(credId, mode, saltBytes, wrapped);
+        });
+      }
+      function saveWithDeviceKey(){
+        return crypto.subtle.generateKey(
+          { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+        ).then(function(key){
+          return bioIdbPutKey(key).then(function(){
+            return saveWithKey('device', key, null);
+          });
+        });
+      }
+      var prf = prfResultFrom(cred);
+      if (prf) {
+        return deriveWrapKey(prf, prfSalt).then(function(key){
+          return saveWithKey('prf', key, prfSalt);
+        });
+      }
+      var ext = {};
+      try { ext = cred.getClientExtensionResults() || {}; } catch(e){}
+      if (ext.prf && ext.prf.enabled) {
+        /* PRF is available but its output needs one assertion. */
+        return bioAssertion(credId, prfSalt).then(function(assertion){
+          var prf2 = prfResultFrom(assertion);
+          if (!prf2) return saveWithDeviceKey();
+          return deriveWrapKey(prf2, prfSalt).then(function(key){
+            return saveWithKey('prf', key, prfSalt);
+          });
+        }).catch(function(err){
+          if (err && err.name === 'NotAllowedError') throw err;
+          return saveWithDeviceKey();
+        });
+      }
+      return saveWithDeviceKey();
+    });
+  }
+  /* Verifies the manager biometrically and resolves with the password. */
+  function biometricUnlockPassword(){
+    var record = biometricRecord();
+    if (!record) return Promise.reject(new Error('not-activated'));
+    var salt = record.mode === 'prf' ? b64ToBytes(record.salt) : null;
+    return bioAssertion(b64ToBytes(record.credId), salt).then(function(cred){
+      if (record.mode === 'prf') {
+        var prf = prfResultFrom(cred);
+        if (!prf) throw new Error('prf-unavailable');
+        return deriveWrapKey(prf, salt);
+      }
+      return bioIdbGetKey().then(function(key){
+        if (!key) throw new Error('device-key-missing');
+        return key;
+      });
+    }).then(function(key){ return unwrapPassword(record, key); });
+  }
+  function refreshBiometricUI(){
+    var active = !!biometricRecord();
+    bioBlock.hidden = !active;
+    bioDisableBtn.hidden = !active;
+    gateTitle.textContent = active ? 'Sblocca la sezione'
+                                   : 'Inserisci la password';
+    bioUnlockLabel.textContent = 'Sblocca con ' + BIO_OBJECT;
+    bioDisableBtn.textContent =
+      'Disattiva ' + BIO_OBJECT + ' su questo dispositivo';
+    bioEnableBtn.textContent = 'Attiva ' + BIO_OBJECT;
+    bioSetupText.textContent =
+      'La prossima volta sblocchi la dashboard con ' + BIO_OBJECT +
+      ', senza scrivere la password. Vale solo su questo dispositivo ' +
+      'e la password resta sempre valida come alternativa.';
+    gateNoteText.textContent = active
+      ? 'Accesso riservato \u00b7 sblocco biometrico attivo su questo dispositivo'
+      : 'Accesso riservato \u00b7 password richiesta';
+  }
+  function showBiometricError(channel, message){
+    showPasswordStep(channel);
+    gateError.textContent = message;
+    gateError.classList.add('show');
+  }
+  function attemptBiometricUnlock(channel, fromPasswordStep){
+    if (busy) return;
+    busy = true;
+    if (fromPasswordStep) {
+      bioUnlockBtn.disabled = true;
+      bioUnlockLabel.textContent = 'Verifica\u2026';
+    } else {
+      tiles.forEach(function(t){
+        t.disabled = true;
+        if (t.getAttribute('data-channel') === channel) {
+          t.setAttribute('aria-busy','true');
+        }
+      });
+    }
+    function resetBioUi(){
+      busy = false;
+      resetTiles();
+      bioUnlockBtn.disabled = false;
+      bioUnlockLabel.textContent = 'Sblocca con ' + BIO_OBJECT;
+    }
+    biometricUnlockPassword().then(function(password){
+      return unlock(channel, password).then(function(htmlText){
+        resetBioUi();
+        openChannel(channel, htmlText);
+      }, function(){
+        /* The stored copy no longer fits: the password has changed. */
+        resetBioUi();
+        clearBiometric();
+        showBiometricError(channel,
+          'La password \u00e8 cambiata. Inserisci quella nuova: ' +
+          'poi potrai riattivare ' + BIO_OBJECT + '.');
+      });
+    }).catch(function(err){
+      resetBioUi();
+      var cancelled = err &&
+        (err.name === 'NotAllowedError' || err.name === 'AbortError');
+      if (cancelled) {
+        /* No fuss: the password field is right there. */
+        if (fromPasswordStep) gateInput.focus();
+        else showPasswordStep(channel);
+        return;
+      }
+      clearBiometric();
+      showBiometricError(channel,
+        'Lo sblocco con ' + BIO_OBJECT + ' non \u00e8 pi\u00f9 attivo ' +
+        'su questo dispositivo. Inserisci la password: ' +
+        'poi potrai riattivarlo.');
+    });
+  }
+  function finishPendingOpen(){
+    var pending = pendingOpen;
+    pendingOpen = null;
+    if (pending) openChannel(pending.channel, pending.htmlText);
+  }
+  /* After a correct password: offer activation once, then open. */
+  function maybeOfferBiometric(channel, htmlText, password){
+    if (biometricRecord() || biometricDeclinedRecently()) {
+      openChannel(channel, htmlText);
+      return;
+    }
+    pendingOpen = { channel:channel, htmlText:htmlText, password:password };
+    biometricSupported().then(function(ok){
+      if (!pendingOpen) return;
+      if (!ok) { finishPendingOpen(); return; }
+      picker.hidden = true;
+      passwordStep.hidden = true;
+      biometricStep.hidden = false;
+      gate.hidden = false;
+      bioSetupError.classList.remove('show');
+      bioEnableBtn.disabled = false;
+      bioSkipBtn.disabled = false;
+      refreshBiometricUI();
+      window.scrollTo(0, 0);
+      bioEnableBtn.focus({ preventScroll:true });
+    }).catch(function(){ finishPendingOpen(); });
+  }
+  bioUnlockBtn.addEventListener('click', function(){
+    if (selected) attemptBiometricUnlock(selected, true);
+  });
+  bioDisableBtn.addEventListener('click', function(){
+    clearBiometric();
+    bioStatus.textContent =
+      'Sblocco biometrico disattivato su questo dispositivo.';
+    bioStatus.hidden = false;
+    gateInput.focus();
+  });
+  bioEnableBtn.addEventListener('click', function(){
+    if (bioSetupBusy || !pendingOpen) return;
+    bioSetupBusy = true;
+    bioEnableBtn.disabled = true;
+    bioSkipBtn.disabled = true;
+    bioEnableBtn.textContent = 'Attivazione\u2026';
+    bioSetupError.classList.remove('show');
+    setupBiometric(pendingOpen.password).then(function(){
+      bioSetupBusy = false;
+      refreshBiometricUI();
+      var toast = document.getElementById('refresh-toast');
+      if (toast) {
+        toast.textContent =
+          'Sblocco biometrico attivo su questo dispositivo';
+        toast.hidden = false;
+        setTimeout(function(){ toast.hidden = true; }, 3000);
+      }
+      finishPendingOpen();
+    }).catch(function(err){
+      bioSetupBusy = false;
+      bioEnableBtn.disabled = false;
+      bioSkipBtn.disabled = false;
+      refreshBiometricUI();
+      bioSetupError.textContent = err && err.name === 'NotAllowedError'
+        ? 'Attivazione annullata. Puoi riprovare, oppure continuare ' +
+          'senza e usare la password.'
+        : 'Non \u00e8 stato possibile attivare ' + BIO_OBJECT +
+          ' su questo dispositivo. Puoi continuare con la password.';
+      bioSetupError.classList.add('show');
+    });
+  });
+  bioSkipBtn.addEventListener('click', function(){
+    if (bioSetupBusy) return;
+    try {
+      window.localStorage.setItem(BIO_DECLINED_KEY, String(Date.now()));
+    } catch(e){}
+    finishPendingOpen();
+  });
+  refreshBiometricUI();
+
+
   function showPicker(){
     current = null;
+    pendingOpen = null;
     root.innerHTML = '';
     root.hidden = true;
     bar.hidden = true;
     gate.hidden = false;
     picker.hidden = false;
     passwordStep.hidden = true;
+    biometricStep.hidden = true;
+    refreshBiometricUI();
     gateError.classList.remove('show');
     gateInput.value = '';
     window.scrollTo(0, 0);
@@ -2578,17 +3093,23 @@
     gate.hidden = false;
     picker.hidden = true;
     passwordStep.hidden = false;
+    biometricStep.hidden = true;
     channelNameEl.textContent = CHANNEL_NAMES[channel];
     gateError.classList.remove('show');
+    bioStatus.hidden = true;
     gateInput.value = '';
+    refreshBiometricUI();
     window.scrollTo(0, 0);
-    gateInput.focus();
+    /* With biometrics active, do not pop the keyboard over the
+       Face ID / fingerprint button. */
+    if (biometricRecord()) bioUnlockBtn.focus({ preventScroll:true });
+    else gateInput.focus();
   }
   function clearHash(){
     try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   }
 
-  function chooseChannel(channel, hash){
+  function chooseChannel(channel, hash, viaGesture){
     if (busy || !CHANNELS[channel]) return;
     pendingHash = hash || null;
     /* Already unlocked this session (same password, or this channel's own
@@ -2610,6 +3131,12 @@
         resetTiles();
         showPasswordStep(channel);
       });
+    } else if (viaGesture && biometricRecord()) {
+      /* Face ID / fingerprint instead of typing. Only on a real tap:
+         a deep link arriving on load must not fire the system prompt
+         uninvited -- it lands on the password step, biometric button
+         first. Cancelling falls back to the password field. */
+      attemptBiometricUnlock(channel, false);
     } else {
       showPasswordStep(channel);
     }
@@ -2620,12 +3147,13 @@
   tiles.forEach(function(tile){
     tile.addEventListener('click', function(){
       clearHash();
-      chooseChannel(tile.getAttribute('data-channel'), null);
+      chooseChannel(tile.getAttribute('data-channel'), null, true);
     });
   });
   document.getElementById('gate-back').addEventListener('click', function(){
     selected = null;
     pendingHash = null;
+    pendingOpen = null;
     clearHash();
     showPicker();
   });
@@ -2649,7 +3177,7 @@
       gateSubmit.disabled = false;
       gateSubmit.textContent = 'Entra';
       gateInput.value = '';
-      openChannel(channel, htmlText);
+      maybeOfferBiometric(channel, htmlText, password);
     }).catch(function(){
       busy = false;
       gateSubmit.disabled = false;
@@ -2670,6 +3198,7 @@
     lastPassword = null;
     selected = null;
     pendingHash = null;
+    pendingOpen = null;
     clearHash();
     showPicker();
   });
@@ -3358,7 +3887,7 @@
       bar.hidden = true;
       current = null;
     }
-    chooseChannel(entry.channel, entry.hash || null);
+    chooseChannel(entry.channel, entry.hash || null, true);
   }
   bellBtns.forEach(function(btn){
     btn.addEventListener('click', function(){ novitaOpen(btn); });
