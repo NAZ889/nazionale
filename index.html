@@ -2190,12 +2190,60 @@
   .scadenze-empty p{margin:0}
   .scadenze-empty b{display:block;font-size:17px;font-weight:800;letter-spacing:-.015em;color:#fff}
   .scadenze-empty span{display:block;margin-top:3px;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--app-muted)}
+  .scadenze-search-wrap{position:relative;margin-bottom:14px}
+  .scadenze-search-icon{
+    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    display:inline-flex;color:var(--app-faint);pointer-events:none;
+  }
+  .scadenze-search-icon svg{display:block}
+  .scadenze-search{
+    width:100%;min-height:54px;padding:13px 16px 13px 48px;border-radius:16px;
+    background:var(--app-surface);border:1px solid var(--app-border-strong);
+    color:#fff;font:inherit;font-size:16.5px;font-weight:700;outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .scadenze-search::placeholder{color:var(--app-faint);font-weight:600}
+  .scadenze-search:focus{border-color:var(--yellow)}
+  .scadenze-count{
+    margin:0 2px 12px;font-size:13.5px;font-weight:700;color:var(--app-faint);
+  }
+  .scadenze-groups{display:grid;gap:14px;align-items:start}
+  .scadenze-group[hidden]{display:none}
+  .scadenze-group-title{
+    margin:0;padding:16px 20px 12px;font-size:13px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--yellow-ink);
+    border-bottom:1px solid var(--app-border);
+  }
+  .scadenze-dur-row{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:6px 16px;padding:12px 20px;
+  }
+  .scadenze-dur-row[hidden]{display:none}
+  .scadenze-dur-row + .scadenze-dur-row{border-top:1px solid var(--app-border)}
+  .scadenze-dur{
+    justify-self:end;padding:6px 13px;border-radius:99px;white-space:nowrap;
+    background:rgba(255,199,44,.13);border:1px solid rgba(255,199,44,.32);
+    color:var(--yellow-ink);font-family:"IBM Plex Mono",monospace;
+    font-size:14px;font-weight:600;
+  }
+  .scadenze-noresults{
+    margin:0;padding:26px 20px;text-align:center;border-radius:20px;
+    background:var(--app-surface);border:1px dashed var(--app-border-strong);
+    color:var(--app-muted);font-size:15.5px;font-weight:800;
+  }
+  .scadenze-noresults[hidden]{display:none}
+  @media (min-width:900px){
+    .scadenze-groups{grid-template-columns:1fr 1fr}
+  }
   @media (max-width:640px){
     .scadenze-card,.scadenze-empty{border-radius:18px}
     .scadenze-empty{padding:18px;gap:14px}
     .scadenze-row{grid-template-columns:56px 1fr;padding:14px 16px;gap:4px 14px}
     .scadenze-day{font-size:26px}
     .scadenze-pill{grid-column:2;justify-self:start;margin-top:4px}
+    .scadenze-dur-row{padding:11px 16px}
+    .scadenze-group-title{padding:14px 16px 10px}
+    .scadenze-dur{font-size:13px;padding:5px 11px}
   }
   @media print{
     .scadenze-card,.scadenze-empty{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
@@ -2203,6 +2251,11 @@
     .scadenze-row.is-expired .scadenze-day{color:#c91f18}
     .scadenze-note,.scadenze-mon,.scadenze-empty span{color:#565f56}
     .scadenze-pill{background:#ffffff;border-color:#b9beb2;color:#171a17}
+    .scadenze-search-wrap,.scadenze-count{display:none!important}
+    .scadenze-groups{grid-template-columns:1fr 1fr}
+    .scadenze-group-title{color:#171a17}
+    .scadenze-dur{background:#ffffff;border-color:#b9beb2;color:#171a17}
+    .scadenze-noresults{display:none!important}
   }
   @media print{
     .notice-card,.notice-empty{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
@@ -2771,9 +2824,9 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 7, even
-     though the list is currently empty, so devices that already saw
-     the removed entries still get the badge). Keep each entry SHORT,
+     with the next id (ids keep counting up: the next one is 8, so
+     devices that already saw the earlier entries still get the
+     badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
      the channel + section hash it leads to (e.g. campagne / #mccafe,
      hospitality / #divise, azienda, cruscotto).
@@ -2788,9 +2841,13 @@
      comes back only when a newer entry is published. No password and
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
-  /* Empty on purpose: the first entries announced dashboard changes
-     and were removed. The next content entry takes id 7. */
-  var UPDATES = [];
+  var UPDATES = [
+    { id: 7, date: '20 dicembre 2026', tag: 'Prodotti',
+      title: 'Scadenze prodotti disponibili',
+      text: 'Cerca un prodotto e controlla la sua scadenza in ' +
+            'Prodotti, sezione Scadenze prodotti. Dai un\u2019occhiata!',
+      channel: 'campagne', hash: '#scadenze-prodotti' }
+  ];
 
   /* =====================================================================
      Azienda: Comunicazioni e Turni
@@ -2814,7 +2871,7 @@
          the latest published one until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
-       id        next id in the SAME sequence as UPDATES (next is 7):
+       id        next id in the SAME sequence as UPDATES (next is 8):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
                  separate UPDATES entry for the same thing.
@@ -2850,19 +2907,128 @@
      The distinct "Scadenze prodotti" section inside the Prodotti
      channel is built from this list when the channel unlocks
      (initScadenzeProdotti below), so the encrypted campagne payload
-     stays untouched. Entries render in expiry order, expired and
-     near ones highlighted, with a "Scaduto / Oggi / Domani / tra N
-     giorni" pill counted from the day the page is opened.
-     Entry shape: { prodotto, scadenza, note }
-       prodotto  product name as managers know it
-       scadenza  expiry date, ISO 'YYYY-MM-DD' (e.g. '2027-01-31')
-       note      optional, e.g. quantity or where it is stored
+     stays untouched. Only the product name and its scadenza are
+     shown, grouped by categoria in the order below, with a search
+     box at the top of the section to find a product fast.
+     Scadenza format: exact days as "2 giorni" / "1 giorno", anything
+     that is not an exact number of days as total hours ("36 ore"),
+     plus "Fine giornata" / "Scadenza primaria" where the table says
+     so. Source: Tabella Scadenze Secondarie (agosto 2026), duplicate
+     name+scadenza rows merged.
+     Entry shape: { categoria, prodotto, scadenza }
      Like COMUNICAZIONI / TURNI this list is readable in the page
      source before the password, so it carries only what managers
      are meant to read in the channel anyway: no codes, no internal
      links, nothing private. If a future edit bakes the section into
      the encrypted payload directly, the builder becomes a no-op. */
-  var SCADENZE_PRODOTTI = [];
+  var SCADENZE_PRODOTTI = [
+    /* Pane */
+    { categoria: "Pane", prodotto: "Regular Bun", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "Tortilla busta aperta", scadenza: "36 ore" },
+    { categoria: "Pane", prodotto: "Pane Muffin", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "Big Mac", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "Tortilla busta chiusa", scadenza: "3 giorni" },
+    { categoria: "Pane", prodotto: "Royal Bun", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "Pane Ovale", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "CBO", scadenza: "2 giorni" },
+    { categoria: "Pane", prodotto: "GranCrispy", scadenza: "2 giorni" },
+    /* Proteina */
+    { categoria: "Proteina", prodotto: "Carne 4:1", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Carne 7:1", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Patty Premiere", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Nuggets", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Large Chicken", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Patty Value", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Alette di pollo", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Empanadas", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Crocchette spinaci", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Spicy Nuggets", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Bacon patate cambro", scadenza: "4 ore" },
+    { categoria: "Proteina", prodotto: "Bacon patate Busta", scadenza: "1 giorno" },
+    { categoria: "Proteina", prodotto: "Bacon Busta Aperta", scadenza: "1 giorno" },
+    { categoria: "Proteina", prodotto: "Bacon Cotto", scadenza: "4 ore" },
+    { categoria: "Proteina", prodotto: "Filetto scatola aperta", scadenza: "7 giorni" },
+    { categoria: "Proteina", prodotto: "Filetto cambro", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Pepite Speck&Asiago", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Panzerotti", scadenza: "2 ore" },
+    { categoria: "Proteina", prodotto: "Spruzzino Burro", scadenza: "Fine giornata" },
+    { categoria: "Proteina", prodotto: "Burro", scadenza: "Scadenza primaria" },
+    /* Condimenti */
+    { categoria: "Condimenti", prodotto: "Cipolla Grigliata (Busta chiusa)", scadenza: "3 ore" },
+    { categoria: "Condimenti", prodotto: "Formaggio stecca (Intera Aperta)", scadenza: "4 ore" },
+    { categoria: "Condimenti", prodotto: "Cheddar Pile", scadenza: "5 ore" },
+    { categoria: "Condimenti", prodotto: "Formaggio stecca (Intera Chiusa)", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Parmigiano/ Grana scaglie", scadenza: "3 ore" },
+    { categoria: "Condimenti", prodotto: "Cetrioli cambro", scadenza: "Fine giornata" },
+    { categoria: "Condimenti", prodotto: "Iceberg/Batavia", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Cipolla Grigliata (Busta Aperta)", scadenza: "2 giorni" },
+    { categoria: "Condimenti", prodotto: "Prosciutto Toast", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Cetrioli", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Cheddar/ White Cheddar", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Parmigiano /Grana scaglie", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Cipolla ricostituita in cambro", scadenza: "1 giorno" },
+    { categoria: "Condimenti", prodotto: "Onion Shaker", scadenza: "4 ore" },
+    { categoria: "Condimenti", prodotto: "Pomodori affettati", scadenza: "6 ore" },
+    { categoria: "Condimenti", prodotto: "Cipolla Fritta (Busta Aperta)", scadenza: "3 giorni" },
+    { categoria: "Condimenti", prodotto: "Cipolla Fritta (Cambro con coperchio)", scadenza: "4 ore" },
+    { categoria: "Condimenti", prodotto: "Farcitura Toast", scadenza: "4 ore" },
+    /* Salse */
+    { categoria: "Salse", prodotto: "Salsa in tubo", scadenza: "2 giorni" },
+    { categoria: "Salse", prodotto: "Salsa Honey BBQ", scadenza: "2 giorni" },
+    { categoria: "Salse", prodotto: "Senape", scadenza: "5 giorni" },
+    { categoria: "Salse", prodotto: "Salsa Cheddar", scadenza: "12 ore" },
+    { categoria: "Salse", prodotto: "Salsa Cacio e Pepe (Busta Aperta)", scadenza: "3 giorni" },
+    { categoria: "Salse", prodotto: "Salsa Pesto Rosso (Busta Aperta)", scadenza: "2 giorni" },
+    { categoria: "Salse", prodotto: "Ketchup", scadenza: "2 giorni" },
+    { categoria: "Salse", prodotto: "Salsa Honey B.B.Q (squeeze)", scadenza: "Fine giornata" },
+    { categoria: "Salse", prodotto: "Salsa Cacio e Pepe (Bussolotto)", scadenza: "Fine giornata" },
+    { categoria: "Salse", prodotto: "Salsa Pesto Rosso (Bussolotto)", scadenza: "Fine giornata" },
+    { categoria: "Salse", prodotto: "Ketchup dispenser", scadenza: "Fine giornata" },
+    { categoria: "Salse", prodotto: "Senape dispenser", scadenza: "2 ore" },
+    /* Insalate */
+    { categoria: "Insalate", prodotto: "Insalate finite", scadenza: "8 ore" },
+    { categoria: "Insalate", prodotto: "Salad Mix", scadenza: "1 giorno" },
+    { categoria: "Insalate", prodotto: "Mayo Cacio e Pepe", scadenza: "5 giorni" },
+    { categoria: "Insalate", prodotto: "Mayo", scadenza: "5 giorni" },
+    { categoria: "Insalate", prodotto: "Olive nere", scadenza: "10 giorni" },
+    { categoria: "Insalate", prodotto: "Carote", scadenza: "2 giorni" },
+    { categoria: "Insalate", prodotto: "Mais", scadenza: "2 giorni" },
+    /* Topping e granelle */
+    { categoria: "Topping e granelle", prodotto: "Granella Biscoff-Lotus", scadenza: "15 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Biscoff-Lotus", scadenza: "15 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Pistacchio+ Katifi", scadenza: "60 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Smarties", scadenza: "7 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Baci (Conf. Aperta)", scadenza: "30 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Granella Oreo (Busta Aperta)", scadenza: "10 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Frutti di Bosco", scadenza: "60 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Smarties canister", scadenza: "7 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Granella Oreo (Canister)", scadenza: "7 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Cioccolato Kroccante", scadenza: "15 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Pistacchio+ Kataifi", scadenza: "3 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Baci (Squeeze)", scadenza: "5 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Granella Lotus", scadenza: "7 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Topping Caramello/Cioccolato", scadenza: "3 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Coni nel cartone", scadenza: "180 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Panna Spray", scadenza: "180 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Coni nel dispenser", scadenza: "1 giorno" },
+    { categoria: "Topping e granelle", prodotto: "Pancake", scadenza: "4 giorni" },
+    { categoria: "Topping e granelle", prodotto: "Pancake busta aperta", scadenza: "12 ore" },
+    { categoria: "Topping e granelle", prodotto: "Sciroppi Shake", scadenza: "3 giorni" },
+    /* Bevande */
+    { categoria: "Bevande", prodotto: "Latte Shake/Sundae", scadenza: "1 giorno" },
+    { categoria: "Bevande", prodotto: "The Lipton", scadenza: "45 giorni" },
+    { categoria: "Bevande", prodotto: "McFizz Sakura-Green Apple", scadenza: "45 giorni" },
+    /* Varie */
+    { categoria: "Varie", prodotto: "Sanitizer", scadenza: "1 giorno" },
+    { categoria: "Varie", prodotto: "Decs", scadenza: "180 giorni" },
+    { categoria: "Varie", prodotto: "Panni", scadenza: "4 ore" },
+    { categoria: "Varie", prodotto: "Ampolla olio", scadenza: "180 giorni" },
+    { categoria: "Varie", prodotto: "Piccole attrezzature", scadenza: "4 ore" },
+    { categoria: "Varie", prodotto: "Tappo Panna", scadenza: "4 ore" },
+    { categoria: "Varie", prodotto: "3 Gluten Free", scadenza: "2 giorni" },
+    { categoria: "Varie", prodotto: "6 Gluten Free", scadenza: "2 giorni" },
+    { categoria: "Varie", prodotto: "9 Gluten Free", scadenza: "2 giorni" }
+  ];
 
   /* Bell entries: the hand-written UPDATES plus one generated entry
      per comunicazione / turni publication, newest first. */
@@ -3849,56 +4015,103 @@
      Timeline and before Archivio, with its own "Scadenze" entry in
      the channel tab bar. Entry text is inserted with textContent
      only, never as HTML. */
-  var SCADENZE_MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu',
-                         'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  function scadenzeRow(entry, today){
-    var parts = String(entry.scadenza || '').split('-');
-    var expiry = new Date(Number(parts[0]), Number(parts[1]) - 1,
-                          Number(parts[2]));
-    var valid = parts.length === 3 && !isNaN(expiry.getTime());
-    var days = valid
-      ? Math.round((expiry - today) / 86400000) : null;
-    var state = days === null ? '' :
-      (days < 0 || days === 0 ? ' is-expired' :
-       (days <= 7 ? ' is-soon' : ''));
-    var row = document.createElement('li');
-    row.className = 'scadenze-row' + state;
-    var date = document.createElement('span');
-    date.className = 'scadenze-date';
-    var day = document.createElement('span');
-    day.className = 'scadenze-day';
-    day.textContent = valid ? String(expiry.getDate()) : '\u2014';
-    var mon = document.createElement('span');
-    mon.className = 'scadenze-mon';
-    mon.textContent = valid
-      ? SCADENZE_MONTHS[expiry.getMonth()] + ' ' + expiry.getFullYear()
-      : '';
-    date.appendChild(day);
-    date.appendChild(mon);
-    row.appendChild(date);
-    var main = document.createElement('span');
-    main.className = 'scadenze-main';
-    var name = document.createElement('span');
-    name.className = 'scadenze-name';
-    name.textContent = entry.prodotto || '';
-    main.appendChild(name);
-    if (entry.note) {
-      var note = document.createElement('span');
-      note.className = 'scadenze-note';
-      note.textContent = entry.note;
-      main.appendChild(note);
+  function scadenzeNormalize(value){
+    return String(value || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function scadenzeList(){
+    var frag = document.createDocumentFragment();
+
+    var searchWrap = document.createElement('div');
+    searchWrap.className = 'scadenze-search-wrap';
+    var icon = document.createElement('span');
+    icon.className = 'scadenze-search-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
+      'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+      'aria-hidden="true"><circle cx="11" cy="11" r="7"></circle>' +
+      '<path d="m20 20-3.5-3.5"></path></svg>';
+    var input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'scadenze-search';
+    input.placeholder = 'Cerca un prodotto\u2026';
+    input.setAttribute('aria-label', 'Cerca un prodotto nelle scadenze');
+    input.setAttribute('autocomplete', 'off');
+    searchWrap.appendChild(icon);
+    searchWrap.appendChild(input);
+    frag.appendChild(searchWrap);
+
+    var count = document.createElement('p');
+    count.className = 'scadenze-count';
+    count.setAttribute('aria-live', 'polite');
+    frag.appendChild(count);
+
+    var groupsWrap = document.createElement('div');
+    groupsWrap.className = 'scadenze-groups';
+    var groups = [];
+    var current = null;
+    SCADENZE_PRODOTTI.forEach(function(entry){
+      if (!current || current.categoria !== entry.categoria) {
+        var card = document.createElement('div');
+        card.className = 'scadenze-card scadenze-group';
+        var title = document.createElement('h3');
+        title.className = 'scadenze-group-title';
+        title.textContent = entry.categoria || '';
+        card.appendChild(title);
+        var list = document.createElement('ul');
+        list.className = 'scadenze-list';
+        card.appendChild(list);
+        groupsWrap.appendChild(card);
+        current = { categoria: entry.categoria, card: card,
+                    list: list, rows: [] };
+        groups.push(current);
+      }
+      var row = document.createElement('li');
+      row.className = 'scadenze-dur-row';
+      row.setAttribute('data-search', scadenzeNormalize(
+        (entry.categoria || '') + ' ' + (entry.prodotto || '') + ' ' +
+        (entry.scadenza || '')));
+      var name = document.createElement('span');
+      name.className = 'scadenze-name';
+      name.textContent = entry.prodotto || '';
+      var dur = document.createElement('span');
+      dur.className = 'scadenze-dur';
+      dur.textContent = entry.scadenza || '';
+      row.appendChild(name);
+      row.appendChild(dur);
+      current.list.appendChild(row);
+      current.rows.push(row);
+    });
+    frag.appendChild(groupsWrap);
+
+    var noResults = document.createElement('p');
+    noResults.className = 'scadenze-noresults';
+    noResults.hidden = true;
+    noResults.textContent = 'Nessun prodotto trovato.';
+    frag.appendChild(noResults);
+
+    function applyFilter(){
+      var query = scadenzeNormalize(input.value).trim();
+      var visible = 0;
+      groups.forEach(function(group){
+        var groupVisible = 0;
+        group.rows.forEach(function(row){
+          var match = !query ||
+            row.getAttribute('data-search').indexOf(query) !== -1;
+          row.hidden = !match;
+          if (match) groupVisible++;
+        });
+        group.card.hidden = groupVisible === 0;
+        visible += groupVisible;
+      });
+      noResults.hidden = visible !== 0;
+      count.textContent = visible === 1 ? '1 prodotto' :
+        visible + ' prodotti';
     }
-    row.appendChild(main);
-    if (days !== null) {
-      var pill = document.createElement('span');
-      pill.className = 'scadenze-pill' + state;
-      pill.textContent = days < 0 ? 'Scaduto' :
-        days === 0 ? 'Scade oggi' :
-        days === 1 ? 'Scade domani' :
-        'Tra ' + days + ' giorni';
-      row.appendChild(pill);
-    }
-    return row;
+    input.addEventListener('input', applyFilter);
+    applyFilter();
+    return frag;
   }
   function scadenzeEmpty(){
     var empty = document.createElement('div');
@@ -3918,7 +4131,7 @@
     bold.textContent = 'Nessuna scadenza registrata per ora.';
     var sub = document.createElement('span');
     sub.textContent = 'Le scadenze dei prodotti compariranno qui, ' +
-      'in ordine di data, con quelle pi\u00f9 vicine in evidenza.';
+      'divise per categoria.';
     text.appendChild(bold);
     text.appendChild(sub);
     empty.appendChild(text);
@@ -3959,20 +4172,7 @@
     body.id = 'scadenze-prodotti-body';
     body.hidden = true;
     if (SCADENZE_PRODOTTI.length) {
-      var now = new Date();
-      var today = new Date(now.getFullYear(), now.getMonth(),
-                           now.getDate());
-      var card = document.createElement('div');
-      card.className = 'scadenze-card';
-      var list = document.createElement('ul');
-      list.className = 'scadenze-list';
-      SCADENZE_PRODOTTI.slice().sort(function(a, b){
-        return String(a.scadenza).localeCompare(String(b.scadenza));
-      }).forEach(function(entry){
-        list.appendChild(scadenzeRow(entry, today));
-      });
-      card.appendChild(list);
-      body.appendChild(card);
+      body.appendChild(scadenzeList());
     } else {
       body.appendChild(scadenzeEmpty());
     }
