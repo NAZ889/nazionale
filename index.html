@@ -1627,6 +1627,103 @@
   .vendite-table thead th{color:var(--app-muted)}
   .vendite-table th:first-child{color:var(--app-text)}
 
+  /* Cruscotto Vendite: dati veri (giorno, periodi, canali, fasce) */
+  .crusc{padding-top:6px}
+  .cr-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 16px}
+  .cr-date{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;
+    border:1px solid rgba(255,199,44,.45);color:var(--yellow-ink);
+    padding:7px 13px;border-radius:99px;background:rgba(255,199,44,.08);
+  }
+  .cr-vs{font-size:14px;font-weight:600;color:var(--app-muted)}
+  .cr-up{color:var(--green);font-weight:800}
+  .cr-down{color:var(--red);font-weight:800}
+  .cr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .cr-kpi{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;padding:20px 22px;
+    display:grid;gap:5px;align-content:start;
+  }
+  .cr-kpi-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--app-muted)}
+  .cr-kpi-value{font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:#fff}
+  .cr-kpi-sub{font-size:14px;font-weight:700;color:var(--app-muted)}
+  .cr-h2{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff;margin:30px 0 14px}
+  .cr-periodi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .cr-card{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;padding:20px 22px;
+  }
+  .cr-card h3{font-size:18px;font-weight:800;letter-spacing:-.015em;color:#fff;margin:0}
+  .cr-card-sub{font-size:13.5px;font-weight:600;color:var(--app-muted);margin:2px 0 8px}
+  .cr-rows{list-style:none;margin:0;padding:0}
+  .cr-rows li{
+    display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    padding:10px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15px;
+  }
+  .cr-rows .cr-k{font-weight:700;color:var(--app-muted)}
+  .cr-rows .cr-v{font-family:"IBM Plex Mono",monospace;font-weight:600;color:#fff;text-align:right}
+  .cr-rows .cr-v .cr-up,.cr-rows .cr-v .cr-down{font-size:13px;margin-left:8px;white-space:nowrap}
+  .cr-canali{display:grid;gap:10px}
+  .cr-canale{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:18px;padding:16px 20px;
+  }
+  .cr-canale summary{cursor:pointer;list-style:none;min-height:44px}
+  .cr-canale summary::-webkit-details-marker{display:none}
+  .cr-canale summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:8px}
+  .cr-canale-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+  .cr-canale-nome{font-size:18px;font-weight:800;letter-spacing:-.015em;color:#fff}
+  .cr-canale-nome small{font-size:13px;font-weight:600;color:var(--app-muted);margin-left:8px}
+  .cr-canale-sales{font-size:24px;font-weight:800;letter-spacing:-.025em;color:#fff}
+  .cr-canale-meta{font-size:14px;font-weight:600;color:var(--app-muted);margin-top:3px}
+  .cr-canale-meta b{color:var(--app-text)}
+  .cr-track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+  .cr-bar{display:block;height:100%;border-radius:99px;background:var(--yellow)}
+  .cr-canale-more{margin-top:8px}
+  .cr-note{font-size:13.5px;font-weight:600;color:var(--app-faint);margin:12px 2px 0}
+  .cr-peak{
+    display:inline-block;font-size:15px;font-weight:700;color:var(--app-text);
+    background:rgba(255,199,44,.10);border:1px solid rgba(255,199,44,.30);
+    border-radius:14px;padding:11px 16px;margin:0 0 14px;
+  }
+  .cr-peak b{color:var(--yellow-ink)}
+  .cr-fasce{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+  .cr-fasce .cr-card h3{margin-bottom:14px}
+  .cr-ore{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .cr-ore li{display:grid;grid-template-columns:48px 1fr 92px;align-items:center;gap:12px;font-size:14px}
+  .cr-ora{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--app-muted)}
+  .cr-ore .cr-track{margin-top:0;height:14px}
+  .cr-ore .cr-bar{background:rgba(245,246,242,.38)}
+  .cr-ore li.is-peak .cr-bar{background:var(--yellow)}
+  .cr-ore li.is-peak .cr-ora{color:var(--yellow-ink);font-weight:800}
+  .cr-ore-val{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right;color:var(--app-text)}
+  .cr-ore li.is-peak .cr-ore-val{color:var(--yellow-ink);font-weight:800}
+  .cr-table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .cr-table th,.cr-table td{padding:8px 6px;text-align:right;border-top:1px solid rgba(255,255,255,.07)}
+  .cr-table thead th{
+    border-top:0;font-size:11px;font-weight:800;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--app-muted);
+  }
+  .cr-table th:first-child{text-align:left}
+  .cr-table td{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--app-muted)}
+  .cr-table td:first-child{color:var(--app-text)}
+  .cr-table tr.is-peak td{color:var(--yellow-ink);font-weight:800}
+  .cr-table tfoot td{color:#fff;font-weight:800;border-top:1px solid rgba(255,255,255,.18)}
+  @media (max-width:900px){
+    .cr-kpis{grid-template-columns:1fr 1fr}
+    .cr-periodi{grid-template-columns:1fr}
+    .cr-fasce{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .cr-kpi{padding:16px}
+    .cr-card{padding:18px 16px}
+    .cr-canale{padding:14px 16px}
+    .cr-canale-sales{font-size:21px}
+    .cr-ore li{grid-template-columns:44px 1fr 82px;gap:9px}
+    .cr-table{font-size:13.5px}
+    .cr-table th,.cr-table td{padding:7px 4px}
+  }
+
   /* ---------- Novita', aggiornamento, piede pagina -------------------- */
   .novita-panel{
     background:var(--app-surface);border:1px solid var(--app-border-strong);
@@ -2673,6 +2770,19 @@
   </section>
 </div>
 
+<!--
+  Cruscotto Vendite: aggiornamento quotidiano
+  ===========================================
+  Ogni mattina arrivano due email (Cruscotto Generale e Fasce Orarie).
+  Nel canale Cruscotto vanno SOLO i dati di Roma via Nazionale ang.
+  via Torino (889): niente altre sedi, niente Totale Mercato.
+  Per aggiornare: sostituire i valori dell'oggetto CRUSCOTTO nello
+  script qui sotto (giorno, periodi, canali, fasce orarie) e la sua
+  dataLabel, poi aggiungere UNA voce "Cruscotto aggiornato" in cima
+  a UPDATES con il prossimo id. La forma dei dati e' documentata nel
+  commento sopra CRUSCOTTO. Nessun obiettivo/target: le email non ne
+  contengono, quindi non inventarne.
+-->
 <script>
 (function(){
   'use strict';
@@ -2714,7 +2824,7 @@
     campagne:'campagne', mccafe:'campagne', happymeal:'campagne',
     timeline:'campagne', archivio:'campagne',
     scadenze:'campagne', 'scadenze-prodotti':'campagne',
-    divise:'hospitality',
+    divise:'hospitality', 'cruscotto-dati':'cruscotto',
     comunicazioni:'azienda', turni:'azienda',
     'org-nazionale':'azienda', 'org-prime':'azienda'
   };
@@ -3496,7 +3606,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 15, so
+     with the next id (ids keep counting up: the next one is 16, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -3517,6 +3627,11 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [
+    { id: 15, date: '20 dicembre 2026', tag: 'Cruscotto',
+      title: 'Cruscotto aggiornato',
+      text: 'I dati di vendita del 19 dicembre sono in Cruscotto ' +
+            'Vendite, con canali e fasce orarie. Dai un\u2019occhiata!',
+      channel: 'cruscotto', hash: '#cruscotto-dati' },
     { id: 14, date: '20 dicembre 2026', tag: 'Divise',
       title: 'Divise aggiornate',
       text: 'Controlla chi deve ricevere cosa in Hospitality, ' +
@@ -5427,9 +5542,303 @@
     });
   }
 
+  /* =====================================================================
+     Cruscotto Vendite: dati del giorno
+     ---------------------------------------------------------------------
+     Built here when the channel unlocks, from CRUSCOTTO below, replacing
+     the old empty layout in the encrypted payload (same pattern as
+     Comunicazioni / Turni / Scadenze prodotti).
+
+     DAILY UPDATE (every morning, from the two emails "Cruscotto
+     Generale" and "Fasce Orarie"): take ONLY the row for Roma via
+     Nazionale ang. via Torino (889) -- no other sedi, no Totale
+     Mercato -- and replace the values below, keeping this shape:
+       dataLabel  'Dati del <giorno> <mese> <anno>' (the data day,
+                  i.e. yesterday relative to the morning email)
+       confronto  'vs <stesso giorno della settimana, anno scorso>'
+       giorno     sales, gc, nac, item + their *Delta (% vs last year);
+                  italiaDelta is the Italia sales delta shown next to
+                  the day sales (omit/null if not in the email)
+       periodi    settimana / mese / anno: same fields; a missing
+                  *Delta (e.g. Item/GC) is simply left out
+       canali     one entry per channel: sales, contr (% contribution),
+                  delta (% vs last year), gc, nac, plus settimana /
+                  mese / anno as [sales, delta] pairs shown when the
+                  row is expanded. Channels overlap in the source
+                  (Colazioni is inside the others): keep them as in
+                  the email, do not force them to sum to the total.
+       fasce      one row per hour: [ora, sales, % sales, gc, nac],
+                  in the email's order (07:00 ... 02:00); the peak
+                  hour is highlighted automatically.
+     All numbers are raw (15086.11), formatting is Italian at render.
+     No obiettivi/targets: the emails contain none, do not invent any.
+     After updating, add ONE "Cruscotto aggiornato" entry at the top
+     of UPDATES with the next id.
+     ===================================================================== */
+  var CRUSCOTTO = {
+    dataLabel: 'Dati del 19 dicembre 2026',
+    confronto: 'vs 20 dicembre 2025',
+    giorno: { sales: 15086.11, salesDelta: 16.24, italiaDelta: 1.35,
+      gc: 1419, gcDelta: -3.34, nac: 10.63, nacDelta: 20.26,
+      item: 5.37, itemDelta: 10.83 },
+    periodi: [
+      { nome: 'Settimana 51', dettaglio: '14\u201320 dicembre',
+        sales: 71295.32, salesDelta: 10.21, gc: 8253, gcDelta: 1.35,
+        nac: 8.64, nacDelta: 8.74, item: 4.63 },
+      { nome: 'Dicembre', dettaglio: '',
+        sales: 215889.77, salesDelta: 2.59, gc: 25060, gcDelta: -3.24,
+        nac: 8.61, nacDelta: 6.03, item: 4.74 },
+      { nome: 'Anno 2026', dettaglio: '',
+        sales: 3812500.97, salesDelta: 4.63, gc: 437411, gcDelta: -2.63,
+        nac: 8.72, nacDelta: 7.46, item: 4.79 }
+    ],
+    canali: [
+      { nome: 'Chiosco', dettaglio: '', sales: 12089.14, contr: 80.1,
+        delta: 10.17, gc: 1145, nac: 10.56,
+        settimana: [59161.78, 10.55], mese: [176988.75, 0.41],
+        anno: [3213202.85, 4.23] },
+      { nome: 'McDelivery', dettaglio: '', sales: 2160.79, contr: 14.3,
+        delta: 79.54, gc: 100, nac: 21.61,
+        settimana: [7859.30, 18.99], mese: [26230.01, 30.26],
+        anno: [356885.02, 21.46] },
+      { nome: 'Front', dettaglio: '', sales: 603.93, contr: 4.0,
+        delta: 8.51, gc: 81, nac: 7.46,
+        settimana: [2938.06, 7.06], mese: [8477.41, -4.22],
+        anno: [161759.86, -5.63] },
+      { nome: 'McCaf\u00e9', dettaglio: '', sales: 232.25, contr: 1.5,
+        delta: -5.03, gc: 93, nac: 2.50,
+        settimana: [1336.18, -26.82], mese: [4193.60, -19.11],
+        anno: [80653.24, -15.75] },
+      { nome: 'Colazioni', dettaglio: '05:00\u201311:00',
+        sales: 123.93, contr: 0.8, delta: -23.05, gc: 19, nac: 6.52,
+        settimana: [866.21, 3.41], mese: [2580.58, -4.75],
+        anno: [60413.84, -3.37] }
+    ],
+    fasce: [
+      ['07:00', 124.14, 0.82, 32, 3.88], ['08:00', 112.36, 0.74, 32, 3.51],
+      ['09:00', 175.42, 1.16, 51, 3.44], ['10:00', 310.42, 2.06, 45, 6.90],
+      ['11:00', 304.24, 2.02, 42, 7.24], ['12:00', 802.15, 5.32, 74, 10.84],
+      ['13:00', 1164.20, 7.72, 106, 10.98], ['14:00', 948.79, 6.29, 99, 9.58],
+      ['15:00', 534.36, 3.54, 79, 6.76], ['16:00', 583.72, 3.87, 80, 7.30],
+      ['17:00', 579.43, 3.84, 67, 8.65], ['18:00', 844.08, 5.60, 82, 10.29],
+      ['19:00', 1418.57, 9.40, 100, 14.19], ['20:00', 1852.38, 12.28, 138, 13.42],
+      ['21:00', 1416.34, 9.39, 93, 15.23], ['22:00', 763.71, 5.06, 64, 11.93],
+      ['23:00', 1221.23, 8.10, 105, 11.63], ['00:00', 1367.66, 9.07, 90, 15.20],
+      ['01:00', 556.82, 3.69, 39, 14.28], ['02:00', 6.09, 0.04, 1, 6.09]
+    ]
+  };
+
+  function crEl(tag, className, text){
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  /* Italian formatting with the thousands dot also on 4-digit numbers
+     (1.419, \u20ac2.160,79), as in the morning emails: toLocaleString
+     ('it-IT') would leave those ungrouped. */
+  function crNum(value, decimals){
+    var fixed = Math.abs(Number(value)).toFixed(decimals);
+    var parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (Number(value) < 0 ? '-' : '') + parts.join(',');
+  }
+  function crEur(value){ return '\u20ac' + crNum(value, 2); }
+  function crDelta(value){
+    if (value == null) return null;
+    var span = crEl('span', value < 0 ? 'cr-down' : 'cr-up',
+      (value < 0 ? '\u2212' : '+') + crNum(Math.abs(value), 2) + '%');
+    return span;
+  }
+  function crRow(label, valueText, delta){
+    var li = crEl('li');
+    li.appendChild(crEl('span', 'cr-k', label));
+    var v = crEl('span', 'cr-v', valueText);
+    var d = crDelta(delta);
+    if (d) v.appendChild(d);
+    li.appendChild(v);
+    return li;
+  }
+  function crKpi(label, valueText, delta, extraText){
+    var card = crEl('div', 'cr-kpi');
+    card.appendChild(crEl('div', 'cr-kpi-label', label));
+    card.appendChild(crEl('div', 'cr-kpi-value', valueText));
+    var sub = crEl('div', 'cr-kpi-sub');
+    var d = crDelta(delta);
+    if (d) sub.appendChild(d);
+    if (extraText) sub.appendChild(document.createTextNode(extraText));
+    card.appendChild(sub);
+    return card;
+  }
+
+  function initCruscottoVendite(scope, channel){
+    if (channel !== 'cruscotto' || scope.querySelector('#cruscotto-dati')) return;
+    var g = CRUSCOTTO.giorno;
+
+    var section = crEl('section', 'crusc');
+    section.id = 'cruscotto-dati';
+
+    var head = crEl('div', 'cr-head');
+    head.appendChild(crEl('span', 'cr-date', CRUSCOTTO.dataLabel));
+    head.appendChild(crEl('span', 'cr-vs',
+      'Nazionale \u00b7 ' + CRUSCOTTO.confronto));
+    section.appendChild(head);
+
+    var kpis = crEl('div', 'cr-kpis');
+    kpis.appendChild(crKpi('Sales', crEur(g.sales), g.salesDelta,
+      g.italiaDelta == null ? '' :
+        ' \u00b7 Italia ' + (g.italiaDelta < 0 ? '\u2212' : '+') +
+        crNum(Math.abs(g.italiaDelta), 2) + '%'));
+    kpis.appendChild(crKpi('GC', crNum(g.gc, 0), g.gcDelta, ''));
+    kpis.appendChild(crKpi('NAC', crEur(g.nac), g.nacDelta, ''));
+    kpis.appendChild(crKpi('Item/GC', crNum(g.item, 2), g.itemDelta, ''));
+    section.appendChild(kpis);
+
+    section.appendChild(crEl('h2', 'cr-h2', 'Settimana, mese e anno'));
+    var periodi = crEl('div', 'cr-periodi');
+    CRUSCOTTO.periodi.forEach(function(periodo){
+      var card = crEl('div', 'cr-card');
+      card.appendChild(crEl('h3', null, periodo.nome));
+      if (periodo.dettaglio) {
+        card.appendChild(crEl('div', 'cr-card-sub', periodo.dettaglio));
+      }
+      var rows = crEl('ul', 'cr-rows');
+      rows.appendChild(crRow('Sales', crEur(periodo.sales), periodo.salesDelta));
+      rows.appendChild(crRow('GC', crNum(periodo.gc, 0), periodo.gcDelta));
+      rows.appendChild(crRow('NAC', crEur(periodo.nac), periodo.nacDelta));
+      rows.appendChild(crRow('Item/GC', crNum(periodo.item, 2), periodo.itemDelta));
+      card.appendChild(rows);
+      periodi.appendChild(card);
+    });
+    section.appendChild(periodi);
+
+    section.appendChild(crEl('h2', 'cr-h2', 'Canali'));
+    var canali = crEl('div', 'cr-canali');
+    CRUSCOTTO.canali.forEach(function(canale){
+      var details = crEl('details', 'cr-canale');
+      var summary = crEl('summary');
+      var top = crEl('div', 'cr-canale-top');
+      var nome = crEl('span', 'cr-canale-nome', canale.nome);
+      if (canale.dettaglio) {
+        nome.appendChild(crEl('small', null, canale.dettaglio));
+      }
+      top.appendChild(nome);
+      top.appendChild(crEl('span', 'cr-canale-sales', crEur(canale.sales)));
+      summary.appendChild(top);
+      var meta = crEl('div', 'cr-canale-meta');
+      meta.appendChild(crEl('b', null, crNum(canale.contr, 1) + '%'));
+      meta.appendChild(document.createTextNode(' delle sales \u00b7 '));
+      var d = crDelta(canale.delta);
+      if (d) meta.appendChild(d);
+      meta.appendChild(document.createTextNode(
+        ' \u00b7 GC ' + crNum(canale.gc, 0) + ' \u00b7 NAC ' + crEur(canale.nac)));
+      summary.appendChild(meta);
+      var track = crEl('div', 'cr-track');
+      var bar = crEl('span', 'cr-bar');
+      bar.style.width = Math.min(100, canale.contr) + '%';
+      track.appendChild(bar);
+      summary.appendChild(track);
+      details.appendChild(summary);
+      var more = crEl('ul', 'cr-rows cr-canale-more');
+      [['Settimana', canale.settimana], ['Dicembre', canale.mese],
+       ['Anno', canale.anno]].forEach(function(pair){
+        if (pair[1]) more.appendChild(crRow(pair[0], crEur(pair[1][0]), pair[1][1]));
+      });
+      details.appendChild(more);
+      canali.appendChild(details);
+    });
+    section.appendChild(canali);
+    section.appendChild(crEl('p', 'cr-note',
+      'Le Colazioni si sovrappongono agli altri canali, come nel report. ' +
+      'Tocca un canale per settimana, mese e anno.'));
+
+    section.appendChild(crEl('h2', 'cr-h2', 'Fasce orarie'));
+    var peak = CRUSCOTTO.fasce.reduce(function(best, row){
+      return row[1] > best[1] ? row : best;
+    }, CRUSCOTTO.fasce[0]);
+    var peakNote = crEl('p', 'cr-peak');
+    peakNote.appendChild(document.createTextNode('Picco alle '));
+    peakNote.appendChild(crEl('b', null, peak[0]));
+    peakNote.appendChild(document.createTextNode(
+      ' \u2014 ' + crEur(peak[1]) + ' (' + crNum(peak[2], 2) + '% delle sales)'));
+    section.appendChild(peakNote);
+
+    var fasce = crEl('div', 'cr-fasce');
+    var chartCard = crEl('div', 'cr-card');
+    chartCard.appendChild(crEl('h3', null, 'Sales per ora'));
+    var ore = crEl('ul', 'cr-ore');
+    CRUSCOTTO.fasce.forEach(function(row){
+      var li = crEl('li', row === peak ? 'is-peak' : null);
+      li.appendChild(crEl('span', 'cr-ora', row[0]));
+      var track = crEl('div', 'cr-track');
+      var bar = crEl('span', 'cr-bar');
+      bar.style.width = Math.max(1, row[1] / peak[1] * 100) + '%';
+      track.appendChild(bar);
+      li.appendChild(track);
+      li.appendChild(crEl('span', 'cr-ore-val', crEur(row[1])));
+      ore.appendChild(li);
+    });
+    chartCard.appendChild(ore);
+    fasce.appendChild(chartCard);
+
+    var tableCard = crEl('div', 'cr-card');
+    tableCard.appendChild(crEl('h3', null, 'Dettaglio per ora'));
+    var table = crEl('table', 'cr-table');
+    var thead = crEl('thead');
+    var headRow = crEl('tr');
+    ['Ora', 'Sales', '%', 'GC', 'NAC'].forEach(function(label){
+      headRow.appendChild(crEl('th', null, label));
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = crEl('tbody');
+    CRUSCOTTO.fasce.forEach(function(row){
+      var tr = crEl('tr', row === peak ? 'is-peak' : null);
+      tr.appendChild(crEl('td', null, row[0]));
+      tr.appendChild(crEl('td', null, crEur(row[1])));
+      tr.appendChild(crEl('td', null, crNum(row[2], 2) + '%'));
+      tr.appendChild(crEl('td', null, crNum(row[3], 0)));
+      tr.appendChild(crEl('td', null, crEur(row[4])));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    var tfoot = crEl('tfoot');
+    var footRow = crEl('tr');
+    footRow.appendChild(crEl('td', null, 'Totale'));
+    footRow.appendChild(crEl('td', null, crEur(g.sales)));
+    footRow.appendChild(crEl('td', null, '100%'));
+    footRow.appendChild(crEl('td', null, crNum(g.gc, 0)));
+    footRow.appendChild(crEl('td', null, crEur(g.nac)));
+    tfoot.appendChild(footRow);
+    table.appendChild(tfoot);
+    tableCard.appendChild(table);
+    fasce.appendChild(tableCard);
+    section.appendChild(fasce);
+
+    /* Keep the channel header (title + caption) from the payload and
+       replace everything below it: the old empty layout goes away. */
+    var hero = scope.querySelector('header.hero');
+    var main = crEl('main', 'channel-main');
+    var wrap = crEl('div', 'wrap');
+    wrap.appendChild(section);
+    main.appendChild(wrap);
+    if (hero && hero.parentNode === scope) {
+      var updated = hero.querySelector('.updated');
+      if (updated) updated.textContent = CRUSCOTTO.dataLabel;
+      Array.prototype.slice.call(scope.childNodes).forEach(function(node){
+        if (node !== hero) scope.removeChild(node);
+      });
+      scope.appendChild(main);
+    } else {
+      scope.textContent = '';
+      scope.appendChild(main);
+    }
+  }
+
   function initChannel(scope, channel){
     initAziendaSections(scope, channel);
     initProdottiTitle(scope, channel);
+    initCruscottoVendite(scope, channel);
     initScadenzeProdotti(scope, channel);
     initSectionChips(scope);
     initOrgTabs(scope);
