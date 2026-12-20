@@ -1223,14 +1223,23 @@
     .gate-inner h1{font-size:29px}
     .gate-sub{font-size:15px;margin-bottom:22px}
     .channel-grid{grid-template-columns:1fr 1fr;gap:12px}
-    .channel-tile{min-height:188px;padding:18px;border-radius:18px}
-    .tile-icon{width:46px;height:46px;border-radius:14px}
-    .tile-icon svg{width:24px;height:24px}
-    .tile-text{padding-top:16px}
-    .tile-name{font-size:18.5px}
-    .tile-desc{font-size:13.5px}
-    .tile-arrow{top:16px;right:14px}
-    .tile-arrow svg{width:18px;height:18px}
+    /* Schede compatte e allineate: icona piu' piccola, testo subito
+       sotto (niente vuoto in mezzo ne' ancoraggio in basso) e spazio
+       riservato per due righe di titolo e due di descrizione. Cosi'
+       "Azienda" e "Cruscotto Vendite" partono alla stessa altezza e
+       le descrizioni restano in fila, anche quando un titolo va a
+       capo e l'altro no. */
+    .channel-tile{min-height:0;padding:16px;border-radius:18px}
+    .tile-icon{width:40px;height:40px;border-radius:13px}
+    .tile-icon svg{width:21px;height:21px}
+    .tile-text{margin-top:0;padding-top:14px;align-self:stretch}
+    .tile-name{font-size:17px;line-height:1.18;min-height:2.36em}
+    .tile-desc{
+      font-size:13px;line-height:1.35;min-height:2.7em;
+      text-wrap:balance;
+    }
+    .tile-arrow{top:27px;right:14px}
+    .tile-arrow svg{width:17px;height:17px}
     .gate-password{max-width:none;margin:8px 0 auto;padding:24px 20px;border-radius:18px}
     .gate-password h1{font-size:25px}
   }
@@ -1238,10 +1247,13 @@
     .gate-brand-text strong{font-size:14px}
     .gate-brand-text small{letter-spacing:.11em}
     .gate-inner h1{font-size:27px}
-    .channel-tile{min-height:160px;padding:16px}
-    .tile-icon{width:42px;height:42px;border-radius:12px}
-    .tile-name{font-size:17.5px}
-    .tile-desc{font-size:13px}
+    .channel-tile{min-height:0;padding:15px}
+    .tile-icon{width:38px;height:38px;border-radius:12px}
+    .tile-icon svg{width:20px;height:20px}
+    .tile-text{padding-top:12px}
+    .tile-name{font-size:16.5px}
+    .tile-desc{font-size:12.5px}
+    .tile-arrow{top:25px;right:12px}
   }
   @media (prefers-reduced-motion:reduce){
     .channel-tile,.tile-arrow{transition:none}
