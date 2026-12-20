@@ -1874,30 +1874,32 @@
 
   /* ---------- Azienda: Comunicazioni e Turni --------------------------
      Sezioni richiudibili come le altre, inserite all'apertura del
-     canale (vedi initAziendaSections). Le voci sono schede piatte
-     nella stessa lingua della home: data piccola in alto, titolo,
-     testo cosi' come e' stato scritto, allegato se presente. */
-  section#turni.collapsible{padding-bottom:30px}
+     canale (vedi initAziendaSections) dentro la testata, sopra
+     l'organigramma: prima Comunicazioni, poi Turni, poi
+     l'organigramma. Le voci sono schede piatte nella stessa lingua
+     della home: data piccola in alto, titolo, testo cosi' come e'
+     stato scritto, allegato se presente. */
+  /* Dentro la testata la .wrap interna delle due sezioni non deve
+     aggiungere un secondo margine laterale: titolo, sezioni e
+     organigramma restano allineati sulla stessa colonna. */
+  header.hero section.collapsible .wrap{max-width:none;padding-left:0;padding-right:0}
+  header.hero section#comunicazioni.collapsible{padding-top:24px}
+  section#turni.collapsible{padding-bottom:22px}
+  /* Le due sezioni non si assomigliano: Comunicazioni e' una bacheca
+     di avvisi (schede calde, testo da leggere), Turni e' una tabella
+     settimanale (giorni in riga, Apertura / Swing / Chiusura in
+     colonna). Anche le testate richiudibili portano il colore della
+     sezione: giallo megafono per gli avvisi, blu orologio per i turni. */
+  section#comunicazioni .sec-toggle{border-color:rgba(255,199,44,.22)}
+  section#comunicazioni .sec-toggle:hover{border-color:rgba(255,199,44,.45)}
+  section#turni .sec-toggle{border-color:rgba(141,188,245,.22)}
+  section#turni .sec-toggle:hover{border-color:rgba(141,188,245,.45)}
   .feed{display:grid;gap:12px}
-  .feed-card{
-    background:var(--app-surface);border:1px solid var(--app-border);
-    box-shadow:var(--app-top-light);border-radius:20px;padding:18px 20px;
-  }
   .feed-date{
-    margin:0 0 6px;font-family:"IBM Plex Mono",monospace;font-size:12px;
+    margin:0;font-family:"IBM Plex Mono",monospace;font-size:12px;
     font-weight:600;letter-spacing:.08em;text-transform:uppercase;
     color:var(--app-faint);
   }
-  .feed-title{
-    margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;
-    line-height:1.18;color:#fff;
-  }
-  .feed-text{
-    margin:8px 0 0;font-size:15.5px;font-weight:600;line-height:1.48;
-    color:var(--app-text);white-space:pre-line;overflow-wrap:break-word;
-  }
-  .feed-title + .feed-text{margin-top:7px}
-  .feed-date + .feed-text{margin-top:0}
   .feed-img{
     display:block;width:100%;height:auto;margin-top:14px;
     border-radius:14px;border:1px solid var(--app-border);
@@ -1911,21 +1913,166 @@
   }
   .feed-link:hover{background:rgba(255,255,255,.10);border-color:rgba(255,199,44,.55);color:#fff}
   .feed-link:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-  .feed-empty{
-    margin:0;padding:20px 16px;border:1px dashed var(--app-border-strong);
-    border-radius:16px;color:var(--app-muted);
-    font-size:15.5px;font-weight:800;text-align:center;
+
+  /* ---------- Comunicazioni: avvisi in bacheca ---------- */
+  .notice-card{
+    background:#1d1a12;border:1px solid rgba(255,199,44,.24);
+    box-shadow:var(--app-top-light);border-radius:20px;padding:18px 20px 20px;
+  }
+  .notice-head{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;
+    justify-content:space-between;margin-bottom:12px;
+  }
+  .notice-tag{
+    display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;
+    background:rgba(255,199,44,.14);border:1px solid rgba(255,199,44,.30);
+    color:var(--yellow-ink);font-size:11px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;
+  }
+  .notice-tag svg{display:block}
+  .notice-title{
+    margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;
+    line-height:1.16;color:#fff;max-width:34ch;
+  }
+  .notice-text{
+    margin:8px 0 0;font-size:16px;font-weight:600;line-height:1.55;
+    color:var(--app-text);white-space:pre-line;overflow-wrap:break-word;
+    max-width:68ch;
+  }
+  .notice-head + .notice-text{margin-top:0}
+  .notice-from{
+    margin:16px 0 0;font-size:14.5px;font-weight:800;color:var(--yellow-ink);
+  }
+  .notice-empty{
+    display:flex;align-items:center;gap:16px;
+    background:#1d1a12;border:1px dashed rgba(255,199,44,.35);
+    border-radius:20px;padding:20px;
+  }
+  .notice-empty-icon{width:48px;height:48px;border-radius:14px}
+  .notice-empty-icon svg{width:24px;height:24px}
+  .notice-empty p{margin:0}
+  .notice-empty b{display:block;font-size:17px;font-weight:800;letter-spacing:-.015em;color:#fff}
+  .notice-empty span{display:block;margin-top:3px;font-size:14.5px;font-weight:600;color:var(--app-muted)}
+
+  /* ---------- Turni: tabella della settimana ---------- */
+  .roster-card{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;overflow:hidden;
+  }
+  .roster-head{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;
+    justify-content:space-between;padding:18px 20px 14px;
+  }
+  .roster-title{
+    margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;
+    line-height:1.18;color:#fff;
+  }
+  .roster-empty-note{
+    margin:0;padding:0 20px 16px;font-size:15px;font-weight:600;
+    line-height:1.45;color:var(--app-muted);
+  }
+  .roster{border-top:1px solid var(--app-border)}
+  .roster-row{
+    display:grid;grid-template-columns:168px 1fr 1fr 1fr;align-items:stretch;
+  }
+  .roster-row + .roster-row{border-top:1px solid var(--app-border)}
+  .roster-head-row{background:rgba(255,255,255,.03)}
+  .roster-head-cell{
+    padding:10px 16px;font-size:11.5px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--app-muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .roster-day{padding:13px 16px}
+  .roster-day-name{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;
+    font-size:16px;font-weight:800;letter-spacing:-.015em;color:#fff;
+  }
+  .roster-day-date{
+    display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;
+    font-size:12px;font-weight:600;color:var(--app-faint);
+  }
+  .roster-today{
+    padding:2px 9px;border-radius:99px;background:var(--yellow);color:#171a17;
+    font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .roster-row.is-today{background:rgba(255,199,44,.06)}
+  .roster-row.is-today .roster-day-name{color:var(--yellow-ink)}
+  .roster-cell{padding:13px 16px;border-left:1px solid var(--app-border)}
+  /* Su desktop l'etichetta del turno sta nella riga di testa e quella
+     in cella resta solo per chi legge con uno screen reader; sul
+     telefono diventa l'etichetta visibile della riga. */
+  .roster-shift{
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;
+    align-items:center;gap:7px;
+    font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  }
+  .shift-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%}
+  .shift-apertura{color:var(--yellow-ink)} .shift-apertura .shift-dot{background:var(--yellow)}
+  .shift-swing{color:#8dbcf5} .shift-swing .shift-dot{background:#5b9bd5}
+  .shift-chiusura{color:#c4a7f5} .shift-chiusura .shift-dot{background:#9a7bd8}
+  .roster-names{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+  .roster-names li{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px;
+    font-size:15px;font-weight:700;line-height:1.3;color:var(--app-text);
+  }
+  .roster-time{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    color:var(--app-faint);white-space:nowrap;
+  }
+  .roster-none{font-size:15px;font-weight:700;color:var(--app-faint)}
+  .roster-note{
+    margin:0;padding:14px 20px 4px;font-size:15px;font-weight:600;
+    line-height:1.5;color:var(--app-text);white-space:pre-line;
+    overflow-wrap:break-word;
+  }
+  .roster-attach{padding:0 20px 18px}
+  .roster-attach .feed-link{margin-top:12px}
+  @media (max-width:1023px){
+    .roster-row{grid-template-columns:132px 1fr 1fr 1fr}
+    .roster-day,.roster-cell,.roster-head-cell{padding-left:13px;padding-right:13px}
+  }
+  @media (max-width:760px){
+    /* Sul telefono niente tabella larga: ogni giorno e' un blocco con
+       Apertura, Swing e Chiusura in righe etichettate. */
+    .roster-head-row{display:none}
+    .roster-row{grid-template-columns:1fr;padding:12px 0 8px}
+    .roster-day{
+      display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;
+      padding:0 16px 8px;
+    }
+    .roster-day-date{margin-top:0}
+    .roster-cell{
+      border-left:0;padding:5px 16px;
+      display:grid;grid-template-columns:108px 1fr;gap:12px;align-items:start;
+    }
+    .roster-shift{
+      position:static;width:auto;height:auto;overflow:visible;clip:auto;
+      display:inline-flex;padding-top:3px;
+    }
+    .roster-head{padding:16px 16px 12px}
+    .roster-empty-note{padding-left:16px;padding-right:16px}
+    .roster-note{padding-left:16px;padding-right:16px}
+    .roster-attach{padding-left:16px;padding-right:16px}
   }
   @media (max-width:640px){
-    .feed-card{border-radius:18px;padding:16px 18px}
-    .feed-title{font-size:18px}
+    .notice-card{border-radius:18px;padding:16px 18px 18px}
+    .notice-title{font-size:19px}
+    .notice-empty{border-radius:18px;padding:18px;gap:14px}
+    .roster-card{border-radius:18px}
+    header.hero section#comunicazioni.collapsible{padding-top:18px}
   }
   @media print{
-    .feed-card{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
-    .feed-title{color:#171a17}
-    .feed-text{color:#171a17}
-    .feed-date{color:#6a726a}
-    .feed-empty{border-color:#b9beb2;color:#4c554c}
+    .notice-card,.notice-empty{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
+    .notice-title,.notice-empty b,.roster-title,.roster-day-name{color:#171a17}
+    .notice-text,.roster-names li,.roster-note{color:#171a17}
+    .notice-tag{background:#ffffff;border-color:#b9beb2;color:#171a17}
+    .notice-from{color:#171a17}
+    .feed-date,.roster-day-date,.roster-time,.roster-none{color:#6a726a}
+    .roster-card{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
+    .roster-head-row{background:#f6f6f4}
+    .roster-row.is-today{background:#fff8dd}
+    .shift-apertura,.shift-swing,.shift-chiusura{color:#171a17}
     .feed-link{background:#ffffff;border-color:#b9beb2;color:#171a17}
   }
 </style>
@@ -2515,20 +2662,35 @@
        - tipo "Comunicazione" -> add an entry at the TOP of
          COMUNICAZIONI, with her message as the text (a short title
          only if she gave one; otherwise leave title empty).
-       - tipo "Turni" -> add or replace the entry at the TOP of TURNI
-         (title = the period covered, text and/or the roster file).
+       - tipo "Turni" -> add or replace the entry at the TOP of TURNI:
+         transcribe the roster into `week` (below) so it renders as
+         the Monday-to-Sunday table, keep any photo/PDF as `file`,
+         and put only extra notes in `text`.
        - tipo "Altro" never lands here; it goes to Momo first.
-     Entry shape: { id, date, title, text, file, fileLabel }
+     Entry shape: { id, date, title, text, file, fileLabel, from, week }
        id        next id in the SAME sequence as UPDATES (next is 7):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
                  separate UPDATES entry for the same thing.
        date      display date, e.g. '20 dicembre 2026'
-       title     optional, '' when there is none
+       title     optional, '' when there is none (for Turni: the
+                 period covered, e.g. 'Settimana 21-27 dicembre')
        text      optional, line breaks are kept as written
        file      optional https URL of an attachment (photo/PDF);
                  images are also shown inline
        fileLabel optional link label, e.g. 'Apri la tabella dei turni'
+       from      Comunicazioni only, optional signature shown under
+                 the text, e.g. 'La Direzione'
+       week      Turni only: seven day objects, Monday first:
+                 { day:'Lunedi', date:'21 dicembre', iso:'2026-12-21',
+                   apertura:[...], swing:[...], chiusura:[...] }
+                 Each shift list holds names as plain strings, or
+                 { name:'Nome Cognome', time:'06:30-15:00' } when the
+                 hours/code matter. `date` and `iso` are optional;
+                 `iso` highlights the current day as "Oggi". A shift
+                 with nobody in it stays an empty list and shows a
+                 dash. Without `week`, a Turni entry falls back to
+                 text/file only.
      Like UPDATES, these lists are readable in the page source before
      the password, so they carry only what managers are meant to read
      in the channel anyway: no codes, no internal links, nothing
@@ -2945,54 +3107,249 @@
     });
   }
 
-  /* Azienda holds Comunicazioni and Turni above the organigramma
-     payload: the two collapsible sections are built here, when the
-     channel unlocks, from COMUNICAZIONI / TURNI (see the lists near
-     UPDATES for how Gaia's Direzione submissions get published into
-     them). The encrypted payload itself is not touched; if a future
-     edit bakes the sections into the payload, this becomes a no-op.
-     Entry text is inserted with textContent only, never as HTML. */
-  function feedCard(entry){
+  /* Inside Azienda the sections read, top to bottom: Comunicazioni,
+     Turni, then Organigramma. The two collapsible sections are
+     built here, when the channel unlocks, from COMUNICAZIONI /
+     TURNI (see the lists near UPDATES for how Gaia's Direzione
+     submissions get published into them). The encrypted payload
+     itself is not touched; if a future edit bakes the sections
+     into the payload, this becomes a no-op. Entry text is inserted
+     with textContent only, never as HTML. */
+  function appendAttachment(parent, entry){
+    if (!entry.file || !/^https:\/\//i.test(entry.file)) return;
+    if (/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(entry.file)) {
+      var img = document.createElement('img');
+      img.className = 'feed-img';
+      img.src = entry.file;
+      img.alt = entry.title || 'Allegato';
+      img.loading = 'lazy';
+      parent.appendChild(img);
+    }
+    var link = document.createElement('a');
+    link.className = 'feed-link';
+    link.href = entry.file;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = entry.fileLabel || 'Apri l\u2019allegato';
+    parent.appendChild(link);
+  }
+  var MEGAPHONE_SVG =
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" ' +
+    'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="m3 11 18-5v12L3 14v-3z"></path>' +
+    '<path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>';
+  /* Comunicazioni reads as a notice pinned to the board: warm card,
+     "Comunicazione" tag and date up top, the message as written,
+     signature underneath when there is one. */
+  function comunicazioneCard(entry){
     var card = document.createElement('article');
-    card.className = 'feed-card';
+    card.className = 'notice-card';
+    var head = document.createElement('div');
+    head.className = 'notice-head';
+    var tag = document.createElement('span');
+    tag.className = 'notice-tag';
+    tag.innerHTML = MEGAPHONE_SVG;
+    tag.appendChild(document.createTextNode('Comunicazione'));
+    head.appendChild(tag);
     if (entry.date) {
       var date = document.createElement('p');
       date.className = 'feed-date';
       date.textContent = entry.date;
-      card.appendChild(date);
+      head.appendChild(date);
     }
+    card.appendChild(head);
     if (entry.title) {
       var title = document.createElement('h3');
-      title.className = 'feed-title';
+      title.className = 'notice-title';
       title.textContent = entry.title;
       card.appendChild(title);
     }
     if (entry.text) {
       var text = document.createElement('p');
-      text.className = 'feed-text';
+      text.className = 'notice-text';
       text.textContent = entry.text;
       card.appendChild(text);
     }
-    if (entry.file && /^https:\/\//i.test(entry.file)) {
-      if (/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(entry.file)) {
-        var img = document.createElement('img');
-        img.className = 'feed-img';
-        img.src = entry.file;
-        img.alt = entry.title || 'Allegato';
-        img.loading = 'lazy';
-        card.appendChild(img);
-      }
-      var link = document.createElement('a');
-      link.className = 'feed-link';
-      link.href = entry.file;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      link.textContent = entry.fileLabel || 'Apri l\u2019allegato';
-      card.appendChild(link);
+    appendAttachment(card, entry);
+    if (entry.from) {
+      var from = document.createElement('p');
+      from.className = 'notice-from';
+      from.textContent = '\u2014 ' + entry.from;
+      card.appendChild(from);
     }
     return card;
   }
-  function aziendaSection(id, label, entries, emptyText){
+  function comunicazioniEmpty(){
+    var empty = document.createElement('div');
+    empty.className = 'notice-empty';
+    var icon = document.createElement('span');
+    icon.className = 'tile-icon tile-icon--yellow notice-empty-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = MEGAPHONE_SVG.replace('width="14" height="14"',
+                                           'width="24" height="24"');
+    empty.appendChild(icon);
+    var text = document.createElement('p');
+    var bold = document.createElement('b');
+    bold.textContent = 'Nessuna comunicazione per ora.';
+    var sub = document.createElement('span');
+    sub.textContent = 'Gli avvisi della Direzione compariranno qui, ' +
+                      'come in bacheca.';
+    text.appendChild(bold);
+    text.appendChild(sub);
+    empty.appendChild(text);
+    return empty;
+  }
+  /* Turni reads as the week roster: one row per day, Monday to
+     Sunday, with Apertura, Swing and Chiusura side by side (stacked
+     with labels on the phone). Names may carry their hours. */
+  var ROSTER_DAYS = ['Luned\u00ec', 'Marted\u00ec', 'Mercoled\u00ec',
+                     'Gioved\u00ec', 'Venerd\u00ec', 'Sabato', 'Domenica'];
+  var ROSTER_SHIFTS = [
+    { key:'apertura', label:'Apertura' },
+    { key:'swing', label:'Swing' },
+    { key:'chiusura', label:'Chiusura' }
+  ];
+  function shiftLabel(shift){
+    var label = document.createElement('span');
+    label.className = 'roster-shift shift-' + shift.key;
+    var dot = document.createElement('span');
+    dot.className = 'shift-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    label.appendChild(dot);
+    label.appendChild(document.createTextNode(shift.label));
+    return label;
+  }
+  function rosterGrid(week){
+    var grid = document.createElement('div');
+    grid.className = 'roster';
+    var headRow = document.createElement('div');
+    headRow.className = 'roster-row roster-head-row';
+    headRow.setAttribute('aria-hidden', 'true');
+    headRow.appendChild(document.createElement('div'));
+    ROSTER_SHIFTS.forEach(function(shift){
+      var cell = document.createElement('div');
+      cell.className = 'roster-head-cell shift-' + shift.key;
+      var dot = document.createElement('span');
+      dot.className = 'shift-dot';
+      cell.appendChild(dot);
+      cell.appendChild(document.createTextNode(shift.label));
+      headRow.appendChild(cell);
+    });
+    grid.appendChild(headRow);
+    var now = new Date();
+    var todayIso = now.getFullYear() + '-' +
+      ('0' + (now.getMonth() + 1)).slice(-2) + '-' +
+      ('0' + now.getDate()).slice(-2);
+    week.forEach(function(day, index){
+      var isToday = !!(day.iso && day.iso === todayIso);
+      var row = document.createElement('div');
+      row.className = 'roster-row' + (isToday ? ' is-today' : '');
+      var dayCell = document.createElement('div');
+      dayCell.className = 'roster-day';
+      var dayName = document.createElement('span');
+      dayName.className = 'roster-day-name';
+      dayName.appendChild(document.createTextNode(
+        day.day || ROSTER_DAYS[index] || ''));
+      if (isToday) {
+        var pill = document.createElement('span');
+        pill.className = 'roster-today';
+        pill.textContent = 'Oggi';
+        dayName.appendChild(pill);
+      }
+      dayCell.appendChild(dayName);
+      if (day.date) {
+        var dayDate = document.createElement('span');
+        dayDate.className = 'roster-day-date';
+        dayDate.textContent = day.date;
+        dayCell.appendChild(dayDate);
+      }
+      row.appendChild(dayCell);
+      ROSTER_SHIFTS.forEach(function(shift){
+        var cell = document.createElement('div');
+        cell.className = 'roster-cell';
+        cell.appendChild(shiftLabel(shift));
+        var people = day[shift.key] || [];
+        if (people.length) {
+          var list = document.createElement('ul');
+          list.className = 'roster-names';
+          people.forEach(function(person){
+            var item = document.createElement('li');
+            var name = document.createElement('span');
+            name.textContent = typeof person === 'string'
+              ? person : (person.name || '');
+            item.appendChild(name);
+            var time = typeof person === 'string' ? '' : person.time;
+            if (time) {
+              var when = document.createElement('span');
+              when.className = 'roster-time';
+              when.textContent = time;
+              item.appendChild(when);
+            }
+            list.appendChild(item);
+          });
+          cell.appendChild(list);
+        } else {
+          var none = document.createElement('span');
+          none.className = 'roster-none';
+          none.textContent = '\u2014';
+          cell.appendChild(none);
+        }
+        row.appendChild(cell);
+      });
+      grid.appendChild(row);
+    });
+    return grid;
+  }
+  function turniCard(entry){
+    var card = document.createElement('article');
+    card.className = 'roster-card';
+    var head = document.createElement('div');
+    head.className = 'roster-head';
+    var title = document.createElement('h3');
+    title.className = 'roster-title';
+    title.textContent = entry.title || 'Turni della settimana';
+    head.appendChild(title);
+    if (entry.date) {
+      var date = document.createElement('p');
+      date.className = 'feed-date';
+      date.textContent = entry.date;
+      head.appendChild(date);
+    }
+    card.appendChild(head);
+    if (entry.week && entry.week.length) {
+      card.appendChild(rosterGrid(entry.week));
+    }
+    if (entry.text) {
+      var note = document.createElement('p');
+      note.className = 'roster-note';
+      note.textContent = entry.text;
+      card.appendChild(note);
+    }
+    if (entry.file) {
+      var attach = document.createElement('div');
+      attach.className = 'roster-attach';
+      appendAttachment(attach, entry);
+      card.appendChild(attach);
+    }
+    return card;
+  }
+  function turniEmpty(){
+    /* No roster yet: the week table is already there, empty, so the
+       shape of the section is clear before the first shifts land. */
+    var card = turniCard({ title:'Turni della settimana' });
+    var note = document.createElement('p');
+    note.className = 'roster-empty-note';
+    note.textContent = 'Nessun turno pubblicato per ora. Quando ' +
+      'arrivano, li trovi qui giorno per giorno: apertura, swing ' +
+      'e chiusura.';
+    card.insertBefore(note, card.children[1] || null);
+    card.appendChild(rosterGrid(ROSTER_DAYS.map(function(day){
+      return { day:day, apertura:[], swing:[], chiusura:[] };
+    })));
+    return card;
+  }
+  function aziendaSection(id, label, entries, renderEntry, renderEmpty){
     var section = document.createElement('section');
     section.className = 'collapsible';
     section.id = id;
@@ -3027,13 +3384,10 @@
     if (entries.length) {
       var feed = document.createElement('div');
       feed.className = 'feed';
-      entries.forEach(function(entry){ feed.appendChild(feedCard(entry)); });
+      entries.forEach(function(entry){ feed.appendChild(renderEntry(entry)); });
       body.appendChild(feed);
     } else {
-      var empty = document.createElement('p');
-      empty.className = 'feed-empty';
-      empty.textContent = emptyText;
-      body.appendChild(empty);
+      body.appendChild(renderEmpty());
     }
     wrap.appendChild(body);
     section.appendChild(wrap);
@@ -3044,13 +3398,28 @@
     var sub = scope.querySelector('.channel-sub');
     if (sub) sub.textContent = 'Comunicazioni, turni e organigramma';
     var comunicazioni = aziendaSection('comunicazioni', 'Comunicazioni',
-      COMUNICAZIONI, 'Nessuna comunicazione per ora.');
+      COMUNICAZIONI, comunicazioneCard, comunicazioniEmpty);
     var turni = aziendaSection('turni', 'Turni',
-      TURNI, 'Nessun turno pubblicato per ora.');
-    /* Right under the channel header (title, caption, organigramma
-       tabs), before anything else the payload carries. */
+      TURNI, turniCard, turniEmpty);
+    /* At the top of the channel, in this order: Comunicazioni,
+       Turni, then Organigramma. The organigramma lives inside the
+       channel header (its heading and restaurant tabs), so the two
+       sections go into that header, right under the title and
+       caption and before the organigramma block. Putting them after
+       the header would leave them below the organigramma. */
     var hero = scope.querySelector('header.hero');
-    if (hero && hero.parentNode) {
+    var org = hero ? hero.querySelector('.org-full, .org') : null;
+    if (!org && hero) {
+      hero.querySelectorAll('h2').forEach(function(heading){
+        if (!org && /organigramma/i.test(heading.textContent)) {
+          org = heading;
+        }
+      });
+    }
+    if (org && org.parentNode) {
+      org.parentNode.insertBefore(turni, org);
+      org.parentNode.insertBefore(comunicazioni, turni);
+    } else if (hero && hero.parentNode) {
       hero.parentNode.insertBefore(turni, hero.nextSibling);
       hero.parentNode.insertBefore(comunicazioni, turni);
     } else {
