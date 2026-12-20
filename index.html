@@ -2135,6 +2135,17 @@
      il loro colore in Azienda. */
   section#scadenze-prodotti .sec-toggle{border-color:rgba(255,106,95,.26)}
   section#scadenze-prodotti .sec-toggle:hover{border-color:rgba(255,106,95,.5)}
+  /* La sezione viene inserita fra Timeline e Archivio, dentro la
+     .wrap che gia' contiene le altre sezioni: la sua .wrap interna
+     non deve aggiungere un secondo margine laterale, o la barra
+     risulta piu' corta e rientrata rispetto alle altre (come per
+     Comunicazioni e Turni nella testata di Azienda). La classe
+     is-nested la mette lo script solo quando la sezione finisce
+     davvero dentro una .wrap; nel ripiego a fine canale la .wrap
+     interna resta quella che allinea la sezione alle altre. */
+  section#scadenze-prodotti.is-nested > .wrap{
+    max-width:none;padding-left:0;padding-right:0;
+  }
   .scadenze-card{
     background:var(--app-surface);border:1px solid var(--app-border);
     box-shadow:var(--app-top-light);border-radius:20px;overflow:hidden;
@@ -2824,7 +2835,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 8, so
+     with the next id (ids keep counting up: the next one is 11, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -2836,7 +2847,10 @@
      in arrivo — Date, prodotti e guida sono in Campagne. Dai
      un'occhiata!" or "Divise aggiornate — Controlla chi deve ricevere
      cosa."
-     Only the id of the newest entry already seen is kept on the device
+     Entries disappear on their own after seven days (see
+     novitaIsFresh), so old ones can stay in this list harmlessly;
+     the badge counts only unexpired, unseen entries. Only the id
+     of the newest entry already seen is kept on the device
      (localStorage), so the badge clears once the list is opened and
      comes back only when a newer entry is published. No password and
      no channel content is ever stored; if storage is unavailable the
@@ -2871,7 +2885,7 @@
          the latest published one until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
-       id        next id in the SAME sequence as UPDATES (next is 8):
+       id        next id in the SAME sequence as UPDATES (next is 11):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
                  separate UPDATES entry for the same thing.
@@ -2899,7 +2913,131 @@
      in the channel anyway: no codes, no internal links, nothing
      private. The generated bell entry names only the section. */
   var COMUNICAZIONI = [];
-  var TURNI = [];
+  var TURNI = [
+    { id: 10, date: '20 dicembre 2026',
+      title: 'Settimana 4\u201310 gennaio', text: '',
+      file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/2-IMG_9424.jpeg',
+      fileLabel: 'Apri la foto dei turni',
+      week: [
+        { day: 'Luned\u00ec', date: '4 gennaio', iso: '2027-01-04',
+          apertura: ['Gabriel'],
+          swing: ['Leonardo', { name: 'Valentina', time: '14:00' }, { name: 'Mohamed', time: '10:00' }],
+          chiusura: ['Manuel', 'Riccardo (AFF)']
+        },
+        { day: 'Marted\u00ec', date: '5 gennaio', iso: '2027-01-05',
+          apertura: ['Gabriel'],
+          swing: ['Leonardo', 'Mohamed'],
+          chiusura: ['Manuel', 'Riccardo (AFF)']
+        },
+        { day: 'Mercoled\u00ec', date: '6 gennaio', iso: '2027-01-06',
+          apertura: ['Gabriel'],
+          swing: ['Leonardo', { name: 'Valentina (Ordine)', time: '10:00' }, 'Alina', { name: 'Riccardo', time: '14:00' }, 'Mohamed'],
+          chiusura: ['Gaia (Befana)']
+        },
+        { day: 'Gioved\u00ec', date: '7 gennaio', iso: '2027-01-07',
+          apertura: ['Valentina'],
+          swing: ['Gaia', { name: 'Alina', time: '10:00' }, { name: 'Riccardo', time: '10:00' }, { name: 'Mohamed', time: '10:00' }],
+          chiusura: ['Leonardo']
+        },
+        { day: 'Venerd\u00ec', date: '8 gennaio', iso: '2027-01-08',
+          apertura: ['Manuel', 'Mohamed'],
+          swing: [{ name: 'Leonardo', time: '14:00' }, { name: 'Alina', time: '10:00' }],
+          chiusura: ['Gaia']
+        },
+        { day: 'Sabato', date: '9 gennaio', iso: '2027-01-09',
+          apertura: ['Valentina', 'Alina (AFF)'],
+          swing: [{ name: 'Gaia', time: '14:00' }],
+          chiusura: ['Manuel']
+        },
+        { day: 'Domenica', date: '10 gennaio', iso: '2027-01-10',
+          apertura: ['Gabriel'],
+          swing: ['Gaia', { name: 'Valentina', time: '14:00' }, 'Riccardo'],
+          chiusura: ['Manuel', 'Alina (AFF)']
+        }
+      ] },
+    { id: 9, date: '20 dicembre 2026',
+      title: 'Settimana 28 dicembre \u2013 3 gennaio', text: 'Gaia: Conta il 31 dicembre, PNL il 1 gennaio.',
+      file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/3-IMG_9421.jpeg',
+      fileLabel: 'Apri la foto dei turni',
+      week: [
+        { day: 'Luned\u00ec', date: '28 dicembre', iso: '2026-12-28',
+          apertura: ['Gabriel', 'Riccardo (AFF)'],
+          swing: ['Gaia', 'Alina', { name: 'Mohamed', time: '10:00' }],
+          chiusura: ['Leonardo']
+        },
+        { day: 'Marted\u00ec', date: '29 dicembre', iso: '2026-12-29',
+          apertura: ['Valentina'],
+          swing: [{ name: 'Gaia', time: '10:00' }, 'Riccardo', 'Mohamed'],
+          chiusura: ['Manuel']
+        },
+        { day: 'Mercoled\u00ec', date: '30 dicembre', iso: '2026-12-30',
+          apertura: ['Gaia'],
+          swing: ['Valentina', { name: 'Riccardo', time: '10:00' }, 'Mohamed'],
+          chiusura: ['Manuel']
+        },
+        { day: 'Gioved\u00ec', date: '31 dicembre', iso: '2026-12-31',
+          apertura: ['Leonardo', 'Riccardo (AFF)'],
+          swing: [{ name: 'Manuel', time: 'fino alle 22:30' }, 'Alina'],
+          chiusura: []
+        },
+        { day: 'Venerd\u00ec', date: '1 gennaio', iso: '2027-01-01',
+          apertura: [{ name: 'Gabriel', time: '8:30' }],
+          swing: ['Alina'],
+          chiusura: ['Manuel']
+        },
+        { day: 'Sabato', date: '2 gennaio', iso: '2027-01-02',
+          apertura: ['Gabriel (Delivery)'],
+          swing: ['Leonardo', { name: 'Alina', time: '10:00' }],
+          chiusura: ['Valentina']
+        },
+        { day: 'Domenica', date: '3 gennaio', iso: '2027-01-03',
+          apertura: ['Gabriel'],
+          swing: ['Leonardo', { name: 'Manuel', time: '14:00' }, { name: 'Alina', time: '10:00' }, 'Mohamed'],
+          chiusura: ['Valentina']
+        }
+      ] },
+    { id: 8, date: '20 dicembre 2026',
+      title: 'Settimana 21\u201327 dicembre', text: '',
+      file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/1-IMG_9423.jpeg',
+      fileLabel: 'Apri la foto dei turni',
+      week: [
+        { day: 'Luned\u00ec', date: '21 dicembre', iso: '2026-12-21',
+          apertura: ['Leonardo'],
+          swing: ['Gaia', { name: 'Gabriel', time: '10:00' }, 'Mohamed'],
+          chiusura: ['Manuel', 'Alina (AFF)']
+        },
+        { day: 'Marted\u00ec', date: '22 dicembre', iso: '2026-12-22',
+          apertura: ['Valentina'],
+          swing: ['Gaia', { name: 'Alina', time: '14:00' }, { name: 'Riccardo', time: '10:00' }],
+          chiusura: ['Leonardo']
+        },
+        { day: 'Mercoled\u00ec', date: '23 dicembre', iso: '2026-12-23',
+          apertura: ['Valentina'],
+          swing: [{ name: 'Gaia', time: '10:00' }, 'Riccardo'],
+          chiusura: ['Leonardo', 'Alina (AFF)']
+        },
+        { day: 'Gioved\u00ec', date: '24 dicembre', iso: '2026-12-24',
+          apertura: ['Gaia'],
+          swing: [{ name: 'Manuel', time: '11:00\u2013chiusura' }, { name: 'Riccardo', time: '11:00' }, { name: 'Mohamed', time: '11:00\u2013chiusura' }],
+          chiusura: []
+        },
+        { day: 'Venerd\u00ec', date: '25 dicembre', iso: '2026-12-25',
+          apertura: [{ name: 'Leonardo', time: '8:30' }],
+          swing: [{ name: 'Valentina', time: '10:00' }, { name: 'Mohamed', time: '10:00' }],
+          chiusura: ['Alina (da sola)']
+        },
+        { day: 'Sabato', date: '26 dicembre', iso: '2026-12-26',
+          apertura: ['Riccardo (AFF)', 'Fausto'],
+          swing: [{ name: 'Manuel', time: '14:00' }, { name: 'Gabriel (Flaminio)', time: '10:00' }, { name: 'Mohamed', time: '10:00' }],
+          chiusura: ['Valentina']
+        },
+        { day: 'Domenica', date: '27 dicembre', iso: '2026-12-27',
+          apertura: ['Gabriel', 'Riccardo (AFF)'],
+          swing: ['Leonardo', { name: 'Valentina', time: '14:00' }, 'Mohamed'],
+          chiusura: ['Manuel']
+        }
+      ] }
+  ];
 
   /* =====================================================================
      Prodotti: Scadenze prodotti
@@ -3031,7 +3169,26 @@
   ];
 
   /* Bell entries: the hand-written UPDATES plus one generated entry
-     per comunicazione / turni publication, newest first. */
+     per comunicazione / turni publication, newest first. Entries
+     disappear after seven days: once an entry's date is more than
+     seven days behind today it is dropped here, so it leaves the
+     Novita' list and stops counting on the badge even if it was
+     never opened. An entry whose date cannot be read stays. */
+  var NOVITA_MONTHS = { gennaio:0, febbraio:1, marzo:2, aprile:3,
+    maggio:4, giugno:5, luglio:6, agosto:7, settembre:8, ottobre:9,
+    novembre:10, dicembre:11 };
+  function novitaIsFresh(entry){
+    var match = /^(\d{1,2})\s+([a-z\u00e0]+)\s+(\d{4})$/i.exec(
+      String(entry.date || '').trim());
+    if (!match) return true;
+    var month = NOVITA_MONTHS[match[2].toLowerCase()];
+    if (month === undefined) return true;
+    var entryDay = new Date(Number(match[3]), month, Number(match[1]));
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var ageDays = Math.round((today - entryDay) / 86400000);
+    return ageDays <= 7;
+  }
   function allUpdates(){
     var generated = COMUNICAZIONI.map(function(entry){
       return {
@@ -3050,9 +3207,8 @@
         channel: 'azienda', hash: '#turni'
       };
     }));
-    return UPDATES.concat(generated).sort(function(a, b){
-      return b.id - a.id;
-    });
+    return UPDATES.concat(generated).filter(novitaIsFresh)
+      .sort(function(a, b){ return b.id - a.id; });
   }
   var NOVITA_KEY = 'nazionale-novita-viste';
   var novitaSeenFallback = 0;
@@ -4117,14 +4273,17 @@
     var empty = document.createElement('div');
     empty.className = 'scadenze-empty';
     var icon = document.createElement('span');
-    icon.className = 'tile-icon tile-icon--blue scadenze-empty-icon';
+    icon.className = 'tile-icon tile-icon--red scadenze-empty-icon';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
       'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ' +
       'aria-hidden="true">' +
-      '<rect x="3" y="5" width="18" height="16" rx="3"></rect>' +
-      '<path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
+      '<path d="M5 22h14"></path><path d="M5 2h14"></path>' +
+      '<path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414' +
+      'A2 2 0 0 0 7 17.828V22"></path>' +
+      '<path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414' +
+      'A2 2 0 0 0 17 7.172V2"></path></svg>';
     empty.appendChild(icon);
     var text = document.createElement('p');
     var bold = document.createElement('b');
@@ -4190,6 +4349,16 @@
       var main = scope.querySelector('.channel-main') || scope;
       main.appendChild(section);
     }
+    /* Timeline and Archivio already sit inside the channel's .wrap,
+       so this section lands inside it too and its own inner .wrap
+       would add a second side margin, making its bar shorter and
+       indented next to the others. Mark that case so the stylesheet
+       drops the inner margin; in the append-at-the-end fallback the
+       inner .wrap is what aligns the section, so it stays. */
+    if (section.parentElement &&
+        section.parentElement.closest('.wrap')) {
+      section.classList.add('is-nested');
+    }
     /* Its own entry in the channel tab bar, after Timeline. */
     var jumpWrap = scope.querySelector('nav.jump .wrap') ||
                    scope.querySelector('nav.jump');
@@ -4228,7 +4397,17 @@
       svg:'<circle cx="12" cy="12" r="9"></circle>' +
           '<path d="M8.5 14.5a5 5 0 0 0 7 0"></path>' +
           '<path d="M9 9.5h.01M15 9.5h.01"></path>' },
-    { match:/timeline|scadenze|date operative/i, cls:'tile-icon--blue',
+    /* Scadenze prodotti: clessidra rossa, diversa dal calendario blu
+       di Timeline (le due sezioni stanno una dopo l'altra e con la
+       stessa icona si confondevano). Va prima di Timeline e di
+       Campagne/Prodotti, che altrimenti la intercetterebbero. */
+    { match:/scadenze/i, cls:'tile-icon--red',
+      svg:'<path d="M5 22h14"></path><path d="M5 2h14"></path>' +
+          '<path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414' +
+          'A2 2 0 0 0 7 17.828V22"></path>' +
+          '<path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414' +
+          'A2 2 0 0 0 17 7.172V2"></path>' },
+    { match:/timeline|date operative/i, cls:'tile-icon--blue',
       svg:'<rect x="3" y="5" width="18" height="16" rx="3"></rect>' +
           '<path d="M3 10h18M8 3v4M16 3v4"></path>' },
     { match:/archivio/i, cls:'tile-icon--green',
