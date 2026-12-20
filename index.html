@@ -2835,7 +2835,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 11, so
+     with the next id (ids keep counting up: the next one is 12, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -2856,6 +2856,11 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [
+    { id: 11, date: '20 dicembre 2026', tag: 'Turni',
+      title: 'Nuovi turni disponibili',
+      text: 'I turni dal 21 dicembre al 10 gennaio sono in ' +
+            'Azienda, sezione Turni. Dai un\u2019occhiata!',
+      channel: 'azienda', hash: '#turni' },
     { id: 7, date: '20 dicembre 2026', tag: 'Prodotti',
       title: 'Scadenze prodotti disponibili',
       text: 'Cerca un prodotto e controlla la sua scadenza in ' +
@@ -2885,10 +2890,15 @@
          the latest published one until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
-       id        next id in the SAME sequence as UPDATES (next is 11):
+       id        next id in the SAME sequence as UPDATES (next is 12):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
-                 separate UPDATES entry for the same thing.
+                 separate UPDATES entry for the same thing. Exception:
+                 one publication covering several weeks gets ONE
+                 hand-written UPDATES entry naming the whole period
+                 (with its own new id, so every device badges it) and
+                 `bell: false` on each covered entry here, instead of
+                 one identical generated entry per week.
        date      display date, e.g. '20 dicembre 2026'
        title     optional, '' when there is none (for Turni: the
                  period covered, e.g. 'Settimana 21-27 dicembre')
@@ -2914,7 +2924,7 @@
      private. The generated bell entry names only the section. */
   var COMUNICAZIONI = [];
   var TURNI = [
-    { id: 10, date: '20 dicembre 2026',
+    { id: 10, date: '20 dicembre 2026', bell: false,
       title: 'Settimana 4\u201310 gennaio', text: '',
       file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/2-IMG_9424.jpeg',
       fileLabel: 'Apri la foto dei turni',
@@ -2955,7 +2965,7 @@
           chiusura: ['Manuel', 'Alina (AFF)']
         }
       ] },
-    { id: 9, date: '20 dicembre 2026',
+    { id: 9, date: '20 dicembre 2026', bell: false,
       title: 'Settimana 28 dicembre \u2013 3 gennaio', text: 'Gaia: Conta il 31 dicembre, PNL il 1 gennaio.',
       file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/3-IMG_9421.jpeg',
       fileLabel: 'Apri la foto dei turni',
@@ -2996,7 +3006,7 @@
           chiusura: ['Valentina']
         }
       ] },
-    { id: 8, date: '20 dicembre 2026',
+    { id: 8, date: '20 dicembre 2026', bell: false,
       title: 'Settimana 21\u201327 dicembre', text: '',
       file: 'https://mybroabrwejzajnhgoez.supabase.co/storage/v1/object/public/direzione/inbox/2026-12-20T00-37-21-087Z-22aw4m/1-IMG_9423.jpeg',
       fileLabel: 'Apri la foto dei turni',
@@ -3198,7 +3208,9 @@
               'Leggila in Azienda, sezione Comunicazioni.',
         channel: 'azienda', hash: '#comunicazioni'
       };
-    }).concat(TURNI.map(function(entry){
+    }).concat(TURNI.filter(function(entry){
+      return entry.bell !== false;
+    }).map(function(entry){
       return {
         id: entry.id, date: entry.date, tag: 'Turni',
         title: 'Turni aggiornati',
