@@ -2081,6 +2081,120 @@
   }
   .roster-attach{padding:0 20px 18px}
   .roster-attach .feed-link{margin-top:12px}
+  /* La foto originale dei turni non sta piu' sotto la tabella: sotto
+     la settimana c'e' solo questa riga pulita, e la foto si apre nel
+     visualizzatore a tutto schermo qui sotto. */
+  .roster-photo-btn{
+    display:flex;align-items:center;gap:13px;width:100%;
+    min-height:54px;margin-top:14px;padding:10px 14px 10px 12px;
+    border-radius:14px;text-align:left;
+    background:rgba(141,188,245,.07);
+    border:1px solid rgba(141,188,245,.28);color:var(--app-text);
+    font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+    transition:background-color .15s ease,border-color .15s ease;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .roster-photo-btn:hover{
+    background:rgba(141,188,245,.13);border-color:rgba(141,188,245,.55);
+  }
+  .roster-photo-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .roster-photo-icon{
+    flex:0 0 auto;width:36px;height:36px;border-radius:10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(141,188,245,.16);color:#8dbcf5;
+  }
+  .roster-photo-icon svg{display:block}
+  .roster-photo-label{flex:1 1 auto;min-width:0}
+  .roster-photo-open{flex:0 0 auto;display:inline-flex;color:var(--app-muted)}
+  .roster-photo-open svg{display:block}
+  .roster-photo-btn:hover .roster-photo-open{color:#8dbcf5}
+  @media (prefers-reduced-motion:reduce){.roster-photo-btn{transition:none}}
+
+  /* ---------- Visualizzatore foto originale ---------- */
+  #photo-overlay{
+    position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+    grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+    padding:calc(12px + env(safe-area-inset-top,0px)) 12px
+            calc(12px + max(env(safe-area-inset-bottom,0px),
+                            var(--bottom-padding,0px)));
+  }
+  #photo-overlay[hidden]{display:none}
+  .photo-backdrop{
+    position:absolute;inset:0;background:rgba(6,8,6,.88);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .photo-panel{
+    position:relative;z-index:1;display:flex;flex-direction:column;
+    width:min(1080px,100%);height:100%;max-height:100%;min-height:0;
+  }
+  @keyframes photo-in{
+    from{opacity:0;transform:scale(.985) translateY(6px)}
+    to{opacity:1;transform:none}
+  }
+  #photo-overlay:not([hidden]) .photo-panel{animation:photo-in .18s ease-out}
+  @media (prefers-reduced-motion:reduce){
+    #photo-overlay:not([hidden]) .photo-panel{animation:none}
+  }
+  .photo-head{
+    flex:0 0 auto;display:flex;align-items:center;gap:14px;
+    padding:2px 2px 12px;
+  }
+  .photo-head h2{
+    flex:1 1 auto;min-width:0;margin:0;
+    font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+    color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .photo-close{
+    flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;
+    border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);
+    color:#fff;font-size:22px;font-weight:800;line-height:1;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .photo-close:hover{border-color:var(--yellow);color:var(--yellow)}
+  .photo-close:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .photo-stage{
+    flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+    display:grid;place-items:center;border-radius:16px;
+    grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+    -webkit-overflow-scrolling:touch;
+  }
+  .photo-stage img{
+    display:block;max-width:100%;max-height:100%;
+    width:auto;height:auto;border-radius:12px;
+    box-shadow:0 18px 50px rgba(0,0,0,.5);cursor:zoom-in;
+  }
+  .photo-stage img[hidden]{display:none}
+  /* Ingrandita: la foto diventa piu' larga dello schermo e si scorre
+     col dito per leggere i nomi; un altro tocco la rimette intera. */
+  .photo-stage.is-zoomed{place-items:start}
+  .photo-stage.is-zoomed img{
+    width:220%;max-width:none;max-height:none;cursor:zoom-out;
+  }
+  .photo-stage img:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  .photo-status{
+    margin:0;padding:26px 20px;text-align:center;
+    font-size:15.5px;font-weight:800;color:rgba(245,246,242,.75);
+  }
+  .photo-status[hidden]{display:none}
+  .photo-foot{
+    flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;
+    gap:6px 18px;justify-content:space-between;padding:12px 2px 0;
+    font-size:13.5px;font-weight:700;color:rgba(245,246,242,.62);
+  }
+  .photo-foot a{
+    display:inline-flex;align-items:center;min-height:40px;
+    color:#8dbcf5;font-weight:800;text-decoration:none;
+    border-bottom:1.5px solid rgba(141,188,245,.45);
+  }
+  .photo-foot a:hover{border-bottom-color:#8dbcf5}
+  .photo-foot a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  @media (max-width:640px){
+    .photo-head h2{font-size:16.5px}
+    .photo-stage{border-radius:12px}
+    .photo-stage img{border-radius:10px}
+  }
+  @media print{#photo-overlay,.roster-photo-btn{display:none!important}}
   @media (max-width:1023px){
     .roster-row{grid-template-columns:132px 1fr 1fr 1fr}
     .roster-day,.roster-cell,.roster-head-cell{padding-left:13px;padding-right:13px}
@@ -2540,6 +2654,24 @@
   </div>
 </div>
 <div id="refresh-toast" hidden role="status">Pagina aggiornata</div>
+
+<div id="photo-overlay" hidden>
+  <div class="photo-backdrop" id="photo-backdrop"></div>
+  <section class="photo-panel" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+    <div class="photo-head">
+      <h2 id="photo-title">Foto originale</h2>
+      <button type="button" class="photo-close" id="photo-close" aria-label="Chiudi la foto">&times;</button>
+    </div>
+    <div class="photo-stage" id="photo-stage">
+      <p class="photo-status" id="photo-status" role="status">Caricamento della foto&hellip;</p>
+      <img id="photo-img" alt="" hidden tabindex="0" role="button" aria-label="Ingrandisci la foto" />
+    </div>
+    <div class="photo-foot">
+      <span id="photo-hint">Tocca la foto per ingrandirla</span>
+      <a id="photo-open" href="#" target="_blank" rel="noopener">Apri originale &#8599;</a>
+    </div>
+  </section>
+</div>
 
 <script>
 (function(){
@@ -3432,9 +3564,14 @@
        title     optional, '' when there is none (for Turni: the
                  period covered, e.g. 'Settimana 21-27 dicembre')
        text      optional, line breaks are kept as written
-       file      optional https URL of an attachment (photo/PDF);
-                 images are also shown inline
+       file      optional https URL of an attachment (photo/PDF).
+                 Comunicazioni images are shown inline; a Turni photo
+                 is NOT shown under the week table, it opens in the
+                 full-screen viewer from the "Visualizza la foto
+                 originale" row under the week
        fileLabel optional link label, e.g. 'Apri la tabella dei turni'
+                 (not used for a Turni photo: that row always reads
+                 "Visualizza la foto originale")
        from      Comunicazioni only, optional signature shown under
                  the text, e.g. 'La Direzione'
        week      Turni only: seven day objects, Monday first:
@@ -4144,9 +4281,184 @@
      itself is not touched; if a future edit bakes the sections
      into the payload, this becomes a no-op. Entry text is inserted
      with textContent only, never as HTML. */
-  function appendAttachment(parent, entry){
+  /* Visualizzatore della foto originale dei turni: la foto non sta
+     sotto la tabella della settimana, si apre qui a tutto schermo
+     toccando "Visualizza la foto originale". Un tocco sulla foto la
+     ingrandisce (e si scorre per leggerla), un altro la rimette
+     intera; si chiude con la X, toccando fuori o con Esc. */
+  var photoOverlay = document.getElementById('photo-overlay');
+  var photoStage = document.getElementById('photo-stage');
+  var photoImg = document.getElementById('photo-img');
+  var photoStatus = document.getElementById('photo-status');
+  var photoTitle = document.getElementById('photo-title');
+  var photoHint = document.getElementById('photo-hint');
+  var photoOpenLink = document.getElementById('photo-open');
+  var photoCloseBtn = document.getElementById('photo-close');
+  var photoOpener = null;
+  function photoSetZoom(zoomed){
+    photoStage.classList.toggle('is-zoomed', zoomed);
+    photoImg.setAttribute('aria-label', zoomed
+      ? 'Rimpicciolisci la foto' : 'Ingrandisci la foto');
+    photoHint.textContent = zoomed
+      ? 'Scorri per leggere \u00b7 tocca la foto per rimpicciolirla'
+      : 'Tocca la foto per ingrandirla';
+    if (!zoomed) {
+      photoStage.scrollLeft = 0;
+      photoStage.scrollTop = 0;
+    }
+  }
+  function photoToggleZoom(event){
+    if (photoImg.hidden) return;
+    var zooming = !photoStage.classList.contains('is-zoomed');
+    var ratioX = .5, ratioY = .5, offsetX = 0, offsetY = 0;
+    if (zooming && event && event.clientX) {
+      var imgRect = photoImg.getBoundingClientRect();
+      var stageRect = photoStage.getBoundingClientRect();
+      if (imgRect.width && imgRect.height) {
+        ratioX = (event.clientX - imgRect.left) / imgRect.width;
+        ratioY = (event.clientY - imgRect.top) / imgRect.height;
+      }
+      offsetX = event.clientX - stageRect.left;
+      offsetY = event.clientY - stageRect.top;
+    }
+    photoSetZoom(zooming);
+    if (zooming) {
+      /* Keep the tapped point under the finger after enlarging. */
+      photoStage.scrollLeft = ratioX * photoStage.scrollWidth - offsetX;
+      photoStage.scrollTop = ratioY * photoStage.scrollHeight - offsetY;
+    }
+  }
+  function openPhoto(entry, opener){
+    if (!photoOverlay) {
+      window.open(entry.file, '_blank', 'noopener');
+      return;
+    }
+    photoOpener = opener || null;
+    photoTitle.textContent = entry.title
+      ? 'Foto originale \u00b7 ' + entry.title : 'Foto originale';
+    photoImg.alt = 'Foto originale dei turni' +
+      (entry.title ? ', ' + entry.title : '');
+    photoOpenLink.href = entry.file;
+    photoSetZoom(false);
+    photoImg.hidden = true;
+    photoStatus.textContent = 'Caricamento della foto\u2026';
+    photoStatus.hidden = false;
+    photoImg.onload = function(){
+      photoStatus.hidden = true;
+      photoImg.hidden = false;
+    };
+    photoImg.onerror = function(){
+      photoImg.hidden = true;
+      photoStatus.textContent = 'Non riesco a caricare la foto qui. ' +
+        'Prova con \u201cApri originale\u201d qui sotto.';
+      photoStatus.hidden = false;
+    };
+    photoImg.src = entry.file;
+    photoOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    photoCloseBtn.focus({ preventScroll:true });
+  }
+  function closePhoto(restoreFocus){
+    if (!photoOverlay || photoOverlay.hidden) return;
+    photoOverlay.hidden = true;
+    document.body.style.overflow = '';
+    photoSetZoom(false);
+    if (restoreFocus && photoOpener) {
+      photoOpener.focus({ preventScroll:true });
+    }
+    photoOpener = null;
+  }
+  if (photoOverlay) {
+    photoCloseBtn.addEventListener('click', function(){
+      closePhoto(true);
+    });
+    document.getElementById('photo-backdrop')
+      .addEventListener('click', function(){ closePhoto(true); });
+    photoImg.addEventListener('click', photoToggleZoom);
+    photoImg.addEventListener('keydown', function(event){
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        photoToggleZoom(null);
+      }
+    });
+    document.addEventListener('keydown', function(event){
+      if (photoOverlay.hidden) return;
+      if (event.key === 'Escape') {
+        closePhoto(true);
+      } else if (event.key === 'Tab') {
+        var focusables = [photoCloseBtn, photoOpenLink];
+        if (!photoImg.hidden) focusables.splice(1, 0, photoImg);
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus({ preventScroll:true });
+        } else if (!event.shiftKey &&
+                   document.activeElement === last) {
+          event.preventDefault();
+          first.focus({ preventScroll:true });
+        }
+      }
+    });
+  }
+  var PHOTO_ICON_SVG =
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
+    'stroke="currentColor" stroke-width="2.1" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="4" width="18" height="16" rx="3"></rect>' +
+    '<circle cx="9" cy="10" r="1.8"></circle>' +
+    '<path d="m4.5 18 5-5 3.5 3.5 3-3 3.5 3.5"></path></svg>';
+  var PHOTO_OPEN_SVG =
+    '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" ' +
+    'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M14 4h6v6"></path><path d="M20 4 11 13"></path>' +
+    '<path d="M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 ' +
+    '19V7a1.5 1.5 0 0 1 1.5-1.5H11"></path></svg>';
+  function appendAttachment(parent, entry, options){
     if (!entry.file || !/^https:\/\//i.test(entry.file)) return;
-    if (/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(entry.file)) {
+    var isImage = /\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(entry.file);
+    /* Turni: no photo under the week table, just the clean
+       "Visualizza la foto originale" row opening the viewer above.
+       A non-image attachment (e.g. a PDF) keeps the plain link. */
+    if (isImage && options && options.photoButton) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'roster-photo-btn';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-label', 'Visualizza la foto originale' +
+        (entry.title ? ' \u2014 ' + entry.title : ''));
+      var icon = document.createElement('span');
+      icon.className = 'roster-photo-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = PHOTO_ICON_SVG;
+      var label = document.createElement('span');
+      label.className = 'roster-photo-label';
+      label.textContent = 'Visualizza la foto originale';
+      var open = document.createElement('span');
+      open.className = 'roster-photo-open';
+      open.setAttribute('aria-hidden', 'true');
+      open.innerHTML = PHOTO_OPEN_SVG;
+      btn.appendChild(icon);
+      btn.appendChild(label);
+      btn.appendChild(open);
+      btn.addEventListener('click', function(){
+        openPhoto(entry, btn);
+      });
+      /* Warm the photo up on hover/focus so it opens straight away. */
+      var preload = function(){
+        if (btn.dataset.preloaded) return;
+        btn.dataset.preloaded = '1';
+        var warm = new Image();
+        warm.src = entry.file;
+      };
+      btn.addEventListener('pointerenter', preload);
+      btn.addEventListener('focus', preload);
+      btn.addEventListener('touchstart', preload, { passive:true });
+      parent.appendChild(btn);
+      return;
+    }
+    if (isImage) {
       var img = document.createElement('img');
       img.className = 'feed-img';
       img.src = entry.file;
@@ -4364,7 +4676,7 @@
     if (entry.file) {
       var attach = document.createElement('div');
       attach.className = 'roster-attach';
-      appendAttachment(attach, entry);
+      appendAttachment(attach, entry, { photoButton:true });
       card.appendChild(attach);
     }
     return card;
