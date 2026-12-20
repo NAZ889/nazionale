@@ -1268,7 +1268,7 @@
      bordo sottile e filo di luce in alto, icone in quadratini colorati
      traslucidi, testo secondario attenuato, niente bagliori ne' ombre
      pesanti. Qui la stessa lingua viene applicata a ogni canale
-     (Azienda, Cruscotto Vendite, Campagne e Prodotti, Hospitality),
+     (Azienda, Cruscotto Vendite, Prodotti, Hospitality),
      alla barra superiore, ai collegamenti rapidi, al pannello Novita' e
      agli avvisi di aggiornamento, su mobile e su desktop. Il tema e'
      sempre quello scuro della home, anche con il telefono in modalita'
@@ -1784,7 +1784,7 @@
     background:rgba(218,41,28,.18);color:#ff8a7d;font-size:14.5px;font-weight:800;line-height:1.4;
   }
   .direzione-error.show{display:block}
-  .direzione-tipi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}
+  .direzione-tipi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
   .direzione-tipo{
     min-height:46px;padding:9px 6px;border-radius:12px;
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
@@ -1863,13 +1863,71 @@
     .direzione-name{font-size:16.5px}
     .direzione-desc{font-size:13px}
     .direzione-panel{padding:16px 15px}
-    .direzione-tipi{grid-template-columns:1fr 1fr}
+    .direzione-tipi{grid-template-columns:repeat(3,1fr);gap:6px}
+    .direzione-tipo{font-size:12.5px;padding:9px 2px;letter-spacing:-.01em}
     .direzione-enter{padding:12px 18px}
   }
   @media (prefers-reduced-motion:reduce){
     .direzione-bar,.direzione-chevron,.direzione-tipo,.direzione-upload{transition:none}
   }
   @media print{.direzione{display:none!important}}
+
+  /* ---------- Azienda: Comunicazioni e Turni --------------------------
+     Sezioni richiudibili come le altre, inserite all'apertura del
+     canale (vedi initAziendaSections). Le voci sono schede piatte
+     nella stessa lingua della home: data piccola in alto, titolo,
+     testo cosi' come e' stato scritto, allegato se presente. */
+  section#turni.collapsible{padding-bottom:30px}
+  .feed{display:grid;gap:12px}
+  .feed-card{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;padding:18px 20px;
+  }
+  .feed-date{
+    margin:0 0 6px;font-family:"IBM Plex Mono",monospace;font-size:12px;
+    font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--app-faint);
+  }
+  .feed-title{
+    margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;
+    line-height:1.18;color:#fff;
+  }
+  .feed-text{
+    margin:8px 0 0;font-size:15.5px;font-weight:600;line-height:1.48;
+    color:var(--app-text);white-space:pre-line;overflow-wrap:break-word;
+  }
+  .feed-title + .feed-text{margin-top:7px}
+  .feed-date + .feed-text{margin-top:0}
+  .feed-img{
+    display:block;width:100%;height:auto;margin-top:14px;
+    border-radius:14px;border:1px solid var(--app-border);
+  }
+  .feed-link{
+    display:inline-flex;align-items:center;gap:6px;min-height:42px;
+    margin-top:14px;padding:9px 16px;border-radius:99px;
+    background:rgba(255,255,255,.05);border:1px solid var(--app-border-strong);
+    color:var(--app-text);text-decoration:none;font-size:14px;font-weight:800;
+    transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .feed-link:hover{background:rgba(255,255,255,.10);border-color:rgba(255,199,44,.55);color:#fff}
+  .feed-link:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .feed-empty{
+    margin:0;padding:20px 16px;border:1px dashed var(--app-border-strong);
+    border-radius:16px;color:var(--app-muted);
+    font-size:15.5px;font-weight:800;text-align:center;
+  }
+  @media (max-width:640px){
+    .feed-card{border-radius:18px;padding:16px 18px}
+    .feed-title{font-size:18px}
+  }
+  @media print{
+    .feed-card{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
+    .feed-title{color:#171a17}
+    .feed-text{color:#171a17}
+    .feed-date{color:#6a726a}
+    .feed-empty{border-color:#b9beb2;color:#4c554c}
+    .feed-link{background:#ffffff;border-color:#b9beb2;color:#171a17}
+  }
 </style>
 </head>
 <body>
@@ -1904,7 +1962,7 @@
         <span class="tile-icon tile-icon--yellow" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
         <span class="tile-text">
           <span class="tile-name">Azienda</span>
-          <span class="tile-desc">Organigramma</span>
+          <span class="tile-desc">Comunicazioni, turni e organigramma</span>
           <span class="tile-loading">Apertura&hellip;</span>
         </span>
         <span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg></span>
@@ -1921,8 +1979,8 @@
       <button type="button" class="channel-tile" data-channel="campagne">
         <span class="tile-icon tile-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path><circle cx="7.5" cy="7.5" r="1" fill="currentColor"></circle></svg></span>
         <span class="tile-text">
-          <span class="tile-name">Campagne e Prodotti</span>
-          <span class="tile-desc">Campagne, date, prodotti e guide</span>
+          <span class="tile-name">Prodotti</span>
+          <span class="tile-desc">Campagne, eventi e guide</span>
           <span class="tile-loading">Apertura&hellip;</span>
         </span>
         <span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg></span>
@@ -1963,11 +2021,12 @@
             <span class="direzione-label" id="direzione-tipo-label">Tipo di invio</span>
             <div class="direzione-tipi" role="group" aria-labelledby="direzione-tipo-label">
               <button type="button" class="direzione-tipo" data-tipo="Turni" aria-pressed="true">Turni</button>
+              <button type="button" class="direzione-tipo" data-tipo="Comunicazione" aria-pressed="false">Comunicazione</button>
               <button type="button" class="direzione-tipo" data-tipo="Altro" aria-pressed="false">Altro</button>
             </div>
             <label class="direzione-label" for="direzione-messaggio">Messaggio</label>
             <textarea id="direzione-messaggio" rows="4"
-                      placeholder="Scrivi liberamente: turni, modifiche, indicazioni per il cruscotto&hellip;"></textarea>
+                      placeholder="Scrivi i turni, oppure allega la foto della tabella&hellip;"></textarea>
             <label class="direzione-upload" for="direzione-files-input">
               <span class="direzione-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span>
               <span class="direzione-upload-text">
@@ -1985,7 +2044,7 @@
           <div class="direzione-success" id="direzione-success" hidden>
             <span class="direzione-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"></polyline></svg></span>
             <h2>Inviato</h2>
-            <p>Il messaggio &egrave; stato ricevuto e verr&agrave; preso in carico al pi&ugrave; presto.</p>
+            <p id="direzione-success-text">Il messaggio &egrave; stato ricevuto e verr&agrave; preso in carico al pi&ugrave; presto.</p>
             <button type="button" class="direzione-again" id="direzione-again">Invia un altro messaggio</button>
           </div>
         </div>
@@ -2083,7 +2142,7 @@
   var CHANNEL_NAMES = {
     azienda: 'Azienda',
     cruscotto: 'Cruscotto Vendite',
-    campagne: 'Campagne e Prodotti',
+    campagne: 'Prodotti',
     hospitality: 'Hospitality'
   };
   /* Deep links from the previous layout keep working: the hash preselects
@@ -2092,6 +2151,7 @@
     campagne:'campagne', mccafe:'campagne', happymeal:'campagne',
     timeline:'campagne', archivio:'campagne',
     divise:'hospitality',
+    comunicazioni:'azienda', turni:'azienda',
     'org-nazionale':'azienda', 'org-prime':'azienda'
   };
 
@@ -2441,6 +2501,65 @@
   /* Empty on purpose: the first entries announced dashboard changes
      and were removed. The next content entry takes id 7. */
   var UPDATES = [];
+
+  /* =====================================================================
+     Azienda: Comunicazioni e Turni
+     ---------------------------------------------------------------------
+     The two sections inside the Azienda channel are built from these
+     lists when the channel unlocks (initAziendaSections below), so the
+     encrypted organigramma payload stays untouched.
+     How entries get here: Gaia sends them from "La Direzione" on the
+     start screen (Tipo di invio: Turni / Comunicazione / Altro) into
+     the direzione inbox. The inbox check that reads that box publishes
+     them here and republishes the dashboard:
+       - tipo "Comunicazione" -> add an entry at the TOP of
+         COMUNICAZIONI, with her message as the text (a short title
+         only if she gave one; otherwise leave title empty).
+       - tipo "Turni" -> add or replace the entry at the TOP of TURNI
+         (title = the period covered, text and/or the roster file).
+       - tipo "Altro" never lands here; it goes to Momo first.
+     Entry shape: { id, date, title, text, file, fileLabel }
+       id        next id in the SAME sequence as UPDATES (next is 7):
+                 the bell entry for the new comunicazione/turni is
+                 generated automatically from this id, so never add a
+                 separate UPDATES entry for the same thing.
+       date      display date, e.g. '20 dicembre 2026'
+       title     optional, '' when there is none
+       text      optional, line breaks are kept as written
+       file      optional https URL of an attachment (photo/PDF);
+                 images are also shown inline
+       fileLabel optional link label, e.g. 'Apri la tabella dei turni'
+     Like UPDATES, these lists are readable in the page source before
+     the password, so they carry only what managers are meant to read
+     in the channel anyway: no codes, no internal links, nothing
+     private. The generated bell entry names only the section. */
+  var COMUNICAZIONI = [];
+  var TURNI = [];
+
+  /* Bell entries: the hand-written UPDATES plus one generated entry
+     per comunicazione / turni publication, newest first. */
+  function allUpdates(){
+    var generated = COMUNICAZIONI.map(function(entry){
+      return {
+        id: entry.id, date: entry.date, tag: 'Comunicazione',
+        title: 'Nuova comunicazione',
+        text: 'La Direzione ha pubblicato una comunicazione. ' +
+              'Leggila in Azienda, sezione Comunicazioni.',
+        channel: 'azienda', hash: '#comunicazioni'
+      };
+    }).concat(TURNI.map(function(entry){
+      return {
+        id: entry.id, date: entry.date, tag: 'Turni',
+        title: 'Turni aggiornati',
+        text: 'I nuovi turni sono in Azienda, sezione Turni. ' +
+              'Dai un\u2019occhiata!',
+        channel: 'azienda', hash: '#turni'
+      };
+    }));
+    return UPDATES.concat(generated).sort(function(a, b){
+      return b.id - a.id;
+    });
+  }
   var NOVITA_KEY = 'nazionale-novita-viste';
   var novitaSeenFallback = 0;
   function novitaReadSeen(){
@@ -2457,7 +2576,7 @@
   var novitaOpener = null;
 
   function novitaUnreadCount(){
-    return UPDATES.filter(function(entry){ return entry.id > novitaSeenId; }).length;
+    return allUpdates().filter(function(entry){ return entry.id > novitaSeenId; }).length;
   }
   function novitaUpdateBadges(){
     var count = novitaUnreadCount();
@@ -2474,7 +2593,8 @@
   }
   function novitaRender(){
     novitaList.innerHTML = '';
-    if (!UPDATES.length) {
+    var updates = allUpdates();
+    if (!updates.length) {
       var empty = document.createElement('p');
       empty.className = 'novita-empty';
       empty.textContent = 'Nessuna novità per ora.';
@@ -2482,7 +2602,7 @@
       return;
     }
     var lastDate = null;
-    UPDATES.forEach(function(entry){
+    updates.forEach(function(entry){
       if (entry.date !== lastDate) {
         lastDate = entry.date;
         var heading = document.createElement('p');
@@ -2540,7 +2660,7 @@
     novitaRender();
     novitaOverlay.hidden = false;
     document.body.style.overflow = 'hidden';
-    var newest = UPDATES.reduce(function(max, entry){
+    var newest = allUpdates().reduce(function(max, entry){
       return Math.max(max, entry.id);
     }, 0);
     if (newest > novitaSeenId) {
@@ -2598,7 +2718,7 @@
     bar.hidden = false;
     root.hidden = false;
     barTitle.textContent = CHANNEL_NAMES[channel];
-    initChannel(root);
+    initChannel(root, channel);
     /* Hospitality currently holds only Divise: open it straight away. */
     if (channel === 'hospitality') {
       var divise = root.querySelector('#divise');
@@ -2825,11 +2945,146 @@
     });
   }
 
+  /* Azienda holds Comunicazioni and Turni above the organigramma
+     payload: the two collapsible sections are built here, when the
+     channel unlocks, from COMUNICAZIONI / TURNI (see the lists near
+     UPDATES for how Gaia's Direzione submissions get published into
+     them). The encrypted payload itself is not touched; if a future
+     edit bakes the sections into the payload, this becomes a no-op.
+     Entry text is inserted with textContent only, never as HTML. */
+  function feedCard(entry){
+    var card = document.createElement('article');
+    card.className = 'feed-card';
+    if (entry.date) {
+      var date = document.createElement('p');
+      date.className = 'feed-date';
+      date.textContent = entry.date;
+      card.appendChild(date);
+    }
+    if (entry.title) {
+      var title = document.createElement('h3');
+      title.className = 'feed-title';
+      title.textContent = entry.title;
+      card.appendChild(title);
+    }
+    if (entry.text) {
+      var text = document.createElement('p');
+      text.className = 'feed-text';
+      text.textContent = entry.text;
+      card.appendChild(text);
+    }
+    if (entry.file && /^https:\/\//i.test(entry.file)) {
+      if (/\.(png|jpe?g|gif|webp)(\?|#|$)/i.test(entry.file)) {
+        var img = document.createElement('img');
+        img.className = 'feed-img';
+        img.src = entry.file;
+        img.alt = entry.title || 'Allegato';
+        img.loading = 'lazy';
+        card.appendChild(img);
+      }
+      var link = document.createElement('a');
+      link.className = 'feed-link';
+      link.href = entry.file;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = entry.fileLabel || 'Apri l\u2019allegato';
+      card.appendChild(link);
+    }
+    return card;
+  }
+  function aziendaSection(id, label, entries, emptyText){
+    var section = document.createElement('section');
+    section.className = 'collapsible';
+    section.id = id;
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    var head = document.createElement('div');
+    head.className = 'sec-head';
+    var h2 = document.createElement('h2');
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'sec-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', id + '-body');
+    toggle.appendChild(document.createTextNode(label));
+    var ind = document.createElement('span');
+    ind.className = 'sec-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    var hint = document.createElement('span');
+    hint.className = 'sec-hint';
+    var icon = document.createElement('span');
+    icon.className = 'sec-icon';
+    ind.appendChild(hint);
+    ind.appendChild(icon);
+    toggle.appendChild(ind);
+    h2.appendChild(toggle);
+    head.appendChild(h2);
+    wrap.appendChild(head);
+    var body = document.createElement('div');
+    body.className = 'sec-body';
+    body.id = id + '-body';
+    body.hidden = true;
+    if (entries.length) {
+      var feed = document.createElement('div');
+      feed.className = 'feed';
+      entries.forEach(function(entry){ feed.appendChild(feedCard(entry)); });
+      body.appendChild(feed);
+    } else {
+      var empty = document.createElement('p');
+      empty.className = 'feed-empty';
+      empty.textContent = emptyText;
+      body.appendChild(empty);
+    }
+    wrap.appendChild(body);
+    section.appendChild(wrap);
+    return section;
+  }
+  function initAziendaSections(scope, channel){
+    if (channel !== 'azienda' || scope.querySelector('#comunicazioni')) return;
+    var sub = scope.querySelector('.channel-sub');
+    if (sub) sub.textContent = 'Comunicazioni, turni e organigramma';
+    var comunicazioni = aziendaSection('comunicazioni', 'Comunicazioni',
+      COMUNICAZIONI, 'Nessuna comunicazione per ora.');
+    var turni = aziendaSection('turni', 'Turni',
+      TURNI, 'Nessun turno pubblicato per ora.');
+    /* Right under the channel header (title, caption, organigramma
+       tabs), before anything else the payload carries. */
+    var hero = scope.querySelector('header.hero');
+    if (hero && hero.parentNode) {
+      hero.parentNode.insertBefore(turni, hero.nextSibling);
+      hero.parentNode.insertBefore(comunicazioni, turni);
+    } else {
+      scope.appendChild(comunicazioni);
+      scope.appendChild(turni);
+    }
+  }
+
+  /* The campagne channel is called "Prodotti" now, caption
+     "Campagne, eventi e guide": the tile and the top bar already say
+     so, and the heading inside the unlocked payload is renamed here
+     so the whole channel reads the same without re-encrypting it. */
+  function initProdottiTitle(scope, channel){
+    if (channel !== 'campagne') return;
+    scope.querySelectorAll('.channel-title').forEach(function(el){
+      if (el.textContent.trim() === 'Campagne e Prodotti') {
+        el.textContent = 'Prodotti';
+        var sub = scope.querySelector('.channel-sub');
+        if (sub) sub.textContent = 'Campagne, eventi e guide';
+      }
+    });
+  }
+
   /* Section headers carry the same coloured icon chip as the tiles on
      the start screen, so a channel page reads as part of the same app.
      The chip is decorative (aria-hidden) and chosen from the section id
      or its heading; unknown sections get a neutral list icon. */
   var SECTION_CHIPS = [
+    { match:/comunicazioni/i, cls:'tile-icon--yellow',
+      svg:'<path d="m3 11 18-5v12L3 14v-3z"></path>' +
+          '<path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>' },
+    { match:/turni/i, cls:'tile-icon--blue',
+      svg:'<circle cx="12" cy="12" r="9"></circle>' +
+          '<path d="M12 7v5l3 2"></path>' },
     { match:/mc\s?caf/i, cls:'tile-icon--orange',
       svg:'<path d="M17 9h1a3.5 3.5 0 0 1 0 7h-1"></path>' +
           '<path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z"></path>' +
@@ -2873,7 +3128,9 @@
     });
   }
 
-  function initChannel(scope){
+  function initChannel(scope, channel){
+    initAziendaSections(scope, channel);
+    initProdottiTitle(scope, channel);
     initSectionChips(scope);
     initOrgTabs(scope);
     initFrittelleMcCafe(scope);
@@ -3049,12 +3306,32 @@
     });
   });
 
+  /* Where each tipo lands, said plainly in the write bar itself:
+     Turni and Comunicazione are published for the managers in the
+     Azienda channel, Altro is taken in charge privately. */
+  var TIPO_PLACEHOLDERS = {
+    'Turni': 'Scrivi i turni, oppure allega la foto della tabella\u2026',
+    'Comunicazione': 'Scrivi la comunicazione per i manager\u2026',
+    'Altro': 'Scrivi liberamente\u2026'
+  };
+  var TIPO_SUCCESS = {
+    'Turni': 'I turni sono stati ricevuti e verranno pubblicati ' +
+             'nella sezione Turni di Azienda.',
+    'Comunicazione': 'La comunicazione \u00e8 stata ricevuta e verr\u00e0 ' +
+                     'pubblicata nella sezione Comunicazioni di Azienda.',
+    'Altro': 'Il messaggio \u00e8 stato ricevuto e verr\u00e0 preso ' +
+             'in carico al pi\u00f9 presto.'
+  };
+  var successText = document.getElementById('direzione-success-text');
   tipoBtns.forEach(function(btn){
     btn.addEventListener('click', function(){
       tipo = btn.getAttribute('data-tipo');
       tipoBtns.forEach(function(b){
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
+      if (TIPO_PLACEHOLDERS[tipo]) {
+        messageInput.placeholder = TIPO_PLACEHOLDERS[tipo];
+      }
     });
   });
 
@@ -3211,6 +3488,9 @@
       renderFiles();
       messageInput.value = '';
       setStatus('', '');
+      if (successText && TIPO_SUCCESS[tipo]) {
+        successText.textContent = TIPO_SUCCESS[tipo];
+      }
       form.hidden = true;
       successEl.hidden = false;
       againBtn.focus();
