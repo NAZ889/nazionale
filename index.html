@@ -3631,7 +3631,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 16, so
+     with the next id (ids keep counting up: the next one is 17, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -3710,7 +3710,7 @@
          until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
-       id        next id in the SAME sequence as UPDATES (next is 14):
+       id        next id in the SAME sequence as UPDATES (next is 17):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
                  separate UPDATES entry for the same thing. Exception:
@@ -3750,7 +3750,11 @@
      the password, so they carry only what managers are meant to read
      in the channel anyway: no codes, no internal links, nothing
      private. The generated bell entry names only the section. */
-  var COMUNICAZIONI = [];
+  var COMUNICAZIONI = [
+    { id: 16, date: '20 dicembre 2026', title: '',
+      text: 'Piano ferie mandato, attendo approvazione',
+      from: 'La Direzione' }
+  ];
   var TURNI = [
     { id: 10, date: '20 dicembre 2026', bell: false,
       title: 'Settimana 4\u201310 gennaio', text: '',
