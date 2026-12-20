@@ -3547,8 +3547,12 @@
          the Monday-to-Sunday table, keep any photo/PDF as `file`,
          and put only extra notes in `text`. One entry per week:
          the section slides left/right between weeks (oldest first),
-         opening on the current week, with an empty next week after
-         the latest published one until its shifts land.
+         always opening on the first week still available. A week
+         eliminates itself once it has ended (from the Monday after
+         its Sunday it is no longer shown), so past weeks never have
+         to be deleted from TURNI by hand. When the latest published
+         week is the current one, an empty next week follows it
+         until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
        id        next id in the SAME sequence as UPDATES (next is 12):
@@ -3579,8 +3583,11 @@
                    apertura:[...], swing:[...], chiusura:[...] }
                  Each shift list holds names as plain strings, or
                  { name:'Nome Cognome', time:'06:30-15:00' } when the
-                 hours/code matter. `date` and `iso` are optional;
-                 `iso` highlights the current day as "Oggi". A shift
+                 hours/code matter. `date` is optional; `iso` should
+                 always be there: it highlights the current day as
+                 "Oggi" and its Monday is what makes the week
+                 eliminate itself once it has ended (without `iso`
+                 the week never expires). A shift
                  with nobody in it stays an empty list and shows a
                  dash. Without `week`, a Turni entry falls back to
                  text/file only.
@@ -4077,6 +4084,14 @@
         if (otherToggle) otherToggle.setAttribute('aria-expanded', 'false');
         if (otherBody) otherBody.hidden = true;
       });
+    }
+    /* Turni is rebuilt every time it opens, so it always opens on
+       the first week still available and a week that has ended
+       disappears on its own, even if the page was left open across
+       the Sunday-to-Monday change. */
+    if (open && section.id === 'turni') {
+      body.textContent = '';
+      body.appendChild(turniPager());
     }
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     body.hidden = !open;
@@ -4736,11 +4751,16 @@
                         Number(parts[2]));
     return isNaN(date.getTime()) ? null : mondayOf(date);
   }
-  /* The weeks as slides, oldest first. Published weeks come from
-     TURNI (newest first there, so reversed here); after the latest
-     one there is always the next week, empty until its shifts are
-     published, so sliding left always shows what comes next. With
-     nothing published yet: this week and next week, both empty. */
+  /* The weeks as slides, oldest first, opening on the first one
+     still available. Published weeks come from TURNI (newest first
+     there, so reversed here). A week eliminates itself once it has
+     ended: from the Monday after its Sunday it is no longer shown,
+     so past weeks never have to be deleted by hand. (An entry
+     without an iso date cannot be aged, so it stays.) When the
+     latest published week is the current one, the next week follows
+     it empty until its shifts are published, so sliding left always
+     shows what comes next. With nothing current or upcoming
+     published: this week and next week, both empty. */
   function turniSlides(){
     var currentMonday = mondayOf(new Date());
     var emptyNote = 'Nessun turno pubblicato per ora. Quando ' +
@@ -4749,7 +4769,16 @@
     var nextNote = 'Turni non ancora pubblicati per questa ' +
       'settimana.';
     var slides = [];
-    if (!TURNI.length) {
+    var latestMonday = null;
+    TURNI.slice().reverse().forEach(function(entry){
+      var monday = entryMonday(entry);
+      if (monday && monday < currentMonday) return;
+      if (monday && (!latestMonday || monday > latestMonday)) {
+        latestMonday = monday;
+      }
+      slides.push({ entry: entry, monday: monday });
+    });
+    if (!slides.length) {
       slides.push({ entry: turniSkeleton(currentMonday, emptyNote),
                     monday: currentMonday });
       slides.push({ entry: turniSkeleton(addDays(currentMonday, 7),
@@ -4757,30 +4786,12 @@
                     monday: addDays(currentMonday, 7) });
       return { slides: slides, start: 0, currentMonday: currentMonday };
     }
-    var latestMonday = null;
-    TURNI.slice().reverse().forEach(function(entry){
-      var monday = entryMonday(entry);
-      if (monday && (!latestMonday || monday > latestMonday)) {
-        latestMonday = monday;
-      }
-      slides.push({ entry: entry, monday: monday });
-    });
-    var start = slides.length - 1;
-    slides.forEach(function(slide, index){
-      if (slide.monday &&
-          slide.monday.getTime() === currentMonday.getTime()) {
-        start = index;
-      }
-    });
     if (!latestMonday || latestMonday <= currentMonday) {
-      var nextMonday = addDays(
-        latestMonday && latestMonday > currentMonday
-          ? latestMonday : currentMonday, 7);
+      var nextMonday = addDays(currentMonday, 7);
       slides.push({ entry: turniSkeleton(nextMonday, nextNote),
                     monday: nextMonday });
     }
-    return { slides: slides, start: start,
-             currentMonday: currentMonday };
+    return { slides: slides, start: 0, currentMonday: currentMonday };
   }
   function slideLabel(slide, currentMonday){
     if (!slide.monday) {
