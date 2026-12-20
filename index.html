@@ -2776,11 +2776,16 @@
   Ogni mattina arrivano due email (Cruscotto Generale e Fasce Orarie).
   Nel canale Cruscotto vanno SOLO i dati di Roma via Nazionale ang.
   via Torino (889): niente altre sedi, niente Totale Mercato.
-  Per aggiornare: sostituire i valori dell'oggetto CRUSCOTTO nello
-  script qui sotto (giorno, periodi, canali, fasce orarie) e la sua
-  dataLabel, poi aggiungere UNA voce "Cruscotto aggiornato" in cima
-  a UPDATES con il prossimo id. La forma dei dati e' documentata nel
-  commento sopra CRUSCOTTO. Nessun obiettivo/target: le email non ne
+  Per aggiornare: costruire l'oggetto dati (giorno, periodi, canali,
+  fasce orarie, dataLabel; forma documentata nel commento sopra
+  CRUSCOTTO_PAYLOAD), cifrarlo con la password condivisa dei manager
+  con lo stesso schema dei canali (AES-256-GCM, chiave via
+  PBKDF2-HMAC-SHA256 a 600.000 iterazioni, salt e IV nuovi ogni
+  volta; passaggi esatti nel commento sopra CRUSCOTTO_PAYLOAD) e
+  sostituire solo CRUSCOTTO_PAYLOAD nello script qui sotto: dati e
+  password non vanno mai scritti in chiaro in questo file. Poi
+  aggiungere UNA voce "Cruscotto aggiornato" in cima a UPDATES con
+  il prossimo id. Nessun obiettivo/target: le email non ne
   contengono, quindi non inventarne.
 -->
 <script>
@@ -2794,7 +2799,10 @@
      with PBKDF2-HMAC-SHA256, per-channel salt + IV, iterations stored in
      the payload). The plaintext is intentionally NOT in this file: without
      the password the payloads below are unreadable, including in the page
-     source. All channels currently share one password, but because each
+     source. The Cruscotto Vendite figures are a separate payload of the
+     same kind (CRUSCOTTO_PAYLOAD, further below), decrypted during
+     unlock with the same password. All channels currently share one
+     password, but because each
      payload is independent, giving one channel a different password later
      only means re-encrypting that one payload and republishing.
      To edit a channel: decrypt its payload with its password (the password
@@ -2881,13 +2889,28 @@
       { name:'AES-GCM', iv:b64ToBytes(payload.iv) }, key, b64ToBytes(payload.data)
     ).then(function(buf){ return new TextDecoder().decode(buf); });
   }
-  /* Resolves with the channel HTML, rejects if the password is wrong. */
+  /* Resolves with the channel HTML, rejects if the password is wrong.
+     For Cruscotto Vendite the sales figures (CRUSCOTTO_PAYLOAD, below)
+     are decrypted here too, with the same password -- typed, remembered
+     for the session, or released by Face ID / fingerprint -- so the
+     channel only ever opens with its figures ready to render, exactly
+     as before, and a wrong password opens neither payload. */
   function unlock(channel, password){
-    if (keyCache[channel]) return decryptWithKey(channel, keyCache[channel]);
-    return deriveKey(password, CHANNELS[channel]).then(function(key){
-      return decryptWithKey(channel, key).then(function(htmlText){
-        keyCache[channel] = key;
-        lastPassword = password;
+    var htmlPromise;
+    if (keyCache[channel]) {
+      htmlPromise = decryptWithKey(channel, keyCache[channel]);
+    } else {
+      htmlPromise = deriveKey(password, CHANNELS[channel]).then(function(key){
+        return decryptWithKey(channel, key).then(function(htmlText){
+          keyCache[channel] = key;
+          lastPassword = password;
+          return htmlText;
+        });
+      });
+    }
+    if (channel !== 'cruscotto') return htmlPromise;
+    return htmlPromise.then(function(htmlText){
+      return decryptCruscotto(password || lastPassword).then(function(){
         return htmlText;
       });
     });
@@ -3438,6 +3461,8 @@
   document.getElementById('bar-lock').addEventListener('click', function(){
     keyCache = {};
     lastPassword = null;
+    CRUSCOTTO = null;
+    cruscottoPromise = null;
     selected = null;
     pendingHash = null;
     pendingOpen = null;
@@ -5545,14 +5570,37 @@
   /* =====================================================================
      Cruscotto Vendite: dati del giorno
      ---------------------------------------------------------------------
-     Built here when the channel unlocks, from CRUSCOTTO below, replacing
-     the old empty layout in the encrypted payload (same pattern as
-     Comunicazioni / Turni / Scadenze prodotti).
+     Built here when the channel unlocks, from CRUSCOTTO below,
+     replacing the old empty layout in the encrypted payload (same
+     pattern as Comunicazioni / Turni / Scadenze prodotti). The
+     figures are encrypted too: CRUSCOTTO_PAYLOAD holds them as JSON
+     under the same scheme as the channels (AES-256-GCM, key via
+     PBKDF2-HMAC-SHA256, 600,000 iterations, its own salt + IV), and
+     unlock() decrypts them with the password that opened the
+     channel -- typed, remembered for the session, or released by
+     Face ID / fingerprint. No figure is in this file in plain text.
 
      DAILY UPDATE (every morning, from the two emails "Cruscotto
      Generale" and "Fasce Orarie"): take ONLY the row for Roma via
      Nazionale ang. via Torino (889) -- no other sedi, no Totale
-     Mercato -- and replace the values below, keeping this shape:
+     Mercato -- build the data object in exactly this shape, then
+     ENCRYPT it and replace CRUSCOTTO_PAYLOAD. Never paste the
+     figures, or the password, into this file in plain text:
+       1. plaintext = JSON.stringify(data), UTF-8 encoded
+       2. salt = 16 fresh random bytes, iv = 12 fresh random bytes
+          (new every morning, never reuse either)
+       3. key = PBKDF2-HMAC-SHA256(shared managers password,
+          trimmed, salt, 600000 iterations, 32-byte output)
+       4. data = AES-256-GCM(key, iv) encryption of plaintext, with
+          the 16-byte auth tag appended to the ciphertext (the
+          WebCrypto layout the channel payloads already use)
+       5. CRUSCOTTO_PAYLOAD = {"kdf":"PBKDF2-SHA256","iter":600000,
+          "salt":base64(salt),"iv":base64(iv),"data":base64(data)}
+       6. verify before publishing: decrypting the new payload with
+          the shared password returns the same JSON, a wrong
+          password fails, and no figure appears in plain text
+          anywhere in this file (comments included).
+     Data shape:
        dataLabel  'Dati del <giorno> <mese> <anno>' (the data day,
                   i.e. yesterday relative to the morning email)
        confronto  'vs <stesso giorno della settimana, anno scorso>'
@@ -5570,63 +5618,37 @@
        fasce      one row per hour: [ora, sales, % sales, gc, nac],
                   in the email's order (07:00 ... 02:00); the peak
                   hour is highlighted automatically.
-     All numbers are raw (15086.11), formatting is Italian at render.
+     All numbers are raw, formatting is Italian at render.
      No obiettivi/targets: the emails contain none, do not invent any.
      After updating, add ONE "Cruscotto aggiornato" entry at the top
      of UPDATES with the next id.
      ===================================================================== */
-  var CRUSCOTTO = {
-    dataLabel: 'Dati del 19 dicembre 2026',
-    confronto: 'vs 20 dicembre 2025',
-    giorno: { sales: 15086.11, salesDelta: 16.24, italiaDelta: 1.35,
-      gc: 1419, gcDelta: -3.34, nac: 10.63, nacDelta: 20.26,
-      item: 5.37, itemDelta: 10.83 },
-    periodi: [
-      { nome: 'Settimana 51', dettaglio: '14\u201320 dicembre',
-        sales: 71295.32, salesDelta: 10.21, gc: 8253, gcDelta: 1.35,
-        nac: 8.64, nacDelta: 8.74, item: 4.63 },
-      { nome: 'Dicembre', dettaglio: '',
-        sales: 215889.77, salesDelta: 2.59, gc: 25060, gcDelta: -3.24,
-        nac: 8.61, nacDelta: 6.03, item: 4.74 },
-      { nome: 'Anno 2026', dettaglio: '',
-        sales: 3812500.97, salesDelta: 4.63, gc: 437411, gcDelta: -2.63,
-        nac: 8.72, nacDelta: 7.46, item: 4.79 }
-    ],
-    canali: [
-      { nome: 'Chiosco', dettaglio: '', sales: 12089.14, contr: 80.1,
-        delta: 10.17, gc: 1145, nac: 10.56,
-        settimana: [59161.78, 10.55], mese: [176988.75, 0.41],
-        anno: [3213202.85, 4.23] },
-      { nome: 'McDelivery', dettaglio: '', sales: 2160.79, contr: 14.3,
-        delta: 79.54, gc: 100, nac: 21.61,
-        settimana: [7859.30, 18.99], mese: [26230.01, 30.26],
-        anno: [356885.02, 21.46] },
-      { nome: 'Front', dettaglio: '', sales: 603.93, contr: 4.0,
-        delta: 8.51, gc: 81, nac: 7.46,
-        settimana: [2938.06, 7.06], mese: [8477.41, -4.22],
-        anno: [161759.86, -5.63] },
-      { nome: 'McCaf\u00e9', dettaglio: '', sales: 232.25, contr: 1.5,
-        delta: -5.03, gc: 93, nac: 2.50,
-        settimana: [1336.18, -26.82], mese: [4193.60, -19.11],
-        anno: [80653.24, -15.75] },
-      { nome: 'Colazioni', dettaglio: '05:00\u201311:00',
-        sales: 123.93, contr: 0.8, delta: -23.05, gc: 19, nac: 6.52,
-        settimana: [866.21, 3.41], mese: [2580.58, -4.75],
-        anno: [60413.84, -3.37] }
-    ],
-    fasce: [
-      ['07:00', 124.14, 0.82, 32, 3.88], ['08:00', 112.36, 0.74, 32, 3.51],
-      ['09:00', 175.42, 1.16, 51, 3.44], ['10:00', 310.42, 2.06, 45, 6.90],
-      ['11:00', 304.24, 2.02, 42, 7.24], ['12:00', 802.15, 5.32, 74, 10.84],
-      ['13:00', 1164.20, 7.72, 106, 10.98], ['14:00', 948.79, 6.29, 99, 9.58],
-      ['15:00', 534.36, 3.54, 79, 6.76], ['16:00', 583.72, 3.87, 80, 7.30],
-      ['17:00', 579.43, 3.84, 67, 8.65], ['18:00', 844.08, 5.60, 82, 10.29],
-      ['19:00', 1418.57, 9.40, 100, 14.19], ['20:00', 1852.38, 12.28, 138, 13.42],
-      ['21:00', 1416.34, 9.39, 93, 15.23], ['22:00', 763.71, 5.06, 64, 11.93],
-      ['23:00', 1221.23, 8.10, 105, 11.63], ['00:00', 1367.66, 9.07, 90, 15.20],
-      ['01:00', 556.82, 3.69, 39, 14.28], ['02:00', 6.09, 0.04, 1, 6.09]
-    ]
-  };
+  var CRUSCOTTO_PAYLOAD = {"kdf":"PBKDF2-SHA256","iter":600000,"salt":"fXfC77Wi0nMHRfOkolnxcA==","iv":"sBgkA3SynIwRmm33","data":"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"};
+  var CRUSCOTTO = null;  // decrypted during unlock, memory only
+  var cruscottoPromise = null;
+
+  /* Decrypts the figures with the password that just unlocked the
+     channel. Cached for the session; "Blocca" clears it together
+     with the keys. Rejects if the password does not fit. */
+  function decryptCruscotto(password){
+    if (CRUSCOTTO) return Promise.resolve(CRUSCOTTO);
+    if (!password) return Promise.reject(new Error('cruscotto-locked'));
+    if (!cruscottoPromise) {
+      cruscottoPromise = deriveKey(password, CRUSCOTTO_PAYLOAD)
+        .then(function(key){
+          return crypto.subtle.decrypt(
+            { name:'AES-GCM', iv:b64ToBytes(CRUSCOTTO_PAYLOAD.iv) },
+            key, b64ToBytes(CRUSCOTTO_PAYLOAD.data));
+        }).then(function(buf){
+          CRUSCOTTO = JSON.parse(new TextDecoder().decode(buf));
+          return CRUSCOTTO;
+        }).catch(function(err){
+          cruscottoPromise = null;
+          throw err;
+        });
+    }
+    return cruscottoPromise;
+  }
 
   function crEl(tag, className, text){
     var el = document.createElement(tag);
@@ -5634,9 +5656,9 @@
     if (text != null) el.textContent = text;
     return el;
   }
-  /* Italian formatting with the thousands dot also on 4-digit numbers
-     (1.419, \u20ac2.160,79), as in the morning emails: toLocaleString
-     ('it-IT') would leave those ungrouped. */
+  /* Italian formatting with the thousands dot also on 4-digit
+     numbers, as in the morning emails: toLocaleString('it-IT')
+     would leave those ungrouped. */
   function crNum(value, decimals){
     var fixed = Math.abs(Number(value)).toFixed(decimals);
     var parts = fixed.split('.');
@@ -5672,7 +5694,8 @@
   }
 
   function initCruscottoVendite(scope, channel){
-    if (channel !== 'cruscotto' || scope.querySelector('#cruscotto-dati')) return;
+    if (channel !== 'cruscotto' || !CRUSCOTTO ||
+        scope.querySelector('#cruscotto-dati')) return;
     var g = CRUSCOTTO.giorno;
 
     var section = crEl('section', 'crusc');
