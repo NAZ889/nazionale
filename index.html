@@ -3496,7 +3496,7 @@
      sections, navigation, labels, links moving, new features such as
      this bell): managers do not need a notification for those.
      When content does change, add one entry at the TOP of UPDATES,
-     with the next id (ids keep counting up: the next one is 13, so
+     with the next id (ids keep counting up: the next one is 14, so
      devices that already saw the earlier entries still get the
      badge). Keep each entry SHORT,
      CLEAR and INVITING: a brief title plus one short line, and always
@@ -3517,6 +3517,11 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [
+    { id: 13, date: '20 dicembre 2026', tag: 'Turni',
+      title: 'Turni aggiornati',
+      text: 'I turni della settimana 21\u201327 dicembre sono stati ' +
+            'aggiornati in Azienda, sezione Turni. Dai un\u2019occhiata!',
+      channel: 'azienda', hash: '#turni' },
     { id: 12, date: '20 dicembre 2026', tag: 'Divise',
       title: 'Divise aggiornate',
       text: 'Controlla chi deve ricevere cosa in Hospitality, ' +
@@ -3560,7 +3565,7 @@
          until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
-       id        next id in the SAME sequence as UPDATES (next is 13):
+       id        next id in the SAME sequence as UPDATES (next is 14):
                  the bell entry for the new comunicazione/turni is
                  generated automatically from this id, so never add a
                  separate UPDATES entry for the same thing. Exception:
@@ -3701,12 +3706,12 @@
         },
         { day: 'Mercoled\u00ec', date: '23 dicembre', iso: '2026-12-23',
           apertura: ['Valentina'],
-          swing: [{ name: 'Gaia', time: '10:00' }, 'Riccardo'],
+          swing: [{ name: 'Gaia', time: '10:00' }, 'Riccardo', { name: 'Mohamed', time: '10:00\u201318:30' }],
           chiusura: ['Leonardo', 'Alina (AFF)']
         },
         { day: 'Gioved\u00ec', date: '24 dicembre', iso: '2026-12-24',
           apertura: ['Gaia'],
-          swing: [{ name: 'Manuel', time: '11:00\u2013chiusura' }, { name: 'Riccardo', time: '11:00' }, { name: 'Mohamed', time: '11:00\u2013chiusura' }],
+          swing: [{ name: 'Manuel', time: '11:00\u2013chiusura' }, { name: 'Riccardo', time: '11:00' }, { name: 'Mohamed', time: '11:00\u201319:30' }],
           chiusura: []
         },
         { day: 'Venerd\u00ec', date: '25 dicembre', iso: '2026-12-25',
@@ -3721,7 +3726,7 @@
         },
         { day: 'Domenica', date: '27 dicembre', iso: '2026-12-27',
           apertura: ['Gabriel', 'Riccardo (AFF)'],
-          swing: ['Leonardo', { name: 'Valentina', time: '14:00' }, 'Mohamed'],
+          swing: ['Leonardo', { name: 'Valentina', time: '14:00' }],
           chiusura: ['Manuel']
         }
       ] }
