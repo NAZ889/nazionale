@@ -2062,6 +2062,148 @@
     .roster-card{border-radius:18px}
     header.hero section#comunicazioni.collapsible{padding-top:18px}
   }
+  /* ---------- Turni: scorrimento tra le settimane ----------------------
+     La tabella dei 7 giorni resta la stessa; le settimane stanno una
+     accanto all'altra e si scorre a sinistra/destra (dito, frecce o
+     puntini) per vedere la prossima. */
+  .roster-pager-bar{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  }
+  .roster-pager-btn{
+    flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:50%;background:rgba(255,255,255,.06);
+    border:1px solid var(--app-border-strong);color:var(--app-text);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .roster-pager-btn:hover:not(:disabled){border-color:rgba(141,188,245,.55);color:#fff}
+  .roster-pager-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .roster-pager-btn:disabled{opacity:.35;cursor:default}
+  .roster-pager-btn svg{display:block}
+  .roster-pager-label{
+    flex:1 1 auto;min-width:0;text-align:center;
+    font-size:15px;font-weight:800;letter-spacing:-.01em;color:#fff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .roster-viewport{
+    overflow:hidden;border-radius:20px;
+    touch-action:pan-y;cursor:grab;
+  }
+  .roster-viewport:active{cursor:grabbing}
+  .roster-viewport:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+  .roster-track{
+    display:flex;align-items:flex-start;
+    transition:transform .34s cubic-bezier(.32,.72,.24,1);
+    will-change:transform;
+  }
+  .roster-track.is-dragging{transition:none}
+  .roster-slide{flex:0 0 100%;min-width:0}
+  .roster-dots{
+    display:flex;justify-content:center;gap:4px;margin-top:10px;
+  }
+  .roster-dot{
+    width:32px;height:32px;min-height:32px;padding:0;border:0;background:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .roster-dot::before{
+    content:"";width:8px;height:8px;border-radius:99px;
+    background:rgba(255,255,255,.28);
+    transition:width .2s ease,background-color .2s ease;
+  }
+  .roster-dot[aria-current="true"]::before{width:22px;background:#8dbcf5}
+  .roster-dot:focus-visible{outline:3px solid var(--yellow);outline-offset:1px;border-radius:99px}
+  @media (prefers-reduced-motion:reduce){
+    .roster-track,.roster-dot::before{transition:none}
+  }
+  @media (max-width:640px){
+    .roster-viewport{border-radius:18px}
+    .roster-pager-label{font-size:14.5px}
+  }
+  @media print{
+    .roster-pager-bar,.roster-dots{display:none!important}
+    .roster-viewport{overflow:visible}
+    .roster-track{display:block;transform:none!important}
+    .roster-slide{margin-bottom:14px}
+  }
+
+  /* ---------- Prodotti: Scadenze prodotti ------------------------------
+     Sezione a se' dentro Prodotti (vedi initScadenzeProdotti), distinta
+     da Timeline: qui stanno le scadenze dei prodotti, in ordine di
+     data, con quelle scadute o vicine in evidenza. Testata con il
+     bordo rosso della sezione, come Comunicazioni e Turni portano
+     il loro colore in Azienda. */
+  section#scadenze-prodotti .sec-toggle{border-color:rgba(255,106,95,.26)}
+  section#scadenze-prodotti .sec-toggle:hover{border-color:rgba(255,106,95,.5)}
+  .scadenze-card{
+    background:var(--app-surface);border:1px solid var(--app-border);
+    box-shadow:var(--app-top-light);border-radius:20px;overflow:hidden;
+  }
+  .scadenze-list{margin:0;padding:0;list-style:none}
+  .scadenze-row{
+    display:grid;grid-template-columns:72px 1fr auto;align-items:center;
+    gap:6px 18px;padding:15px 20px;
+  }
+  .scadenze-row + .scadenze-row{border-top:1px solid var(--app-border)}
+  .scadenze-row.is-expired{background:rgba(218,41,28,.08)}
+  .scadenze-row.is-soon{background:rgba(255,199,44,.05)}
+  .scadenze-date{text-align:center}
+  .scadenze-day{
+    display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;
+    line-height:1;color:#fff;
+  }
+  .scadenze-row.is-expired .scadenze-day{color:#ff8a7d}
+  .scadenze-mon{
+    display:block;margin-top:3px;font-size:11px;font-weight:800;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--app-faint);
+  }
+  .scadenze-main{min-width:0}
+  .scadenze-name{
+    display:block;font-size:16.5px;font-weight:800;letter-spacing:-.015em;
+    line-height:1.25;color:#fff;overflow-wrap:break-word;
+  }
+  .scadenze-note{
+    display:block;margin-top:2px;font-size:14px;font-weight:600;
+    line-height:1.4;color:var(--app-muted);overflow-wrap:break-word;
+  }
+  .scadenze-pill{
+    justify-self:end;padding:5px 12px;border-radius:99px;white-space:nowrap;
+    background:rgba(255,255,255,.06);border:1px solid var(--app-border-strong);
+    color:var(--app-muted);font-size:12px;font-weight:800;
+    letter-spacing:.05em;text-transform:uppercase;
+  }
+  .scadenze-pill.is-soon{
+    background:rgba(255,199,44,.14);border-color:rgba(255,199,44,.34);
+    color:var(--yellow-ink);
+  }
+  .scadenze-pill.is-expired{
+    background:rgba(218,41,28,.2);border-color:rgba(255,106,95,.42);
+    color:#ff8a7d;
+  }
+  .scadenze-empty{
+    display:flex;align-items:center;gap:16px;
+    background:var(--app-surface);border:1px dashed rgba(255,106,95,.38);
+    border-radius:20px;padding:20px;
+  }
+  .scadenze-empty-icon{width:48px;height:48px;border-radius:14px}
+  .scadenze-empty-icon svg{display:block;width:24px;height:24px}
+  .scadenze-empty p{margin:0}
+  .scadenze-empty b{display:block;font-size:17px;font-weight:800;letter-spacing:-.015em;color:#fff}
+  .scadenze-empty span{display:block;margin-top:3px;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--app-muted)}
+  @media (max-width:640px){
+    .scadenze-card,.scadenze-empty{border-radius:18px}
+    .scadenze-empty{padding:18px;gap:14px}
+    .scadenze-row{grid-template-columns:56px 1fr;padding:14px 16px;gap:4px 14px}
+    .scadenze-day{font-size:26px}
+    .scadenze-pill{grid-column:2;justify-self:start;margin-top:4px}
+  }
+  @media print{
+    .scadenze-card,.scadenze-empty{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
+    .scadenze-day,.scadenze-name,.scadenze-empty b{color:#171a17}
+    .scadenze-row.is-expired .scadenze-day{color:#c91f18}
+    .scadenze-note,.scadenze-mon,.scadenze-empty span{color:#565f56}
+    .scadenze-pill{background:#ffffff;border-color:#b9beb2;color:#171a17}
+  }
   @media print{
     .notice-card,.notice-empty{background:#ffffff;border-color:#d9dcd4;box-shadow:none}
     .notice-title,.notice-empty b,.roster-title,.roster-day-name{color:#171a17}
@@ -2118,7 +2260,7 @@
         <span class="tile-icon tile-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="12"></line><line x1="12" y1="20" x2="12" y2="5"></line><line x1="19" y1="20" x2="19" y2="9"></line></svg></span>
         <span class="tile-text">
           <span class="tile-name">Cruscotto Vendite</span>
-          <span class="tile-desc">Vendite del ristorante</span>
+          <span class="tile-desc">Vendite e Obiettivi</span>
           <span class="tile-loading">Apertura&hellip;</span>
         </span>
         <span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg></span>
@@ -2127,7 +2269,7 @@
         <span class="tile-icon tile-icon--red" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"></path><circle cx="7.5" cy="7.5" r="1" fill="currentColor"></circle></svg></span>
         <span class="tile-text">
           <span class="tile-name">Prodotti</span>
-          <span class="tile-desc">Campagne, eventi e guide</span>
+          <span class="tile-desc">Campagne, eventi, guide e scadenze</span>
           <span class="tile-loading">Apertura&hellip;</span>
         </span>
         <span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg></span>
@@ -2297,6 +2439,7 @@
   var HASH_CHANNEL = {
     campagne:'campagne', mccafe:'campagne', happymeal:'campagne',
     timeline:'campagne', archivio:'campagne',
+    scadenze:'campagne', 'scadenze-prodotti':'campagne',
     divise:'hospitality',
     comunicazioni:'azienda', turni:'azienda',
     'org-nazionale':'azienda', 'org-prime':'azienda'
@@ -2665,7 +2808,10 @@
        - tipo "Turni" -> add or replace the entry at the TOP of TURNI:
          transcribe the roster into `week` (below) so it renders as
          the Monday-to-Sunday table, keep any photo/PDF as `file`,
-         and put only extra notes in `text`.
+         and put only extra notes in `text`. One entry per week:
+         the section slides left/right between weeks (oldest first),
+         opening on the current week, with an empty next week after
+         the latest published one until its shifts land.
        - tipo "Altro" never lands here; it goes to Momo first.
      Entry shape: { id, date, title, text, file, fileLabel, from, week }
        id        next id in the SAME sequence as UPDATES (next is 7):
@@ -2697,6 +2843,26 @@
      private. The generated bell entry names only the section. */
   var COMUNICAZIONI = [];
   var TURNI = [];
+
+  /* =====================================================================
+     Prodotti: Scadenze prodotti
+     ---------------------------------------------------------------------
+     The distinct "Scadenze prodotti" section inside the Prodotti
+     channel is built from this list when the channel unlocks
+     (initScadenzeProdotti below), so the encrypted campagne payload
+     stays untouched. Entries render in expiry order, expired and
+     near ones highlighted, with a "Scaduto / Oggi / Domani / tra N
+     giorni" pill counted from the day the page is opened.
+     Entry shape: { prodotto, scadenza, note }
+       prodotto  product name as managers know it
+       scadenza  expiry date, ISO 'YYYY-MM-DD' (e.g. '2027-01-31')
+       note      optional, e.g. quantity or where it is stored
+     Like COMUNICAZIONI / TURNI this list is readable in the page
+     source before the password, so it carries only what managers
+     are meant to read in the channel anyway: no codes, no internal
+     links, nothing private. If a future edit bakes the section into
+     the encrypted payload directly, the builder becomes a no-op. */
+  var SCADENZE_PRODOTTI = [];
 
   /* Bell entries: the hand-written UPDATES plus one generated entry
      per comunicazione / turni publication, newest first. */
@@ -3317,6 +3483,12 @@
       head.appendChild(date);
     }
     card.appendChild(head);
+    if (entry.emptyNote) {
+      var emptyNote = document.createElement('p');
+      emptyNote.className = 'roster-empty-note';
+      emptyNote.textContent = entry.emptyNote;
+      card.appendChild(emptyNote);
+    }
     if (entry.week && entry.week.length) {
       card.appendChild(rosterGrid(entry.week));
     }
@@ -3334,22 +3506,241 @@
     }
     return card;
   }
-  function turniEmpty(){
-    /* No roster yet: the week table is already there, empty, so the
-       shape of the section is clear before the first shifts land. */
-    var card = turniCard({ title:'Turni della settimana' });
-    var note = document.createElement('p');
-    note.className = 'roster-empty-note';
-    note.textContent = 'Nessun turno pubblicato per ora. Quando ' +
+  var MONTHS_FULL = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio',
+                     'giugno', 'luglio', 'agosto', 'settembre', 'ottobre',
+                     'novembre', 'dicembre'];
+  function mondayOf(date){
+    var monday = new Date(date.getFullYear(), date.getMonth(),
+                          date.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return monday;
+  }
+  function addDays(date, days){
+    var next = new Date(date.getFullYear(), date.getMonth(),
+                        date.getDate());
+    next.setDate(next.getDate() + days);
+    return next;
+  }
+  function isoOf(date){
+    return date.getFullYear() + '-' +
+      ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+      ('0' + date.getDate()).slice(-2);
+  }
+  function weekRange(monday){
+    var sunday = addDays(monday, 6);
+    if (monday.getMonth() === sunday.getMonth()) {
+      return monday.getDate() + '\u2013' + sunday.getDate() + ' ' +
+        MONTHS_FULL[sunday.getMonth()];
+    }
+    return monday.getDate() + ' ' + MONTHS_FULL[monday.getMonth()] +
+      ' \u2013 ' + sunday.getDate() + ' ' +
+      MONTHS_FULL[sunday.getMonth()];
+  }
+  /* A week with no shifts yet: the 7-day table is already there,
+     dated, so the shape is clear before the roster lands. */
+  function turniSkeleton(monday, note){
+    return {
+      title: 'Settimana ' + weekRange(monday),
+      emptyNote: note,
+      week: ROSTER_DAYS.map(function(day, index){
+        var date = addDays(monday, index);
+        return {
+          day: day,
+          date: date.getDate() + ' ' + MONTHS_FULL[date.getMonth()],
+          iso: isoOf(date),
+          apertura: [], swing: [], chiusura: []
+        };
+      })
+    };
+  }
+  function entryMonday(entry){
+    var iso = entry.week && entry.week[0] && entry.week[0].iso;
+    if (!iso) return null;
+    var parts = String(iso).split('-');
+    var date = new Date(Number(parts[0]), Number(parts[1]) - 1,
+                        Number(parts[2]));
+    return isNaN(date.getTime()) ? null : mondayOf(date);
+  }
+  /* The weeks as slides, oldest first. Published weeks come from
+     TURNI (newest first there, so reversed here); after the latest
+     one there is always the next week, empty until its shifts are
+     published, so sliding left always shows what comes next. With
+     nothing published yet: this week and next week, both empty. */
+  function turniSlides(){
+    var currentMonday = mondayOf(new Date());
+    var emptyNote = 'Nessun turno pubblicato per ora. Quando ' +
       'arrivano, li trovi qui giorno per giorno: apertura, swing ' +
       'e chiusura.';
-    card.insertBefore(note, card.children[1] || null);
-    card.appendChild(rosterGrid(ROSTER_DAYS.map(function(day){
-      return { day:day, apertura:[], swing:[], chiusura:[] };
-    })));
-    return card;
+    var nextNote = 'Turni non ancora pubblicati per questa ' +
+      'settimana.';
+    var slides = [];
+    if (!TURNI.length) {
+      slides.push({ entry: turniSkeleton(currentMonday, emptyNote),
+                    monday: currentMonday });
+      slides.push({ entry: turniSkeleton(addDays(currentMonday, 7),
+                                         nextNote),
+                    monday: addDays(currentMonday, 7) });
+      return { slides: slides, start: 0, currentMonday: currentMonday };
+    }
+    var latestMonday = null;
+    TURNI.slice().reverse().forEach(function(entry){
+      var monday = entryMonday(entry);
+      if (monday && (!latestMonday || monday > latestMonday)) {
+        latestMonday = monday;
+      }
+      slides.push({ entry: entry, monday: monday });
+    });
+    var start = slides.length - 1;
+    slides.forEach(function(slide, index){
+      if (slide.monday &&
+          slide.monday.getTime() === currentMonday.getTime()) {
+        start = index;
+      }
+    });
+    if (!latestMonday || latestMonday <= currentMonday) {
+      var nextMonday = addDays(
+        latestMonday && latestMonday > currentMonday
+          ? latestMonday : currentMonday, 7);
+      slides.push({ entry: turniSkeleton(nextMonday, nextNote),
+                    monday: nextMonday });
+    }
+    return { slides: slides, start: start,
+             currentMonday: currentMonday };
   }
-  function aziendaSection(id, label, entries, renderEntry, renderEmpty){
+  function slideLabel(slide, currentMonday){
+    if (!slide.monday) {
+      return slide.entry.title || 'Turni della settimana';
+    }
+    var diff = Math.round((slide.monday - currentMonday) / 604800000);
+    var name = diff === 0 ? 'Questa settimana' :
+      diff === 1 ? 'Prossima settimana' :
+      diff === -1 ? 'Settimana scorsa' :
+      'Settimana ' + weekRange(slide.monday);
+    return diff >= -1 && diff <= 1
+      ? name + ' \u00b7 ' + weekRange(slide.monday) : name;
+  }
+  /* Turni pager: the 7-day tables side by side, one week per slide.
+     Slide with a finger (or mouse drag), the arrows, the dots, or
+     the keyboard when the table is focused. */
+  function turniPager(){
+    var data = turniSlides();
+    var slides = data.slides;
+    var index = data.start;
+    var pager = document.createElement('div');
+    pager.className = 'roster-pager';
+    var bar = document.createElement('div');
+    bar.className = 'roster-pager-bar';
+    function pagerButton(label, path){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'roster-pager-btn';
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" ' +
+        'stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+      return btn;
+    }
+    var prevBtn = pagerButton('Settimana precedente',
+      '<polyline points="15 5 8 12 15 19"></polyline>');
+    var nextBtn = pagerButton('Settimana successiva',
+      '<polyline points="9 5 16 12 9 19"></polyline>');
+    var label = document.createElement('span');
+    label.className = 'roster-pager-label';
+    label.setAttribute('aria-live', 'polite');
+    bar.appendChild(prevBtn);
+    bar.appendChild(label);
+    bar.appendChild(nextBtn);
+    pager.appendChild(bar);
+    var viewport = document.createElement('div');
+    viewport.className = 'roster-viewport';
+    viewport.setAttribute('tabindex', '0');
+    viewport.setAttribute('role', 'region');
+    viewport.setAttribute('aria-label',
+      'Turni per settimana: scorri a sinistra o a destra per ' +
+      'cambiare settimana');
+    var track = document.createElement('div');
+    track.className = 'roster-track';
+    slides.forEach(function(slide){
+      var cell = document.createElement('div');
+      cell.className = 'roster-slide';
+      cell.appendChild(turniCard(slide.entry));
+      track.appendChild(cell);
+    });
+    viewport.appendChild(track);
+    pager.appendChild(viewport);
+    var dots = document.createElement('div');
+    dots.className = 'roster-dots';
+    var dotBtns = slides.map(function(slide, i){
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'roster-dot';
+      dot.setAttribute('aria-label',
+        slideLabel(slide, data.currentMonday));
+      dot.addEventListener('click', function(){ goTo(i); });
+      dots.appendChild(dot);
+      return dot;
+    });
+    pager.appendChild(dots);
+    function goTo(next){
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      track.style.transform =
+        'translateX(' + (-index * 100) + '%)';
+      label.textContent =
+        slideLabel(slides[index], data.currentMonday);
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === slides.length - 1;
+      dotBtns.forEach(function(dot, i){
+        if (i === index) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+    prevBtn.addEventListener('click', function(){ goTo(index - 1); });
+    nextBtn.addEventListener('click', function(){ goTo(index + 1); });
+    viewport.addEventListener('keydown', function(event){
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault(); goTo(index - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault(); goTo(index + 1);
+      }
+    });
+    /* Drag / swipe: follow the finger, then snap to the nearest
+       week. Vertical scrolling stays with the page (pan-y). */
+    var dragX = null;
+    viewport.addEventListener('pointerdown', function(event){
+      if (event.target.closest &&
+          event.target.closest('a, button')) return;
+      dragX = event.clientX;
+      track.classList.add('is-dragging');
+      try { viewport.setPointerCapture(event.pointerId); } catch(e){}
+    });
+    viewport.addEventListener('pointermove', function(event){
+      if (dragX === null) return;
+      var dx = event.clientX - dragX;
+      /* Resistance at the first and last week. */
+      if ((index === 0 && dx > 0) ||
+          (index === slides.length - 1 && dx < 0)) dx = dx / 3;
+      track.style.transform = 'translateX(calc(' +
+        (-index * 100) + '% + ' + dx + 'px))';
+    });
+    function endDrag(event){
+      if (dragX === null) return;
+      var dx = event.clientX - dragX;
+      dragX = null;
+      track.classList.remove('is-dragging');
+      goTo(index + (dx <= -56 ? 1 : dx >= 56 ? -1 : 0));
+    }
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', function(){
+      dragX = null;
+      track.classList.remove('is-dragging');
+      goTo(index);
+    });
+    goTo(index);
+    return pager;
+  }
+  function aziendaSection(id, label, entries, renderEntry, renderEmpty,
+                          customBody){
     var section = document.createElement('section');
     section.className = 'collapsible';
     section.id = id;
@@ -3381,7 +3772,9 @@
     body.className = 'sec-body';
     body.id = id + '-body';
     body.hidden = true;
-    if (entries.length) {
+    if (customBody) {
+      body.appendChild(customBody);
+    } else if (entries.length) {
       var feed = document.createElement('div');
       feed.className = 'feed';
       entries.forEach(function(entry){ feed.appendChild(renderEntry(entry)); });
@@ -3400,7 +3793,7 @@
     var comunicazioni = aziendaSection('comunicazioni', 'Comunicazioni',
       COMUNICAZIONI, comunicazioneCard, comunicazioniEmpty);
     var turni = aziendaSection('turni', 'Turni',
-      TURNI, turniCard, turniEmpty);
+      [], null, null, turniPager());
     /* At the top of the channel, in this order: Comunicazioni,
        Turni, then Organigramma. The organigramma lives inside the
        channel header (its heading and restaurant tabs), so the two
@@ -3429,18 +3822,191 @@
   }
 
   /* The campagne channel is called "Prodotti" now, caption
-     "Campagne, eventi e guide": the tile and the top bar already say
-     so, and the heading inside the unlocked payload is renamed here
-     so the whole channel reads the same without re-encrypting it. */
+     "Campagne, eventi, guide e scadenze": the tile and the top bar
+     already say so, and the heading inside the unlocked payload is
+     renamed here so the whole channel reads the same without
+     re-encrypting it. The Cruscotto caption likewise reads
+     "Vendite e Obiettivi" on the tile and inside the channel. */
   function initProdottiTitle(scope, channel){
+    if (channel === 'cruscotto') {
+      var cruscottoSub = scope.querySelector('.channel-sub');
+      if (cruscottoSub) cruscottoSub.textContent = 'Vendite e Obiettivi';
+      return;
+    }
     if (channel !== 'campagne') return;
     scope.querySelectorAll('.channel-title').forEach(function(el){
       if (el.textContent.trim() === 'Campagne e Prodotti') {
         el.textContent = 'Prodotti';
-        var sub = scope.querySelector('.channel-sub');
-        if (sub) sub.textContent = 'Campagne, eventi e guide';
       }
     });
+    var sub = scope.querySelector('.channel-sub');
+    if (sub) sub.textContent = 'Campagne, eventi, guide e scadenze';
+  }
+
+  /* Scadenze prodotti: a section of its own inside Prodotti, distinct
+     from Timeline (which keeps the campaign dates). Built here when
+     the channel unlocks, from SCADENZE_PRODOTTI, and placed after
+     Timeline and before Archivio, with its own "Scadenze" entry in
+     the channel tab bar. Entry text is inserted with textContent
+     only, never as HTML. */
+  var SCADENZE_MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu',
+                         'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  function scadenzeRow(entry, today){
+    var parts = String(entry.scadenza || '').split('-');
+    var expiry = new Date(Number(parts[0]), Number(parts[1]) - 1,
+                          Number(parts[2]));
+    var valid = parts.length === 3 && !isNaN(expiry.getTime());
+    var days = valid
+      ? Math.round((expiry - today) / 86400000) : null;
+    var state = days === null ? '' :
+      (days < 0 || days === 0 ? ' is-expired' :
+       (days <= 7 ? ' is-soon' : ''));
+    var row = document.createElement('li');
+    row.className = 'scadenze-row' + state;
+    var date = document.createElement('span');
+    date.className = 'scadenze-date';
+    var day = document.createElement('span');
+    day.className = 'scadenze-day';
+    day.textContent = valid ? String(expiry.getDate()) : '\u2014';
+    var mon = document.createElement('span');
+    mon.className = 'scadenze-mon';
+    mon.textContent = valid
+      ? SCADENZE_MONTHS[expiry.getMonth()] + ' ' + expiry.getFullYear()
+      : '';
+    date.appendChild(day);
+    date.appendChild(mon);
+    row.appendChild(date);
+    var main = document.createElement('span');
+    main.className = 'scadenze-main';
+    var name = document.createElement('span');
+    name.className = 'scadenze-name';
+    name.textContent = entry.prodotto || '';
+    main.appendChild(name);
+    if (entry.note) {
+      var note = document.createElement('span');
+      note.className = 'scadenze-note';
+      note.textContent = entry.note;
+      main.appendChild(note);
+    }
+    row.appendChild(main);
+    if (days !== null) {
+      var pill = document.createElement('span');
+      pill.className = 'scadenze-pill' + state;
+      pill.textContent = days < 0 ? 'Scaduto' :
+        days === 0 ? 'Scade oggi' :
+        days === 1 ? 'Scade domani' :
+        'Tra ' + days + ' giorni';
+      row.appendChild(pill);
+    }
+    return row;
+  }
+  function scadenzeEmpty(){
+    var empty = document.createElement('div');
+    empty.className = 'scadenze-empty';
+    var icon = document.createElement('span');
+    icon.className = 'tile-icon tile-icon--blue scadenze-empty-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ' +
+      'aria-hidden="true">' +
+      '<rect x="3" y="5" width="18" height="16" rx="3"></rect>' +
+      '<path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
+    empty.appendChild(icon);
+    var text = document.createElement('p');
+    var bold = document.createElement('b');
+    bold.textContent = 'Nessuna scadenza registrata per ora.';
+    var sub = document.createElement('span');
+    sub.textContent = 'Le scadenze dei prodotti compariranno qui, ' +
+      'in ordine di data, con quelle pi\u00f9 vicine in evidenza.';
+    text.appendChild(bold);
+    text.appendChild(sub);
+    empty.appendChild(text);
+    return empty;
+  }
+  function initScadenzeProdotti(scope, channel){
+    if (channel !== 'campagne' ||
+        scope.querySelector('#scadenze-prodotti')) return;
+    var section = document.createElement('section');
+    section.className = 'collapsible';
+    section.id = 'scadenze-prodotti';
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    var head = document.createElement('div');
+    head.className = 'sec-head';
+    var h2 = document.createElement('h2');
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'sec-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'scadenze-prodotti-body');
+    toggle.appendChild(document.createTextNode('Scadenze prodotti'));
+    var ind = document.createElement('span');
+    ind.className = 'sec-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    var hint = document.createElement('span');
+    hint.className = 'sec-hint';
+    var secIcon = document.createElement('span');
+    secIcon.className = 'sec-icon';
+    ind.appendChild(hint);
+    ind.appendChild(secIcon);
+    toggle.appendChild(ind);
+    h2.appendChild(toggle);
+    head.appendChild(h2);
+    wrap.appendChild(head);
+    var body = document.createElement('div');
+    body.className = 'sec-body';
+    body.id = 'scadenze-prodotti-body';
+    body.hidden = true;
+    if (SCADENZE_PRODOTTI.length) {
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(),
+                           now.getDate());
+      var card = document.createElement('div');
+      card.className = 'scadenze-card';
+      var list = document.createElement('ul');
+      list.className = 'scadenze-list';
+      SCADENZE_PRODOTTI.slice().sort(function(a, b){
+        return String(a.scadenza).localeCompare(String(b.scadenza));
+      }).forEach(function(entry){
+        list.appendChild(scadenzeRow(entry, today));
+      });
+      card.appendChild(list);
+      body.appendChild(card);
+    } else {
+      body.appendChild(scadenzeEmpty());
+    }
+    wrap.appendChild(body);
+    section.appendChild(wrap);
+    /* After Timeline, before Archivio: scadenze sit with the dates,
+       but as their own section, not inside Timeline. */
+    var timeline = scope.querySelector('#timeline');
+    var archivio = scope.querySelector('#archivio');
+    if (timeline && timeline.parentNode) {
+      timeline.parentNode.insertBefore(section, timeline.nextSibling);
+    } else if (archivio && archivio.parentNode) {
+      archivio.parentNode.insertBefore(section, archivio);
+    } else {
+      var main = scope.querySelector('.channel-main') || scope;
+      main.appendChild(section);
+    }
+    /* Its own entry in the channel tab bar, after Timeline. */
+    var jumpWrap = scope.querySelector('nav.jump .wrap') ||
+                   scope.querySelector('nav.jump');
+    if (jumpWrap && !jumpWrap.querySelector('a[href="#scadenze-prodotti"]')) {
+      var link = document.createElement('a');
+      link.href = '#scadenze-prodotti';
+      link.textContent = 'Scadenze';
+      var timelineLink = jumpWrap.querySelector('a[href="#timeline"]');
+      var archivioLink = jumpWrap.querySelector('a[href="#archivio"]');
+      if (timelineLink && timelineLink.parentNode === jumpWrap) {
+        jumpWrap.insertBefore(link, timelineLink.nextSibling);
+      } else if (archivioLink && archivioLink.parentNode === jumpWrap) {
+        jumpWrap.insertBefore(link, archivioLink);
+      } else {
+        jumpWrap.appendChild(link);
+      }
+    }
   }
 
   /* Section headers carry the same coloured icon chip as the tiles on
@@ -3500,6 +4066,7 @@
   function initChannel(scope, channel){
     initAziendaSections(scope, channel);
     initProdottiTitle(scope, channel);
+    initScadenzeProdotti(scope, channel);
     initSectionChips(scope);
     initOrgTabs(scope);
     initFrittelleMcCafe(scope);
