@@ -2754,10 +2754,19 @@
      home (dopo Entra): colore acceso diverso dai canali, apre il
      piano di oggi calcolato nel browser dai dati cifrati. Il piano
      cambia da solo ogni giorno alle 06:00 (Europe/Rome). */
-  .picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
-  .picker-head .gate-sub{margin-bottom:28px}
+  /* Testata home in flusso normale: titolo a sinistra, pulsante
+     OGGI a destra, spazio riservato sotto la riga. Il margine sotto
+     il sottotitolo collassava fuori dalla riga e la griglia partiva
+     attaccata al cerchio, che sembrava entrare nelle schede. */
+  .picker-head{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;column-gap:20px;margin:0 0 26px;
+  }
+  .picker-head > div{min-width:0}
+  .picker-head h1{margin:0 0 7px}
+  .picker-head .gate-sub{margin:0}
   .oggi-btn{
-    flex:0 0 auto;width:104px;height:104px;border-radius:50%;border:0;
+    flex:0 0 auto;width:96px;height:96px;border-radius:50%;border:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     background:radial-gradient(120% 120% at 30% 22%,#ffb03a 0%,#ff6a3d 52%,#f23d2e 100%);
     color:#fff;cursor:pointer;position:relative;
@@ -2767,14 +2776,14 @@
     transition:transform .15s ease,box-shadow .15s ease;
   }
   .oggi-btn::after{
-    content:"";position:absolute;inset:-7px;border-radius:50%;
+    content:"";position:absolute;inset:-5px;border-radius:50%;
     border:2px solid rgba(255,106,61,.45);pointer-events:none;
     animation:oggi-pulse 2.6s ease-out infinite;
   }
   @keyframes oggi-pulse{
-    0%{transform:scale(.94);opacity:.9}
-    70%{transform:scale(1.1);opacity:0}
-    100%{transform:scale(1.1);opacity:0}
+    0%{transform:scale(.95);opacity:.9}
+    70%{transform:scale(1.07);opacity:0}
+    100%{transform:scale(1.07);opacity:0}
   }
   .oggi-btn:hover{transform:translateY(-2px) scale(1.02)}
   .oggi-btn:active{transform:scale(.96);box-shadow:0 8px 20px rgba(242,61,46,.35),
@@ -2784,12 +2793,18 @@
     text-shadow:0 1px 3px rgba(120,10,0,.35)}
   .oggi-btn-date{font-size:11.5px;font-weight:700;letter-spacing:.04em;
     color:rgba(255,255,255,.92);text-transform:capitalize;line-height:1.15;
-    text-align:center;padding:0 10px}
+    text-align:center;padding:0 10px;white-space:nowrap}
   @media (max-width:640px){
-    .oggi-btn{width:88px;height:88px}
-    .oggi-btn-label{font-size:20px}
-    .oggi-btn-date{font-size:10.5px}
-    .picker-head{gap:12px}
+    .picker-head{column-gap:14px;margin-bottom:22px}
+    .oggi-btn{width:84px;height:84px}
+    .oggi-btn-label{font-size:19px}
+    .oggi-btn-date{font-size:10px}
+  }
+  @media (max-width:380px){
+    .picker-head{column-gap:12px;margin-bottom:20px}
+    .oggi-btn{width:78px;height:78px}
+    .oggi-btn-label{font-size:17.5px}
+    .oggi-btn-date{font-size:9.5px;padding:0 6px}
   }
   @media (prefers-reduced-motion:reduce){
     .oggi-btn::after{animation:none}
