@@ -2810,10 +2810,11 @@
     .oggi-btn::after{animation:none}
     .oggi-btn{transition:none}
   }
-  /* Vista Oggi: stessa lingua scura della home. Niente titoli di
-     sezione, niente anteprima di domani, niente riepiloghi di stato:
-     solo una lista pulita di dettagli e promemoria di oggi, ogni
-     riga con la sua icona colorata. */
+  /* Vista Oggi: stessa lingua scura della home. In alto la sezione
+     "Turno" (manager in turno + Cruscotto), sotto "Piano di Oggi"
+     con i dettagli e promemoria del giorno, ogni riga con la sua
+     icona colorata. Niente anteprima di domani e niente campagne
+     in corso: quelli si ripetono ogni giorno. */
   .oggi-hero{
     background:
       radial-gradient(520px 300px at 85% -120px,rgba(255,106,61,.22),transparent 68%),
@@ -2867,6 +2868,48 @@
   .oggi-chev{flex:0 0 auto;color:rgba(255,255,255,.34);display:grid;place-items:center}
   .oggi-quiet{justify-content:flex-start}
   .oggi-quiet .oggi-text{font-size:16px;font-weight:700;color:#fff}
+  .oggi-sec{margin:0 0 26px}
+  .oggi-sec:last-child{margin-bottom:0}
+  .oggi-sec-title{font-size:13px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:#ff9a5c;margin:0 2px 12px}
+  .oggi-turno-card{
+    background:#171a17;border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;padding:6px 16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .oggi-turno-block{padding:12px 0}
+  .oggi-turno-block + .oggi-turno-block{
+    border-top:1px solid rgba(255,255,255,.08)}
+  button.oggi-turno-block{display:block;width:100%;text-align:left;
+    background:none;border:0;
+    color:inherit;font:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  button.oggi-turno-block:focus-visible{outline:3px solid var(--yellow);
+    outline-offset:3px;border-radius:10px}
+  .oggi-turno-head{display:flex;align-items:baseline;gap:8px;
+    flex-wrap:wrap;margin-bottom:8px}
+  .oggi-turno-label{font-size:12px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:rgba(245,246,242,.55)}
+  .oggi-turno-date{font-size:12.5px;font-weight:700;color:#ffd95e}
+  .oggi-shift-line{display:flex;gap:10px;align-items:baseline;
+    padding:3px 0;font-size:15px;line-height:1.45}
+  .oggi-shift-name{flex:0 0 76px;font-weight:800;color:#fff}
+  .oggi-shift-time{flex:0 0 auto;font-size:12.5px;font-weight:700;
+    color:rgba(245,246,242,.45);font-variant-numeric:tabular-nums}
+  .oggi-shift-people{flex:1 1 auto;min-width:0;font-weight:600;
+    color:rgba(245,246,242,.88)}
+  .oggi-shift-none{font-size:15px;font-weight:600;
+    color:rgba(245,246,242,.62);padding:3px 0}
+  .oggi-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .oggi-kpi{display:block;min-width:0}
+  .oggi-kpi-label,.oggi-kpi-value,.oggi-kpi-delta{display:block}
+  .oggi-kpi-label{font-size:11px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:rgba(245,246,242,.5)}
+  .oggi-kpi-value{font-size:19px;font-weight:800;color:#fff;
+    letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+  .oggi-kpi-delta{font-size:12.5px;font-weight:800;margin-top:1px}
+  .oggi-kpi-delta .cr-up{color:#5bd492}
+  .oggi-kpi-delta .cr-down{color:#ff8a7d}
   @media (max-width:640px){
     .oggi-hero{padding:24px 0 16px}
     .oggi-main{padding:4px 16px 44px}
@@ -2874,6 +2917,12 @@
     .oggi-ico{width:40px;height:40px;border-radius:12px}
     .oggi-text{font-size:15px}
     .oggi-subline{font-size:13.5px}
+    .oggi-sec{margin-bottom:22px}
+    .oggi-turno-card{padding:4px 14px;border-radius:17px}
+    .oggi-shift-name{flex-basis:68px}
+    .oggi-shift-time{display:none}
+    .oggi-kpis{grid-template-columns:repeat(2,1fr);gap:12px 10px}
+    .oggi-kpi-value{font-size:18px}
   }
 </style>
 </head>
@@ -4239,6 +4288,14 @@
                  "Visualizza la foto originale")
        from      Comunicazioni only, optional signature shown under
                  the text, e.g. 'La Direzione'
+       oggi      Comunicazioni only, optional: when the message is
+                 about doing something on a certain day, stamp it
+                 as { data:'yyyy-mm-dd', testo:'short action line' }
+                 (or an array of those) in the SAME publish, so it
+                 surfaces in Piano di Oggi on that day. Without it
+                 the page falls back to parsing Italian dates in
+                 the text, conservatively and only with an action
+                 word present -- the stamped field always wins.
        week      Turni only: seven day objects, Monday first:
                  { day:'Lunedi', date:'21 dicembre', iso:'2026-12-21',
                    apertura:[...], swing:[...], chiusura:[...] }
@@ -4498,13 +4555,33 @@
      update this `oggi` object in the same publish, or the daily
      plan will silently go stale. Turni, Comunicazioni and Ferie
      are read live from their decrypted lists instead.
-     Keep it to the little details: only today's actions and
-     reminders (deadlines, prep, launches/closings today, code
-     activations, opt-outs, uniforms to hand over, today's shifts,
-     a fresh communication, holidays starting/ending today, a
-     bulletin that came out today). No section headings, no
-     tomorrow preview, no running-campaign status lines and no
-     sales headline: those repeat every day and bury the details. */
+     Structure (Momo, 21 Dec evening): the view opens with a
+     "Turno" section on top -- the managers in turno that day
+     (apertura/swing/chiusura from the published roster) and the
+     latest Cruscotto block (sales/GC/NAC vs last year) -- then
+     "Piano di Oggi" with the little details: only today's
+     actions and reminders (deadlines, prep, launches/closings
+     today, code activations, opt-outs, uniforms to hand over,
+     holidays starting/ending today, a bulletin that came out
+     today, a fresh communication, and a comunicazione whose
+     action day is today, see below). No tomorrow preview and
+     no running-campaign status lines: those repeat every day
+     and bury the details. The only headings are "Turno" and
+     "Piano di Oggi".
+     Comunicazioni with a day attached: when Gaia publishes a
+     Comunicazione via La Direzione that is relevant to doing
+     something on a certain day, it must surface in Piano di
+     Oggi ON THAT DAY automatically. Two layers, both below:
+     (1) structured -- the entry may carry
+     oggi:{ data:'yyyy-mm-dd', testo:'short action line' }
+     (or an array of those); the inbox processor MUST set it
+     in the same publish whenever a comunicazione mentions a
+     specific day/action, so the exact day is stamped, not
+     guessed. (2) client-side parsing of Italian dates in the
+     text ("il 28 dicembre", "28/12", "domani"/"dopodomani"
+     from its date, weekday names) as a safety net, only when
+     an action word is present -- conservative, never invent
+     a day the text does not clearly name. */
   var OGGI_DATA = null;
   var OGGI_MONTHS = ['gennaio','febbraio','marzo','aprile','maggio',
     'giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -4603,6 +4680,84 @@
       });
     });
     return out;
+  }
+  /* ---- Comunicazioni: which day does the action fall on? ----
+     Structured first (entry.oggi, stamped by the inbox processor),
+     then conservative parsing of the text. Returns a list of
+     { iso, testo } (testo null = use the comunicazione text). */
+  var OGGI_ACTION_WORDS = /(ricord|prepar|controll|consegn|ritir|attiv|disattiv|ordin|invi|mand|chiud|apr|puliz|allest|smont|monta|scadenz|entro|bisogna|necessari|attenzion|verific|aggiorn|stamp|espor|rimuov|togli|mett|porta|chiam|prenot|fare|fate|farlo|gesti|sistem|verifica)/i;
+  function oggiComStructured(entry){
+    var out = [];
+    var raw = entry && entry.oggi;
+    if (!raw) return out;
+    (Array.isArray(raw) ? raw : [raw]).forEach(function(item){
+      if (item && /^\d{4}-\d{2}-\d{2}$/.test(item.data || '')) {
+        out.push({ iso:item.data, testo:item.testo || null });
+      }
+    });
+    return out;
+  }
+  function oggiComParsedDates(entry, pubIso){
+    var text = ((entry.title || '') + ' ' + (entry.text || '')).trim();
+    if (!text || !pubIso || !OGGI_ACTION_WORDS.test(text)) return [];
+    var found = {};
+    function add(iso){ if (iso && iso >= pubIso) found[iso] = true; }
+    function resolve(day, month, year){
+      if (day < 1 || day > 31 || month < 0 || month > 11) return null;
+      var pub = oggiParseIso(pubIso);
+      var y = year || pub.getUTCFullYear();
+      var iso = oggiIsoOf(new Date(Date.UTC(y, month, day)));
+      /* "il 5 gennaio" written in late December means next year;
+         a date already past in the same season is not an action
+         day, so it is dropped instead of guessed. */
+      if (!year && iso < pubIso) {
+        if (pub.getUTCMonth() >= 9 && month <= 2) {
+          iso = oggiIsoOf(new Date(Date.UTC(y + 1, month, day)));
+        } else return null;
+      }
+      return iso;
+    }
+    var m;
+    var monthRe = /(\d{1,2})\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+(\d{4}))?/gi;
+    while ((m = monthRe.exec(text)) !== null) {
+      add(resolve(Number(m[1]),
+        OGGI_MONTHS.indexOf(m[2].toLowerCase()),
+        m[3] ? Number(m[3]) : null));
+    }
+    var numRe = /\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?\b/g;
+    while ((m = numRe.exec(text)) !== null) {
+      var year = m[3] ? Number(m[3]) : null;
+      if (year && year < 100) year += 2000;
+      add(resolve(Number(m[1]), Number(m[2]) - 1, year));
+    }
+    if (!Object.keys(found).length) {
+      if (/\bdopodomani\b/i.test(text)) add(oggiAddDays(pubIso, 2));
+      else if (/\bdomani\b/i.test(text)) add(oggiAddDays(pubIso, 1));
+      else if (/\boggi\b/i.test(text)) add(pubIso);
+      else {
+        var dayRe = /\b(domenica|luned[i\u00ec]|marted[i\u00ec]|mercoled[i\u00ec]|gioved[i\u00ec]|venerd[i\u00ec]|sabato)\b/i;
+        var dm = dayRe.exec(text);
+        if (dm) {
+          var wanted = OGGI_DAYS.indexOf(
+            dm[1].toLowerCase().replace(/i$/, '\u00ec'));
+          if (wanted >= 0) {
+            var pubDay = oggiParseIso(pubIso).getUTCDay();
+            var delta = (wanted - pubDay + 7) % 7;
+            /* A bare weekday means the next one coming, never
+               today (today is said with "oggi"). */
+            add(oggiAddDays(pubIso, delta === 0 ? 7 : delta));
+          }
+        }
+      }
+    }
+    return Object.keys(found).sort().map(function(iso){
+      return { iso:iso, testo:null };
+    });
+  }
+  function oggiComActionDays(entry){
+    var structured = oggiComStructured(entry);
+    if (structured.length) return structured;
+    return oggiComParsedDates(entry, oggiParseItalian(entry.date));
   }
   function oggiEl(tag, className, text){
     var el = document.createElement(tag);
@@ -4727,32 +4882,30 @@
         go:{ channel:'hospitality', hash:'#divise' } });
     }
 
-    /* Today's shifts, one row. */
-    var turni = oggiTurniDay(today);
-    if (turni) {
-      var lines = [];
-      [['Apertura', turni.apertura], ['Swing', turni.swing],
-       ['Chiusura', turni.chiusura]].forEach(function(pair){
-        var names = oggiShiftNames(pair[1]);
-        if (names) lines.push({ bold:pair[0] + ': ', text:names });
-      });
-      if (lines.length) {
-        items.push({ icon:'people', tone:'yellow',
-          bold:'Turni di oggi', lines:lines,
-          go:{ channel:'azienda', hash:'#turni' } });
-      }
-    }
-
     oggiFerieToday(today).forEach(function(item){
       item.icon = 'sun'; item.tone = 'blue';
       item.go = { channel:'azienda', hash:'#ferie' };
       items.push(item);
     });
 
-    /* A fresh communication (last three days) is a reminder;
-       older ones live in Comunicazioni. */
+    /* Comunicazioni: one whose action day is today belongs in
+       the plan today (structured oggi date first, parsed Italian
+       date as safety net). A fresh one (last three days) is also
+       a reminder on its publish days, unless its action day is
+       today, when the dated row already covers it. */
+    var comShown = {};
+    (COMUNICAZIONI || []).forEach(function(entry){
+      oggiComActionDays(entry).forEach(function(action){
+        if (action.iso !== today) return;
+        comShown[entry.id] = true;
+        items.push({ icon:'mega', tone:'blue',
+          bold:'Comunicazione: ',
+          text:action.testo || ('“' + entry.text + '”'),
+          go:{ channel:'azienda', hash:'#comunicazioni' } });
+      });
+    });
     var latestCom = (COMUNICAZIONI || [])[0];
-    if (latestCom) {
+    if (latestCom && !comShown[latestCom.id]) {
       var comIso = oggiParseItalian(latestCom.date);
       if (comIso && comIso >= oggiAddDays(today, -3) &&
           comIso <= today) {
@@ -4778,9 +4931,91 @@
     }
     return items;
   }
+  /* "Turno" section, always on top: managers in turno today plus
+     the latest Cruscotto block. Read live from the decrypted
+     roster and figures; nothing here is stored in the plan. */
+  function oggiTurnoSection(today){
+    var section = oggiEl('section', 'oggi-sec');
+    section.appendChild(oggiEl('h2', 'oggi-sec-title', 'Turno'));
+    var card = oggiEl('div', 'oggi-turno-card');
+
+    var turniBlock = oggiEl('button', 'oggi-turno-block');
+    turniBlock.type = 'button';
+    var turniHead = oggiEl('span', 'oggi-turno-head');
+    turniHead.appendChild(oggiEl('span', 'oggi-turno-label',
+      'Manager in turno'));
+    turniHead.appendChild(oggiEl('span', 'oggi-turno-date',
+      oggiFmt(today, true)));
+    turniBlock.appendChild(turniHead);
+    var turni = oggiTurniDay(today);
+    var shiftRows = [];
+    if (turni) {
+      [['Apertura', '06:30\u201315:00', turni.apertura],
+       ['Swing', '12:30\u201321:00', turni.swing],
+       ['Chiusura', '18:30\u201302:30', turni.chiusura]
+      ].forEach(function(triple){
+        var names = oggiShiftNames(triple[2]);
+        if (names) shiftRows.push([triple[0], triple[1], names]);
+      });
+    }
+    if (shiftRows.length) {
+      shiftRows.forEach(function(row){
+        var line = oggiEl('span', 'oggi-shift-line');
+        line.appendChild(oggiEl('span', 'oggi-shift-name', row[0]));
+        line.appendChild(oggiEl('span', 'oggi-shift-time', row[1]));
+        line.appendChild(oggiEl('span', 'oggi-shift-people', row[2]));
+        turniBlock.appendChild(line);
+      });
+    } else {
+      turniBlock.appendChild(oggiEl('span', 'oggi-shift-none',
+        'Turni di oggi non ancora pubblicati'));
+    }
+    turniBlock.addEventListener('click', function(){
+      clearHash();
+      chooseChannel('azienda', '#turni', true);
+    });
+    card.appendChild(turniBlock);
+
+    if (CRUSCOTTO && CRUSCOTTO.giorno) {
+      var g = CRUSCOTTO.giorno;
+      var crBlock = oggiEl('button', 'oggi-turno-block');
+      crBlock.type = 'button';
+      var crHead = oggiEl('span', 'oggi-turno-head');
+      crHead.appendChild(oggiEl('span', 'oggi-turno-label',
+        'Cruscotto Vendite'));
+      crHead.appendChild(oggiEl('span', 'oggi-turno-date',
+        CRUSCOTTO.dataLabel || ''));
+      crBlock.appendChild(crHead);
+      var kpis = oggiEl('span', 'oggi-kpis');
+      [['Sales', crEur(g.sales), g.salesDelta],
+       ['GC', crNum(g.gc, 0), g.gcDelta],
+       ['NAC', crEur(g.nac), g.nacDelta],
+       ['Item/GC', crNum(g.item, 2), g.itemDelta]
+      ].forEach(function(triple){
+        var kpi = oggiEl('span', 'oggi-kpi');
+        kpi.appendChild(oggiEl('span', 'oggi-kpi-label', triple[0]));
+        kpi.appendChild(oggiEl('span', 'oggi-kpi-value', triple[1]));
+        var deltaWrap = oggiEl('span', 'oggi-kpi-delta');
+        var delta = crDelta(triple[2]);
+        if (delta) deltaWrap.appendChild(delta);
+        kpi.appendChild(deltaWrap);
+        kpis.appendChild(kpi);
+      });
+      crBlock.appendChild(kpis);
+      crBlock.addEventListener('click', function(){
+        clearHash();
+        chooseChannel('cruscotto', null, true);
+      });
+      card.appendChild(crBlock);
+    }
+
+    section.appendChild(card);
+    return section;
+  }
   function openOggi(){
     if (!sessionUnlocked || busy) return;
     var render = function(){
+      if (!sessionUnlocked) return;
       var today = oggiPlanDate();
       current = 'oggi';
       selected = null;
@@ -4793,11 +5028,16 @@
       hero.appendChild(heroWrap);
       root.appendChild(hero);
       var main = oggiEl('main', 'wrap oggi-main');
+      main.appendChild(oggiTurnoSection(today));
+      var piano = oggiEl('section', 'oggi-sec');
+      piano.appendChild(oggiEl('h2', 'oggi-sec-title',
+        'Piano di Oggi'));
       var list = oggiEl('ul', 'oggi-list');
       oggiBuild(today).forEach(function(item){
         list.appendChild(oggiRow(item));
       });
-      main.appendChild(list);
+      piano.appendChild(list);
+      main.appendChild(piano);
       root.appendChild(main);
       gate.hidden = true;
       bar.hidden = false;
@@ -4806,7 +5046,19 @@
       window.scrollTo(0, 0);
       barTitle.focus({ preventScroll:true });
     };
-    render();
+    /* The Cruscotto figures decrypt lazily here (cached for the
+       session, cleared by Blocca) so the Turno block can show
+       them without opening the Cruscotto channel first. If they
+       cannot be read, the plan still opens without that block. */
+    if (CRUSCOTTO) { render(); return; }
+    busy = true;
+    decryptCruscotto(lastPassword).then(function(){
+      busy = false;
+      render();
+    }).catch(function(){
+      busy = false;
+      render();
+    });
   }
   function oggiRefreshButton(){
     var dateEl = document.getElementById('oggi-btn-date');
