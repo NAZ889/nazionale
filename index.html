@@ -4723,8 +4723,57 @@
     return oggiIsoOf(new Date(Date.UTC(
       Number(match[3]), month, Number(match[1]))));
   }
-  function oggiShiftNames(list){
-    return (list || []).map(function(entry){
+  /* Shift ordering rule (Momo, 21 Dec 2026): within each shift
+     column (Apertura / Swing / Chiusura) names render ordered by
+     actual start time. Defaults: apertura 06:30, swing 12:30,
+     chiusura 18:30. An explicit time ("10:00", "14:00",
+     "10:00-18:30") sorts accordingly, so in Swing a 10:00 start
+     comes before the 12:30 people and a 14:00 start after them.
+     "fino alle 22:30" is an END time: that person starts at the
+     column default unless a start is also given. Annotations like
+     "(Ordine)" / "(AFF)" are not times. Ties keep the stored
+     order (direttrice/manager order as listed). Sorting happens
+     at render time everywhere shifts show (Turni roster, Oggi
+     Turno, Domani preview), so stored data displays correctly
+     even when unordered; future Turni processing should still
+     store names sorted by start time. */
+  var SHIFT_DEFAULT_START = { apertura:390, swing:750, chiusura:1110 };
+  function shiftStartMinutes(person, key){
+    var fallback = SHIFT_DEFAULT_START[key];
+    if (fallback == null) fallback = 0;
+    var text = '';
+    var name = '';
+    if (typeof person === 'string') {
+      name = person;
+    } else if (person) {
+      name = person.name || '';
+      text = person.time || '';
+    }
+    /* Drop an end-time phrase so its clock is never read as the
+       start: "fino alle 22:30" alone means default start. */
+    text = String(text).replace(
+      /fino\s+alle\s*\d{1,2}[:.]\d{2}/i, ' ');
+    var match = /(\d{1,2})[:.](\d{2})/.exec(text);
+    if (!match) {
+      match = /\((\d{1,2})[:.](\d{2})\)/.exec(String(name));
+    }
+    if (!match) return fallback;
+    var mins = Number(match[1]) * 60 + Number(match[2]);
+    /* Chiusura runs past midnight: an after-midnight start sorts
+       after the evening starts, not before them. */
+    if (key === 'chiusura' && mins < 720) mins += 1440;
+    return mins;
+  }
+  function sortShiftPeople(list, key){
+    return (list || []).map(function(person, index){
+      return { person:person, index:index,
+               start:shiftStartMinutes(person, key) };
+    }).sort(function(a, b){
+      return (a.start - b.start) || (a.index - b.index);
+    }).map(function(entry){ return entry.person; });
+  }
+  function oggiShiftNames(list, key){
+    return sortShiftPeople(list, key).map(function(entry){
       if (typeof entry === 'string') return entry;
       return entry.name + (entry.time ? ' (' + entry.time + ')' : '');
     }).filter(Boolean).join(', ');
@@ -5019,11 +5068,11 @@
     var turni = oggiTurniDay(iso);
     var rows = [];
     if (turni) {
-      [['Apertura', '06:30\u201315:00', turni.apertura],
-       ['Swing', '12:30\u201321:00', turni.swing],
-       ['Chiusura', '18:30\u201302:30', turni.chiusura]
+      [['Apertura', '06:30\u201315:00', turni.apertura, 'apertura'],
+       ['Swing', '12:30\u201321:00', turni.swing, 'swing'],
+       ['Chiusura', '18:30\u201302:30', turni.chiusura, 'chiusura']
       ].forEach(function(triple){
-        var names = oggiShiftNames(triple[2]);
+        var names = oggiShiftNames(triple[2], triple[3]);
         if (names) rows.push([triple[0], triple[1], names]);
       });
     }
@@ -5802,7 +5851,8 @@
         var cell = document.createElement('div');
         cell.className = 'roster-cell';
         cell.appendChild(shiftLabel(shift));
-        var people = day[shift.key] || [];
+        /* Ordered by actual start time (see shiftStartMinutes). */
+        var people = sortShiftPeople(day[shift.key], shift.key);
         if (people.length) {
           var list = document.createElement('ul');
           list.className = 'roster-names';
