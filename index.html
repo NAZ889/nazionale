@@ -778,6 +778,18 @@
     margin:0;padding:26px 20px 30px;text-align:center;
     font-size:15.5px;font-weight:800;color:var(--muted);
   }
+  .novita-locked{padding:26px 20px 30px;text-align:center}
+  .novita-locked p{
+    margin:0 0 16px;font-size:15.5px;font-weight:800;color:var(--muted);
+  }
+  .novita-unlock-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:52px;padding:0 34px;border:0;border-radius:99px;
+    background:var(--yellow);color:#171a17;cursor:pointer;
+    font:inherit;font-size:16px;font-weight:900;letter-spacing:.01em;
+  }
+  .novita-unlock-btn:hover{filter:brightness(1.05)}
+  .novita-unlock-btn:focus-visible{outline:3px solid var(--dark-ink);outline-offset:2px}
   .novita-list-end{height:8px}
   @media (max-width:640px){
     /* Su telefono il pannello sale dal basso, a portata di pollice */
@@ -3486,6 +3498,7 @@
     selected = null;
     pendingHash = null;
     pendingOpen = null;
+    pendingNovita = false;
     clearHash();
     showPicker();
   });
@@ -3530,6 +3543,16 @@
     lastPassword = null;
     CRUSCOTTO = null;
     cruscottoPromise = null;
+    /* Drop the decrypted private lists too: while locked, the bell
+       panel shows only the count and the Sblocca button. */
+    privateLoaded = false;
+    privatePromise = null;
+    UPDATES = [];
+    COMUNICAZIONI = [];
+    TURNI = [];
+    SCADENZE_PRODOTTI = [];
+    pendingNovita = false;
+    novitaUpdateBadges();
     selected = null;
     pendingHash = null;
     pendingOpen = null;
@@ -3723,12 +3746,14 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [];
+  var pendingNovita = false;  // reopen Novita' after unlock (Sblocca)
   /* Badge metadata only: id + date of every bell entry (hand-written
      UPDATES plus generated comunicazione/turni entries). No titles,
      no text, no channel: the entries themselves stay encrypted in
      PRIVATE_PAYLOAD and render only after unlock. Tapping the bell
-     before unlock opens the panel with an unlock prompt and does
-     NOT mark anything seen. */
+     before unlock opens the panel with only the count and a
+     Sblocca button (password / Face ID step, then the panel
+     reopens with the entries) and does NOT mark anything seen. */
   var NOVITA_META = [
     { id: 22, date: '21 dicembre 2026' },
     { id: 21, date: '21 dicembre 2026' },
@@ -3918,12 +3943,38 @@
   function novitaRender(){
     novitaList.innerHTML = '';
     var updates = allUpdates();
+    if (!privateLoaded) {
+      /* Locked: no entry titles or text, only the count and a
+         Sblocca button that goes to the password / Face ID step.
+         After a successful unlock the panel reopens with the
+         entries (see openChannel). Nothing is marked seen here. */
+      var locked = document.createElement('div');
+      locked.className = 'novita-locked';
+      var lockedText = document.createElement('p');
+      var unread = novitaUnreadCount();
+      lockedText.textContent = unread === 1
+        ? 'C\u2019\u00e8 1 novit\u00e0 da vedere.'
+        : unread > 1
+          ? 'Ci sono ' + unread + ' novit\u00e0 da vedere.'
+          : 'Sblocca per vedere le novit\u00e0.';
+      var unlockBtn = document.createElement('button');
+      unlockBtn.type = 'button';
+      unlockBtn.className = 'novita-unlock-btn';
+      unlockBtn.textContent = 'Sblocca';
+      unlockBtn.addEventListener('click', function(){
+        pendingNovita = true;
+        novitaClose(false);
+        chooseChannel(selected || 'azienda', null, true);
+      });
+      locked.appendChild(lockedText);
+      locked.appendChild(unlockBtn);
+      novitaList.appendChild(locked);
+      return;
+    }
     if (!updates.length) {
       var empty = document.createElement('p');
       empty.className = 'novita-empty';
-      empty.textContent = privateLoaded
-        ? 'Nessuna novità per ora.'
-        : 'Sblocca un canale per vedere le novità.';
+      empty.textContent = 'Nessuna novità per ora.';
       novitaList.appendChild(empty);
       return;
     }
@@ -4055,6 +4106,12 @@
     window.scrollTo(0, 0);
     if (hash && applyHash(hash)) return;
     barTitle.focus({ preventScroll:true });
+    /* Came from the bell's Sblocca button: show the entries now
+       that the dashboard is unlocked (badge clears as usual). */
+    if (pendingNovita) {
+      pendingNovita = false;
+      novitaOpen(document.querySelector('#channel-bar .bell-btn'));
+    }
   }
 
   /* ---- behaviour inside an unlocked channel (as before) ---- */
