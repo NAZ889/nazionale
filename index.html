@@ -2813,8 +2813,10 @@
   /* Vista Oggi: stessa lingua scura della home. In alto la sezione
      "Turno" (manager in turno + Cruscotto), sotto "Piano di Oggi"
      con i dettagli e promemoria del giorno, ogni riga con la sua
-     icona colorata. Niente anteprima di domani e niente campagne
-     in corso: quelli si ripetono ogni giorno. */
+     icona colorata. Sotto, anteprima Domani: solo il turno di
+     domani e il pulsante "Piano di Domani", che apre il piano di
+     domani in una finestra chiudibile. Niente campagne in corso:
+     quelle si ripetono ogni giorno. */
   .oggi-hero{
     background:
       radial-gradient(520px 300px at 85% -120px,rgba(255,106,61,.22),transparent 68%),
@@ -2910,6 +2912,76 @@
   .oggi-kpi-delta{font-size:12.5px;font-weight:800;margin-top:1px}
   .oggi-kpi-delta .cr-up{color:#5bd492}
   .oggi-kpi-delta .cr-down{color:#ff8a7d}
+  /* Anteprima Domani: solo turno di domani + pulsante che apre
+     il Piano di Domani in una finestra chiudibile. */
+  .oggi-domani-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin:14px 0 12px;padding:13px 18px;border:0;
+    border-radius:99px;cursor:pointer;font:inherit;font-size:15px;
+    font-weight:800;letter-spacing:.02em;color:#fff;
+    background:linear-gradient(135deg,#ff8a3d,#f23d2e);
+    box-shadow:0 10px 24px rgba(242,61,46,.32),
+      inset 0 1px 0 rgba(255,255,255,.4);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .oggi-domani-btn:hover{transform:translateY(-1px)}
+  .oggi-domani-btn:active{transform:scale(.98)}
+  .oggi-domani-btn:focus-visible{outline:3px solid var(--yellow);
+    outline-offset:3px}
+  .domani-overlay{
+    position:fixed;inset:0;z-index:90;display:flex;
+    align-items:flex-end;justify-content:center;padding:18px;
+  }
+  .domani-backdrop{
+    position:absolute;inset:0;background:rgba(4,6,4,.66);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  }
+  .domani-panel{
+    position:relative;width:100%;max-width:640px;max-height:86dvh;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#121512;border:1px solid rgba(255,255,255,.12);
+    border-radius:24px;padding:20px 18px 18px;color:var(--dark-ink);
+    box-shadow:0 24px 60px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.06);
+    animation:domani-in .18s ease-out;
+  }
+  @keyframes domani-in{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:none}
+  }
+  .domani-head{display:flex;align-items:flex-start;gap:12px;
+    margin:0 2px 16px}
+  .domani-head-text{flex:1 1 auto;min-width:0}
+  .domani-kicker{font-size:11.5px;font-weight:800;letter-spacing:.16em;
+    text-transform:uppercase;color:#ff9a5c}
+  .domani-title{font-size:26px;font-weight:800;letter-spacing:-.02em;
+    line-height:1.12;margin:5px 0 0;color:#fff}
+  .domani-close{
+    flex:0 0 auto;width:42px;height:42px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.14);color:#fff;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .domani-close:focus-visible{outline:3px solid var(--yellow);
+    outline-offset:3px}
+  .domani-chiudi{
+    display:block;width:100%;margin-top:16px;padding:13px 18px;
+    border-radius:99px;cursor:pointer;font:inherit;font-size:15px;
+    font-weight:800;color:#fff;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .domani-chiudi:focus-visible{outline:3px solid var(--yellow);
+    outline-offset:3px}
+  @media (min-width:641px){
+    .domani-overlay{align-items:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .domani-panel{animation:none}
+    .oggi-domani-btn{transition:none}
+  }
   @media (max-width:640px){
     .oggi-hero{padding:24px 0 16px}
     .oggi-main{padding:4px 16px 44px}
@@ -3898,6 +3970,7 @@
     pendingChannel = null;
     pendingHash = null;
     pendingOpen = null;
+    closeDomaniPiano(true);
     novitaClose(false);
     novitaList.innerHTML = '';
     novitaUpdateBadges();
@@ -4564,10 +4637,14 @@
      today, code activations, opt-outs, uniforms to hand over,
      holidays starting/ending today, a bulletin that came out
      today, a fresh communication, and a comunicazione whose
-     action day is today, see below). No tomorrow preview and
-     no running-campaign status lines: those repeat every day
-     and bury the details. The only headings are "Turno" and
-     "Piano di Oggi".
+     action day is today, see below). Under it, a Domani preview
+     showing ONLY tomorrow's turno and a small "Piano di Domani"
+     button; the button opens tomorrow's piano (same details-only
+     logic computed for tomorrow, relative to the plan day) in a
+     closable window/modal. No running-campaign status lines:
+     those repeat every day and bury the details. Headings are
+     "Turno", "Piano di Oggi" and "Domani". Blocca closes the
+     modal and clears its decrypted content.
      Comunicazioni with a day attached: when Gaia publishes a
      Comunicazione via La Direzione that is relevant to doing
      something on a certain day, it must surface in Piano di
@@ -4663,18 +4740,21 @@
   }
   /* Only holidays starting or ending today: a whole week in ferie
      is status, not a detail of the day. */
-  function oggiFerieToday(iso){
+  function oggiFerieToday(iso, isTomorrow){
     if (!FERIE) return [];
     var out = [];
     [['crew', 'Crew'], ['manager', 'Manager']].forEach(function(pair){
       (FERIE[pair[0]] || []).forEach(function(row){
         if (!(row.names || []).length) return;
         if (row.start === iso) {
-          out.push({ bold:'Ferie da oggi: ',
+          out.push({ bold:isTomorrow ? 'Ferie da domani: '
+            : 'Ferie da oggi: ',
             text:pair[1] + ' — ' + row.names.join(', ') +
               ' (fino al ' + oggiFmt(row.end) + ')' });
         } else if (row.end === iso) {
-          out.push({ bold:'Ultimo giorno di ferie: ',
+          out.push({ bold:isTomorrow
+            ? 'Ultimo giorno di ferie domani: '
+            : 'Ultimo giorno di ferie: ',
             text:pair[1] + ' — ' + row.names.join(', ') });
         }
       });
@@ -4825,7 +4905,7 @@
     li.appendChild(row);
     return li;
   }
-  function oggiBuild(today){
+  function oggiBuild(today, isTomorrow){
     var tomorrow = oggiAddDays(today, 1);
     var data = OGGI_DATA || {};
     var campagne = data.campagne || [];
@@ -4863,13 +4943,15 @@
     campagne.forEach(function(c){
       if (c.inizio === today) {
         items.push({ icon:'tag', tone:'green',
-          bold:'Inizia oggi: ', text:c.nome,
+          bold:isTomorrow ? 'Inizia domani: ' : 'Inizia oggi: ',
+          text:c.nome,
           tag:'Lancio', tagClass:'green',
           go:{ channel:'campagne', hash:'#campagne' } });
       }
       if (c.fine === today) {
         items.push({ icon:'clock', tone:'red',
-          bold:'Finisce oggi: ', text:c.nome + ' — ultimo giorno',
+          bold:isTomorrow ? 'Finisce domani: ' : 'Finisce oggi: ',
+          text:c.nome + ' — ultimo giorno',
           tag:'Fine', tagClass:'red',
           go:{ channel:'campagne', hash:'#campagne' } });
       }
@@ -4882,7 +4964,7 @@
         go:{ channel:'hospitality', hash:'#divise' } });
     }
 
-    oggiFerieToday(today).forEach(function(item){
+    oggiFerieToday(today, isTomorrow).forEach(function(item){
       item.icon = 'sun'; item.tone = 'blue';
       item.go = { channel:'azienda', hash:'#ferie' };
       items.push(item);
@@ -4905,7 +4987,7 @@
       });
     });
     var latestCom = (COMUNICAZIONI || [])[0];
-    if (latestCom && !comShown[latestCom.id]) {
+    if (!isTomorrow && latestCom && !comShown[latestCom.id]) {
       var comIso = oggiParseItalian(latestCom.date);
       if (comIso && comIso >= oggiAddDays(today, -3) &&
           comIso <= today) {
@@ -4921,15 +5003,45 @@
         data.fastNews.data === today) {
       items.push({ icon:'news', tone:'orange',
         bold:'Nuovo Fast News: ',
-        text:'#' + data.fastNews.numero + ' — uscito oggi',
+        text:'#' + data.fastNews.numero +
+          (isTomorrow ? ' — esce domani' : ' — uscito oggi'),
         go:{ channel:'campagne', hash:'#ultimo-fast-news' } });
     }
 
     if (!items.length) {
       items.push({ icon:'done', tone:'green', quiet:true,
-        text:'Nessuna scadenza oggi' });
+        text:isTomorrow ? 'Nessuna scadenza domani'
+          : 'Nessuna scadenza oggi' });
     }
     return items;
+  }
+  function oggiShiftRows(iso){
+    var turni = oggiTurniDay(iso);
+    var rows = [];
+    if (turni) {
+      [['Apertura', '06:30\u201315:00', turni.apertura],
+       ['Swing', '12:30\u201321:00', turni.swing],
+       ['Chiusura', '18:30\u201302:30', turni.chiusura]
+      ].forEach(function(triple){
+        var names = oggiShiftNames(triple[2]);
+        if (names) rows.push([triple[0], triple[1], names]);
+      });
+    }
+    return rows;
+  }
+  function oggiAppendShiftLines(block, iso, fallback){
+    var rows = oggiShiftRows(iso);
+    if (rows.length) {
+      rows.forEach(function(row){
+        var line = oggiEl('span', 'oggi-shift-line');
+        line.appendChild(oggiEl('span', 'oggi-shift-name', row[0]));
+        line.appendChild(oggiEl('span', 'oggi-shift-time', row[1]));
+        line.appendChild(oggiEl('span', 'oggi-shift-people', row[2]));
+        block.appendChild(line);
+      });
+    } else {
+      block.appendChild(oggiEl('span', 'oggi-shift-none', fallback));
+    }
   }
   /* "Turno" section, always on top: managers in turno today plus
      the latest Cruscotto block. Read live from the decrypted
@@ -4947,29 +5059,8 @@
     turniHead.appendChild(oggiEl('span', 'oggi-turno-date',
       oggiFmt(today, true)));
     turniBlock.appendChild(turniHead);
-    var turni = oggiTurniDay(today);
-    var shiftRows = [];
-    if (turni) {
-      [['Apertura', '06:30\u201315:00', turni.apertura],
-       ['Swing', '12:30\u201321:00', turni.swing],
-       ['Chiusura', '18:30\u201302:30', turni.chiusura]
-      ].forEach(function(triple){
-        var names = oggiShiftNames(triple[2]);
-        if (names) shiftRows.push([triple[0], triple[1], names]);
-      });
-    }
-    if (shiftRows.length) {
-      shiftRows.forEach(function(row){
-        var line = oggiEl('span', 'oggi-shift-line');
-        line.appendChild(oggiEl('span', 'oggi-shift-name', row[0]));
-        line.appendChild(oggiEl('span', 'oggi-shift-time', row[1]));
-        line.appendChild(oggiEl('span', 'oggi-shift-people', row[2]));
-        turniBlock.appendChild(line);
-      });
-    } else {
-      turniBlock.appendChild(oggiEl('span', 'oggi-shift-none',
-        'Turni di oggi non ancora pubblicati'));
-    }
+    oggiAppendShiftLines(turniBlock, today,
+      'Turni di oggi non ancora pubblicati');
     turniBlock.addEventListener('click', function(){
       clearHash();
       chooseChannel('azienda', '#turni', true);
@@ -5012,6 +5103,135 @@
     section.appendChild(card);
     return section;
   }
+  /* Domani preview under Piano di Oggi: ONLY tomorrow's turno
+     and a small "Piano di Domani" button. Tomorrow is relative
+     to the plan day (06:00 rollover), so before 06:00 Domani is
+     the calendar day after the plan day. The button opens
+     tomorrow's piano in a closable window/modal. */
+  var domaniOverlay = null;
+  var domaniReturnFocus = null;
+  var domaniHistoryPushed = false;
+  function closeDomaniPiano(fromLock){
+    if (!domaniOverlay) return;
+    var overlay = domaniOverlay;
+    domaniOverlay = null;
+    overlay.remove();
+    document.body.style.overflow = '';
+    window.removeEventListener('popstate', domaniPopState);
+    document.removeEventListener('keydown', domaniEscape);
+    if (domaniHistoryPushed && !fromLock &&
+        history.state && history.state.domaniPiano) {
+      domaniHistoryPushed = false;
+      history.back();
+    } else {
+      domaniHistoryPushed = false;
+      if (fromLock && history.state && history.state.domaniPiano) {
+        try { history.replaceState(null, ''); } catch(e){}
+      }
+    }
+    if (!fromLock && domaniReturnFocus &&
+        document.contains(domaniReturnFocus)) {
+      domaniReturnFocus.focus({ preventScroll:true });
+    }
+    domaniReturnFocus = null;
+  }
+  function domaniPopState(){
+    domaniHistoryPushed = false;
+    closeDomaniPiano(false);
+  }
+  function domaniEscape(event){
+    if (event.key === 'Escape') closeDomaniPiano(false);
+  }
+  function openDomaniPiano(tomorrow, opener){
+    if (!sessionUnlocked || domaniOverlay) return;
+    domaniReturnFocus = opener || null;
+    var overlay = oggiEl('div', 'domani-overlay');
+    overlay.id = 'domani-overlay';
+    var backdrop = oggiEl('div', 'domani-backdrop');
+    backdrop.addEventListener('click', function(){
+      closeDomaniPiano(false);
+    });
+    overlay.appendChild(backdrop);
+    var panel = oggiEl('section', 'domani-panel');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'domani-title');
+    var head = oggiEl('div', 'domani-head');
+    var headText = oggiEl('div', 'domani-head-text');
+    headText.appendChild(oggiEl('span', 'domani-kicker',
+      oggiFmt(tomorrow, true)));
+    var title = oggiEl('h2', 'domani-title', 'Piano di Domani');
+    title.id = 'domani-title';
+    headText.appendChild(title);
+    head.appendChild(headText);
+    var closeBtn = oggiEl('button', 'domani-close');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Chiudi');
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" ' +
+      'height="20" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.6" stroke-linecap="round" ' +
+      'aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18">' +
+      '</line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    closeBtn.addEventListener('click', function(){
+      closeDomaniPiano(false);
+    });
+    head.appendChild(closeBtn);
+    panel.appendChild(head);
+    var list = oggiEl('ul', 'oggi-list');
+    oggiBuild(tomorrow, true).forEach(function(item){
+      list.appendChild(oggiRow(item));
+    });
+    /* Tapping a row goes to its section: close the window first
+       so no decrypted plan stays floating over the channel. */
+    list.addEventListener('click', function(event){
+      if (event.target.closest('button.oggi-row')) {
+        closeDomaniPiano(false);
+      }
+    }, true);
+    panel.appendChild(list);
+    var chiudi = oggiEl('button', 'domani-chiudi', 'Chiudi');
+    chiudi.type = 'button';
+    chiudi.addEventListener('click', function(){
+      closeDomaniPiano(false);
+    });
+    panel.appendChild(chiudi);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    domaniOverlay = overlay;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', domaniEscape);
+    try {
+      history.pushState({ domaniPiano:true }, '');
+      domaniHistoryPushed = true;
+      window.addEventListener('popstate', domaniPopState);
+    } catch(e){ domaniHistoryPushed = false; }
+    closeBtn.focus({ preventScroll:true });
+  }
+  function oggiDomaniSection(today){
+    var tomorrow = oggiAddDays(today, 1);
+    var section = oggiEl('section', 'oggi-sec');
+    section.appendChild(oggiEl('h2', 'oggi-sec-title', 'Domani'));
+    var card = oggiEl('div', 'oggi-turno-card');
+    var block = oggiEl('div', 'oggi-turno-block');
+    var head = oggiEl('span', 'oggi-turno-head');
+    head.appendChild(oggiEl('span', 'oggi-turno-label',
+      'Manager in turno'));
+    head.appendChild(oggiEl('span', 'oggi-turno-date',
+      oggiFmt(tomorrow, true)));
+    block.appendChild(head);
+    oggiAppendShiftLines(block, tomorrow,
+      'Turni di domani non ancora pubblicati');
+    card.appendChild(block);
+    var btn = oggiEl('button', 'oggi-domani-btn', 'Piano di Domani');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.addEventListener('click', function(){
+      openDomaniPiano(tomorrow, btn);
+    });
+    card.appendChild(btn);
+    section.appendChild(card);
+    return section;
+  }
   function openOggi(){
     if (!sessionUnlocked || busy) return;
     var render = function(){
@@ -5038,6 +5258,7 @@
       });
       piano.appendChild(list);
       main.appendChild(piano);
+      main.appendChild(oggiDomaniSection(today));
       root.appendChild(main);
       gate.hidden = true;
       bar.hidden = false;
