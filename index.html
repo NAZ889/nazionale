@@ -3262,6 +3262,117 @@
   'use strict';
 
   /* =====================================================================
+     Contenuti da Supabase / Supabase content layer (2026-12-21)
+     ---------------------------------------------------------------------
+     Routine content updates (turni, comunicazioni, divise, Cruscotto,
+     Novita', Oggi dates) are published as one signed bundle of the SAME
+     AES-GCM encrypted payloads to Supabase table dashboard_content
+     (anon read-only via RLS; writes only from Max's side). On open the
+     app fetches the bundle, verifies its ECDSA P-256 signature against
+     the public key below, and only then swaps the payloads in. A bundle
+     that fails verification, or no connection, leaves the payloads
+     embedded in this file (the seed/fallback copy) untouched, and the
+     last verified bundle is cached in localStorage as a second
+     fallback. The password never leaves the device; Supabase only ever
+     holds ciphertext, exactly like this file did. Publishing procedure
+     and rollback: workspace custom skill campaign_dashboard_sync,
+     "Supabase content layer" section. Design/code changes still ship
+     by republishing this file; content changes do not.
+     ===================================================================== */
+  var CONTENT_EMBEDDED_VERSION = 1;
+  var CONTENT_CACHE_KEY = 'nazionale-content-v1';
+  var CONTENT_SUPABASE_URL = 'https://mybroabrwejzajnhgoez.supabase.co';
+  var CONTENT_SUPABASE_KEY = 'sb_publishable_XUSTe7xWIx-smDhOiI8L6g_txZUVfeq';
+  var CONTENT_PUBLIC_KEY = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmkMvgu4svB3B4OQmAq/fzo1NGxUzVwQAaanA31yPNuCtjdbNMOZv7ALBsv2ac1s82kdU/O7OjB0E/gvlxH4Q1A==';
+  var contentVersion = CONTENT_EMBEDDED_VERSION;
+  var contentReadyPromise = null;
+
+  function contentB64ToBytes(b64){
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function contentBundleValid(bundle){
+    return !!bundle && typeof bundle.version === 'number' &&
+      bundle.version >= contentVersion && !!bundle.payload &&
+      !!bundle.payload.channels && !!bundle.payload.private &&
+      !!bundle.payload.cruscottoFigures &&
+      Array.isArray(bundle.payload.novitaMeta) &&
+      typeof bundle.signature === 'string';
+  }
+  /* Stable canonical JSON (sorted keys): Postgres jsonb does not
+     preserve key order, so both signer and verifier canonicalize. */
+  function contentStable(v){
+    if (Array.isArray(v)) return '[' + v.map(contentStable).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(
+      function(k){ return JSON.stringify(k) + ':' + contentStable(v[k]); }).join(',') + '}';
+    return JSON.stringify(v);
+  }
+  function contentVerify(bundle){
+    if (!contentBundleValid(bundle) || !window.crypto || !crypto.subtle) {
+      return Promise.resolve(false);
+    }
+    return crypto.subtle.importKey('spki', contentB64ToBytes(CONTENT_PUBLIC_KEY),
+      { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+      .then(function(key){
+        return crypto.subtle.verify(
+          { name: 'ECDSA', hash: 'SHA-256' }, key,
+          contentB64ToBytes(bundle.signature),
+          new TextEncoder().encode(contentStable(
+            { version: bundle.version, payload: bundle.payload })));
+      }).catch(function(){ return false; });
+  }
+  function contentApply(bundle){
+    CHANNELS.azienda = bundle.payload.channels.azienda;
+    CHANNELS.cruscotto = bundle.payload.channels.cruscotto;
+    CHANNELS.campagne = bundle.payload.channels.campagne;
+    CHANNELS.hospitality = bundle.payload.channels.hospitality;
+    PRIVATE_PAYLOAD = bundle.payload.private;
+    CRUSCOTTO_PAYLOAD = bundle.payload.cruscottoFigures;
+    NOVITA_META = bundle.payload.novitaMeta;
+    contentVersion = bundle.version;
+    try { novitaUpdateBadges(); } catch(e){}
+  }
+  function contentFetch(){
+    var controller = ('AbortController' in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 5000) : null;
+    var opts = { cache: 'no-store', headers: {
+      'apikey': CONTENT_SUPABASE_KEY,
+      'Authorization': 'Bearer ' + CONTENT_SUPABASE_KEY } };
+    if (controller) opts.signal = controller.signal;
+    return fetch(CONTENT_SUPABASE_URL +
+      '/rest/v1/dashboard_content?id=eq.current&select=version,payload,signature', opts)
+      .then(function(r){ if (!r.ok) throw new Error('content ' + r.status); return r.json(); })
+      .then(function(rows){
+        if (timer) clearTimeout(timer);
+        var bundle = rows && rows[0];
+        return contentVerify(bundle).then(function(ok){
+          if (!ok) return;
+          contentApply(bundle);
+          try { localStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify(bundle)); } catch(e){}
+        });
+      }).catch(function(){ if (timer) clearTimeout(timer); });
+  }
+  /* Resolves when the freshest available verified bundle is in place
+     (Supabase, else localStorage cache, else the embedded seed).
+     Unlock paths wait for this so a manager never unlocks stale
+     content that is about to be swapped; the fetch timeout bounds
+     the wait when offline. */
+  function contentReady(){
+    if (!contentReadyPromise) {
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CONTENT_CACHE_KEY) || 'null'); } catch(e){}
+      var fromCache = cached
+        ? contentVerify(cached).then(function(ok){ if (ok) contentApply(cached); })
+        : Promise.resolve();
+      contentReadyPromise = fromCache.then(contentFetch).catch(function(){});
+    }
+    return contentReadyPromise;
+  }
+  contentReady();
+
+
+  /* =====================================================================
      Sezioni cifrate / Encrypted channels
      ---------------------------------------------------------------------
      Each channel's HTML is encrypted separately (AES-256-GCM; key derived
@@ -3395,7 +3506,9 @@
   function decryptPrivate(password){
     if (privateLoaded) return Promise.resolve();
     if (privatePromise) return privatePromise;
-    privatePromise = deriveKey(password, PRIVATE_PAYLOAD).then(function(key){
+    privatePromise = contentReady().then(function(){
+      return deriveKey(password, PRIVATE_PAYLOAD);
+    }).then(function(key){
       return decryptPayload(PRIVATE_PAYLOAD, key);
     }).then(function(text){
       var data = JSON.parse(text);
@@ -3417,6 +3530,9 @@
      channel only ever opens with its figures ready to render, exactly
      as before, and a wrong password opens neither payload. */
   function unlock(channel, password){
+    return contentReady().then(function(){ return unlockNow(channel, password); });
+  }
+  function unlockNow(channel, password){
     var htmlPromise;
     if (keyCache[channel]) {
       htmlPromise = decryptWithKey(channel, keyCache[channel]);
@@ -6689,7 +6805,9 @@
     if (CRUSCOTTO) return Promise.resolve(CRUSCOTTO);
     if (!password) return Promise.reject(new Error('cruscotto-locked'));
     if (!cruscottoPromise) {
-      cruscottoPromise = deriveKey(password, CRUSCOTTO_PAYLOAD)
+      cruscottoPromise = contentReady().then(function(){
+        return deriveKey(password, CRUSCOTTO_PAYLOAD);
+      })
         .then(function(key){
           return crypto.subtle.decrypt(
             { name:'AES-GCM', iv:b64ToBytes(CRUSCOTTO_PAYLOAD.iv) },
