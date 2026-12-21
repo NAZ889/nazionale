@@ -778,18 +778,6 @@
     margin:0;padding:26px 20px 30px;text-align:center;
     font-size:15.5px;font-weight:800;color:var(--muted);
   }
-  .novita-locked{padding:26px 20px 30px;text-align:center}
-  .novita-locked p{
-    margin:0 0 16px;font-size:15.5px;font-weight:800;color:var(--muted);
-  }
-  .novita-unlock-btn{
-    display:inline-flex;align-items:center;justify-content:center;
-    min-height:52px;padding:0 34px;border:0;border-radius:99px;
-    background:var(--yellow);color:#171a17;cursor:pointer;
-    font:inherit;font-size:16px;font-weight:900;letter-spacing:.01em;
-  }
-  .novita-unlock-btn:hover{filter:brightness(1.05)}
-  .novita-unlock-btn:focus-visible{outline:3px solid var(--dark-ink);outline-offset:2px}
   .novita-list-end{height:8px}
   @media (max-width:640px){
     /* Su telefono il pannello sale dal basso, a portata di pollice */
@@ -1204,6 +1192,59 @@
     font-size:13px;font-weight:600;color:rgba(245,246,242,.45);text-align:center;
   }
   .gate-note svg{flex:0 0 auto}
+
+  /* Pagina di ingresso: solo logo, nome del ristorante, grande
+     pulsante circolare Entra (e aggiorna nella barra). Canali,
+     campanella e La Direzione compaiono dopo lo sblocco, nella
+     home libera da consultare senza altri login. */
+  .gate-brand[hidden],#gate .bell-btn[hidden],.gate-lock-btn[hidden],.gate-note[hidden],
+  #gate-entry[hidden]{display:none!important}
+  .gate-lock-btn{
+    display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;
+    border-radius:99px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.12);color:#fff;
+    font-size:14px;font-weight:800;white-space:nowrap;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .gate-lock-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+  .gate-lock-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .gate-entry{
+    flex:1 1 auto;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px 0 40px;
+  }
+  .entry-logo{
+    width:104px;height:104px;border-radius:26px;overflow:hidden;line-height:0;
+    box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);
+    margin-bottom:26px;
+  }
+  .entry-logo svg{display:block;width:100%;height:100%}
+  .gate-entry h1{
+    font-size:clamp(28px,4.6vw,38px);font-weight:800;letter-spacing:-.025em;
+    line-height:1.12;margin:0 0 44px;color:#fff;max-width:520px;
+  }
+  .entry-enter{
+    width:176px;height:176px;border-radius:50%;border:0;padding:0;
+    display:grid;place-items:center;
+    background:var(--yellow);color:#171a17;
+    font-size:27px;font-weight:800;letter-spacing:-.01em;
+    box-shadow:0 22px 54px rgba(255,199,44,.20),0 14px 34px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.55);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .entry-enter:hover{filter:brightness(1.04);transform:translateY(-2px)}
+  .entry-enter:active{transform:scale(.975)}
+  .entry-enter:focus-visible{outline:3px solid var(--dark-ink);outline-offset:4px}
+  .entry-enter:disabled{opacity:.65;cursor:wait;transform:none}
+  @media (max-width:640px){
+    .entry-logo{width:92px;height:92px;border-radius:23px;margin-bottom:22px}
+    .gate-entry h1{margin-bottom:38px}
+    .entry-enter{width:158px;height:158px;font-size:25px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .entry-enter{transition:none}
+    .entry-enter:hover,.entry-enter:active{transform:none}
+  }
 
   /* Password: stessa superficie piatta delle schede sezione */
   .gate-password{
@@ -2648,7 +2689,7 @@
 <div id="gate">
   <header class="gate-topbar">
     <div class="gate-topbar-inner">
-      <div class="gate-brand">
+      <div class="gate-brand" id="gate-brand" hidden>
         <span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#c8102e"/><text x="256" y="360" font-family="'Hanken Grotesk',Arial,Helvetica,sans-serif" font-size="320" font-weight="800" fill="#ffffff" text-anchor="middle">N</text></svg></span>
         <span class="gate-brand-text">
           <strong>McDonald&rsquo;s Roma</strong>
@@ -2656,18 +2697,25 @@
         </span>
       </div>
       <div class="gate-actions">
-        <button type="button" class="bell-btn" aria-label="Novità" title="Novità" aria-haspopup="dialog">
+        <button type="button" class="bell-btn" id="gate-bell" hidden aria-label="Novità" title="Novità" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
           <span class="bell-badge" hidden aria-hidden="true"></span>
         </button>
         <button type="button" class="refresh-btn" aria-label="Aggiorna la pagina" title="Aggiorna la pagina">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
         </button>
+        <button type="button" class="gate-lock-btn" id="gate-lock" hidden>Blocca</button>
       </div>
     </div>
   </header>
   <div class="gate-main">
-    <div class="gate-inner" id="gate-picker">
+    <div class="gate-inner gate-entry" id="gate-entry">
+      <span class="entry-logo" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#c8102e"/><text x="256" y="360" font-family="'Hanken Grotesk',Arial,Helvetica,sans-serif" font-size="320" font-weight="800" fill="#ffffff" text-anchor="middle">N</text></svg></span>
+      <h1>McDonald&rsquo;s Roma via Nazionale</h1>
+      <button type="button" class="entry-enter" id="gate-enter-btn"><span id="gate-enter-label">Entra</span></button>
+    </div>
+
+    <div class="gate-inner" id="gate-picker" hidden>
       <h1>Cosa vuoi vedere?</h1>
       <p class="gate-sub">Scegli una sezione per continuare.</p>
       <div class="channel-grid">
@@ -2763,15 +2811,15 @@
         </div>
       </div>
 
-      <p class="gate-note">
+      <p class="gate-note" id="gate-note">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
         <span id="gate-note-text">Accesso riservato &middot; password richiesta</span>
       </p>
     </div>
 
     <div class="gate-inner gate-password" id="gate-password-step" hidden>
-      <button type="button" class="gate-back" id="gate-back">&larr; Cambia sezione</button>
-      <div><span class="gate-channel" id="gate-channel-name"></span></div>
+      <button type="button" class="gate-back" id="gate-back">&larr; Indietro</button>
+      <div id="gate-channel-wrap" hidden><span class="gate-channel" id="gate-channel-name"></span></div>
       <h1 id="gate-password-title">Inserisci la password</h1>
       <div class="gate-biometric" id="gate-biometric" hidden>
         <button type="button" class="gate-bio-btn" id="gate-bio-unlock">
@@ -2954,6 +3002,14 @@
   };
 
   var gate = document.getElementById('gate');
+  var entryStep = document.getElementById('gate-entry');
+  var enterBtn = document.getElementById('gate-enter-btn');
+  var enterLabel = document.getElementById('gate-enter-label');
+  var gateBrand = document.getElementById('gate-brand');
+  var gateBell = document.getElementById('gate-bell');
+  var gateLockBtn = document.getElementById('gate-lock');
+  var gateNote = document.getElementById('gate-note');
+  var channelWrap = document.getElementById('gate-channel-wrap');
   var picker = document.getElementById('gate-picker');
   var passwordStep = document.getElementById('gate-password-step');
   var channelNameEl = document.getElementById('gate-channel-name');
@@ -2978,8 +3034,10 @@
   var root = document.getElementById('channel-root');
   var tiles = Array.prototype.slice.call(document.querySelectorAll('.channel-tile'));
 
-  var selected = null;      // channel awaiting password
+  var selected = null;      // channel awaiting its own password (fallback)
   var current = null;       // channel currently open
+  var sessionUnlocked = false; // entry page passed: home/channels/bell free
+  var pendingChannel = null;   // deep-link channel to open after entry
   var pendingHash = null;   // hash to apply after unlocking
   var keyCache = {};        // channel -> CryptoKey (memory only)
   var lastPassword = null;  // last password that worked (memory only)
@@ -3332,7 +3390,7 @@
     var active = !!biometricRecord();
     bioBlock.hidden = !active;
     bioDisableBtn.hidden = !active;
-    gateTitle.textContent = active ? 'Sblocca la sezione'
+    gateTitle.textContent = active ? 'Sblocca la dashboard'
                                    : 'Inserisci la password';
     bioUnlockLabel.textContent = 'Sblocca con ' + BIO_OBJECT;
     bioDisableBtn.textContent =
@@ -3357,25 +3415,37 @@
     if (fromPasswordStep) {
       bioUnlockBtn.disabled = true;
       bioUnlockLabel.textContent = 'Verifica\u2026';
-    } else {
+    } else if (channel) {
       tiles.forEach(function(t){
         t.disabled = true;
         if (t.getAttribute('data-channel') === channel) {
           t.setAttribute('aria-busy','true');
         }
       });
+    } else {
+      enterBtn.disabled = true;
+      enterLabel.textContent = 'Verifica\u2026';
     }
     function resetBioUi(){
       busy = false;
       resetTiles();
       bioUnlockBtn.disabled = false;
       bioUnlockLabel.textContent = 'Sblocca con ' + BIO_OBJECT;
+      enterBtn.disabled = false;
+      enterLabel.textContent = 'Entra';
     }
     biometricUnlockPassword().then(function(password){
-      return unlock(channel, password).then(function(htmlText){
-        resetBioUi();
-        openChannel(channel, htmlText);
-      }, function(){
+      var attempt = channel
+        ? unlock(channel, password).then(function(htmlText){
+            sessionUnlocked = true;
+            resetBioUi();
+            openChannel(channel, htmlText);
+          })
+        : entryUnlock(password).then(function(){
+            resetBioUi();
+            afterEntryUnlock();
+          });
+      return attempt.catch(function(){
         /* The stored copy no longer fits: the password has changed. */
         resetBioUi();
         clearBiometric();
@@ -3403,22 +3473,33 @@
   function finishPendingOpen(){
     var pending = pendingOpen;
     pendingOpen = null;
-    if (pending) openChannel(pending.channel, pending.htmlText);
+    if (!pending) return;
+    if (pending.channel && pending.htmlText) {
+      openChannel(pending.channel, pending.htmlText);
+    } else {
+      afterEntryUnlock();
+    }
   }
-  /* After a correct password: offer activation once, then open. */
+  /* After a correct password: offer activation once, then continue
+     (home, deep-link channel, or the channel just unlocked). */
   function maybeOfferBiometric(channel, htmlText, password){
     if (biometricRecord() || biometricDeclinedRecently()) {
-      openChannel(channel, htmlText);
+      if (channel) openChannel(channel, htmlText);
+      else afterEntryUnlock();
       return;
     }
     pendingOpen = { channel:channel, htmlText:htmlText, password:password };
     biometricSupported().then(function(ok){
       if (!pendingOpen) return;
       if (!ok) { finishPendingOpen(); return; }
+      entryStep.hidden = true;
       picker.hidden = true;
       passwordStep.hidden = true;
       biometricStep.hidden = false;
       gate.hidden = false;
+      gateBrand.hidden = false;
+      gateBell.hidden = true;
+      gateLockBtn.hidden = true;
       bioSetupError.classList.remove('show');
       bioEnableBtn.disabled = false;
       bioSkipBtn.disabled = false;
@@ -3428,7 +3509,7 @@
     }).catch(function(){ finishPendingOpen(); });
   }
   bioUnlockBtn.addEventListener('click', function(){
-    if (selected) attemptBiometricUnlock(selected, true);
+    attemptBiometricUnlock(selected, true);
   });
   bioDisableBtn.addEventListener('click', function(){
     clearBiometric();
@@ -3478,28 +3559,108 @@
   refreshBiometricUI();
 
 
-  function showPicker(){
+  /* Entry page: logo, restaurant name, circular Entra, refresh.
+     Nothing else is reachable until the password / Face ID step. */
+  function showEntry(){
     current = null;
     pendingOpen = null;
     root.innerHTML = '';
     root.hidden = true;
     bar.hidden = true;
     gate.hidden = false;
+    entryStep.hidden = false;
+    picker.hidden = true;
+    passwordStep.hidden = true;
+    biometricStep.hidden = true;
+    gateBrand.hidden = true;
+    gateBell.hidden = true;
+    gateLockBtn.hidden = true;
+    refreshBiometricUI();
+    gateError.classList.remove('show');
+    gateInput.value = '';
+    enterBtn.disabled = false;
+    enterLabel.textContent = 'Entra';
+    window.scrollTo(0, 0);
+  }
+  /* Homepage after entry: channel grid, bell and La Direzione are
+     free to browse for the whole session, no further login. */
+  function showHome(){
+    current = null;
+    pendingOpen = null;
+    root.innerHTML = '';
+    root.hidden = true;
+    bar.hidden = true;
+    gate.hidden = false;
+    entryStep.hidden = true;
     picker.hidden = false;
     passwordStep.hidden = true;
     biometricStep.hidden = true;
+    gateBrand.hidden = false;
+    gateBell.hidden = false;
+    gateLockBtn.hidden = false;
+    gateNote.hidden = true;
     refreshBiometricUI();
+    novitaUpdateBadges();
     gateError.classList.remove('show');
     gateInput.value = '';
     window.scrollTo(0, 0);
   }
+  /* Verifies the shared password against the private payload, so
+     entering decrypts the bell/comunicazioni/turni/ferie/scadenze
+     lists once; channels then open with the remembered password. */
+  function entryUnlock(password){
+    return decryptPrivate(password).then(function(){
+      lastPassword = password;
+      sessionUnlocked = true;
+    });
+  }
+  function afterEntryUnlock(){
+    if (pendingChannel) {
+      var channel = pendingChannel;
+      var hash = pendingHash;
+      pendingChannel = null;
+      chooseChannel(channel, hash, true);
+    } else {
+      showHome();
+    }
+  }
+  function lockSession(){
+    keyCache = {};
+    lastPassword = null;
+    sessionUnlocked = false;
+    CRUSCOTTO = null;
+    cruscottoPromise = null;
+    /* Drop the decrypted private lists too, so nothing readable
+       survives in the DOM or in memory while locked. */
+    privateLoaded = false;
+    privatePromise = null;
+    UPDATES = [];
+    COMUNICAZIONI = [];
+    TURNI = [];
+    SCADENZE_PRODOTTI = [];
+    FERIE = null;
+    selected = null;
+    pendingChannel = null;
+    pendingHash = null;
+    pendingOpen = null;
+    novitaClose(false);
+    novitaList.innerHTML = '';
+    novitaUpdateBadges();
+    clearHash();
+    showEntry();
+  }
   function showPasswordStep(channel){
-    selected = channel;
+    selected = channel || null;
     gate.hidden = false;
+    entryStep.hidden = true;
     picker.hidden = true;
     passwordStep.hidden = false;
     biometricStep.hidden = true;
-    channelNameEl.textContent = CHANNEL_NAMES[channel];
+    gateBrand.hidden = false;
+    gateBell.hidden = true;
+    gateLockBtn.hidden = true;
+    channelWrap.hidden = !channel;
+    channelNameEl.textContent = channel ? CHANNEL_NAMES[channel] : '';
     gateError.classList.remove('show');
     bioStatus.hidden = true;
     gateInput.value = '';
@@ -3517,34 +3678,31 @@
   function chooseChannel(channel, hash, viaGesture){
     if (busy || !CHANNELS[channel]) return;
     pendingHash = hash || null;
-    /* Already unlocked this session (same password, or this channel's own
-       password entered earlier): open straight away. If the remembered
-       password does not fit this channel, fall through to the prompt —
-       which is also how a future per-channel password would behave. */
-    if (keyCache[channel] || lastPassword) {
-      busy = true;
-      tiles.forEach(function(t){
-        t.disabled = true;
-        if (t.getAttribute('data-channel') === channel) t.setAttribute('aria-busy','true');
-      });
-      unlock(channel, lastPassword).then(function(htmlText){
-        busy = false;
-        resetTiles();
-        openChannel(channel, htmlText);
-      }).catch(function(){
-        busy = false;
-        resetTiles();
-        showPasswordStep(channel);
-      });
-    } else if (viaGesture && biometricRecord()) {
-      /* Face ID / fingerprint instead of typing. Only on a real tap:
-         a deep link arriving on load must not fire the system prompt
-         uninvited -- it lands on the password step, biometric button
-         first. Cancelling falls back to the password field. */
-      attemptBiometricUnlock(channel, false);
-    } else {
-      showPasswordStep(channel);
+    /* Before entry (deep link): remember where to land and show the
+       entry page; Entra asks password / Face ID, then opens it. */
+    if (!sessionUnlocked && !keyCache[channel] && !lastPassword) {
+      pendingChannel = channel;
+      showEntry();
+      return;
     }
+    /* Already entered this session: open straight away with the
+       remembered password. If it does not fit this channel, fall
+       through to the prompt -- which is also how a future
+       per-channel password would behave. */
+    busy = true;
+    tiles.forEach(function(t){
+      t.disabled = true;
+      if (t.getAttribute('data-channel') === channel) t.setAttribute('aria-busy','true');
+    });
+    unlock(channel, lastPassword).then(function(htmlText){
+      busy = false;
+      resetTiles();
+      openChannel(channel, htmlText);
+    }).catch(function(){
+      busy = false;
+      resetTiles();
+      showPasswordStep(channel);
+    });
   }
   function resetTiles(){
     tiles.forEach(function(t){ t.disabled = false; t.removeAttribute('aria-busy'); });
@@ -3555,18 +3713,26 @@
       chooseChannel(tile.getAttribute('data-channel'), null, true);
     });
   });
+  enterBtn.addEventListener('click', function(){
+    if (busy) return;
+    /* Face ID / fingerprint if activated on this device, otherwise
+       the password field. Cancelling biometrics lands there too. */
+    if (biometricRecord()) attemptBiometricUnlock(null, false);
+    else showPasswordStep(null);
+  });
   document.getElementById('gate-back').addEventListener('click', function(){
     selected = null;
+    pendingChannel = null;
     pendingHash = null;
     pendingOpen = null;
-    pendingNovita = false;
     clearHash();
-    showPicker();
+    if (sessionUnlocked) showHome();
+    else showEntry();
   });
 
   gateForm.addEventListener('submit', function(event){
     event.preventDefault();
-    if (busy || !selected) return;
+    if (busy) return;
     if (!window.crypto || !crypto.subtle) {
       gateError.textContent = 'Questo browser non supporta l\u2019apertura sicura. Apri la dashboard dal suo link https.';
       gateError.classList.add('show');
@@ -3578,48 +3744,36 @@
     gateSubmit.disabled = true;
     gateSubmit.textContent = 'Verifica\u2026';
     gateError.classList.remove('show');
-    unlock(channel, password).then(function(htmlText){
+    function submitDone(){
       busy = false;
       gateSubmit.disabled = false;
       gateSubmit.textContent = 'Entra';
       gateInput.value = '';
-      maybeOfferBiometric(channel, htmlText, password);
-    }).catch(function(){
-      busy = false;
-      gateSubmit.disabled = false;
-      gateSubmit.textContent = 'Entra';
+    }
+    var attempt = channel
+      ? unlock(channel, password).then(function(htmlText){
+          sessionUnlocked = true;
+          submitDone();
+          maybeOfferBiometric(channel, htmlText, password);
+        })
+      : entryUnlock(password).then(function(){
+          submitDone();
+          maybeOfferBiometric(null, null, password);
+        });
+    attempt.catch(function(){
+      submitDone();
       gateError.textContent = 'Password errata. Riprova.';
       gateError.classList.add('show');
-      gateInput.value = '';
       gateInput.focus();
     });
   });
 
   document.getElementById('bar-sections').addEventListener('click', function(){
     clearHash();
-    showPicker();
+    showHome();
   });
-  document.getElementById('bar-lock').addEventListener('click', function(){
-    keyCache = {};
-    lastPassword = null;
-    CRUSCOTTO = null;
-    cruscottoPromise = null;
-    /* Drop the decrypted private lists too: while locked, the bell
-       panel shows only the count and the Sblocca button. */
-    privateLoaded = false;
-    privatePromise = null;
-    UPDATES = [];
-    COMUNICAZIONI = [];
-    TURNI = [];
-    SCADENZE_PRODOTTI = [];
-    pendingNovita = false;
-    novitaUpdateBadges();
-    selected = null;
-    pendingHash = null;
-    pendingOpen = null;
-    clearHash();
-    showPicker();
-  });
+  document.getElementById('bar-lock').addEventListener('click', lockSession);
+  gateLockBtn.addEventListener('click', lockSession);
 
   /* Refresh button: a real, visible hard refresh.
      A plain location.reload() was NOT enough in the installed app: the
@@ -3793,7 +3947,7 @@
      only after unlocking; NOVITA_META below mirrors ONLY their ids
      and dates (plus the ids/dates of comunicazione/turni entries
      that generate a bell entry) so the badge counts unexpired,
-     unseen entries before unlock too. Whenever an entry is added,
+     unseen entries. Whenever an entry is added,
      add its { id, date } to NOVITA_META in the same publish.
      Keep entries generic anyway: name only the
      section and the kind of change, never campaign, product, people,
@@ -3807,14 +3961,11 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [];
-  var pendingNovita = false;  // reopen Novita' after unlock (Sblocca)
   /* Badge metadata only: id + date of every bell entry (hand-written
      UPDATES plus generated comunicazione/turni entries). No titles,
      no text, no channel: the entries themselves stay encrypted in
-     PRIVATE_PAYLOAD and render only after unlock. Tapping the bell
-     before unlock opens the panel with only the count and a
-     Sblocca button (password / Face ID step, then the panel
-     reopens with the entries) and does NOT mark anything seen. */
+     PRIVATE_PAYLOAD and render only after entry. The bell itself
+     appears on the homepage, after the Entra unlock. */
   var NOVITA_META = [
     { id: 23, date: '21 dicembre 2026' },
     { id: 22, date: '21 dicembre 2026' },
@@ -3840,7 +3991,7 @@
      unlock) by initAziendaSections below, so the encrypted
      organigramma payload stays untouched.
      How entries get here: they are sent from "La Direzione" on the
-     start screen (Tipo di invio: Turni / Comunicazione / Altro) into
+     homepage (Tipo di invio: Turni / Comunicazione / Altro) into
      the direzione inbox. The inbox check that reads that box publishes
      them here and republishes the dashboard:
        - tipo "Comunicazione" -> add an entry at the TOP of
@@ -4006,34 +4157,6 @@
   function novitaRender(){
     novitaList.innerHTML = '';
     var updates = allUpdates();
-    if (!privateLoaded) {
-      /* Locked: no entry titles or text, only the count and a
-         Sblocca button that goes to the password / Face ID step.
-         After a successful unlock the panel reopens with the
-         entries (see openChannel). Nothing is marked seen here. */
-      var locked = document.createElement('div');
-      locked.className = 'novita-locked';
-      var lockedText = document.createElement('p');
-      var unread = novitaUnreadCount();
-      lockedText.textContent = unread === 1
-        ? 'C\u2019\u00e8 1 novit\u00e0 da vedere.'
-        : unread > 1
-          ? 'Ci sono ' + unread + ' novit\u00e0 da vedere.'
-          : 'Sblocca per vedere le novit\u00e0.';
-      var unlockBtn = document.createElement('button');
-      unlockBtn.type = 'button';
-      unlockBtn.className = 'novita-unlock-btn';
-      unlockBtn.textContent = 'Sblocca';
-      unlockBtn.addEventListener('click', function(){
-        pendingNovita = true;
-        novitaClose(false);
-        chooseChannel(selected || 'azienda', null, true);
-      });
-      locked.appendChild(lockedText);
-      locked.appendChild(unlockBtn);
-      novitaList.appendChild(locked);
-      return;
-    }
     if (!updates.length) {
       var empty = document.createElement('p');
       empty.className = 'novita-empty';
@@ -4169,12 +4292,6 @@
     window.scrollTo(0, 0);
     if (hash && applyHash(hash)) return;
     barTitle.focus({ preventScroll:true });
-    /* Came from the bell's Sblocca button: show the entries now
-       that the dashboard is unlocked (badge clears as usual). */
-    if (pendingNovita) {
-      pendingNovita = false;
-      novitaOpen(document.querySelector('#channel-bar .bell-btn'));
-    }
   }
 
   /* ---- behaviour inside an unlocked channel (as before) ---- */
@@ -5808,6 +5925,12 @@
     var channel = HASH_CHANNEL[id];
     if (!channel) return;
     if (current === channel) { applyHash(location.hash); return; }
+    if (!sessionUnlocked) {
+      pendingChannel = channel;
+      pendingHash = location.hash;
+      showEntry();
+      return;
+    }
     root.innerHTML = '';
     root.hidden = true;
     bar.hidden = true;
