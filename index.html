@@ -2854,8 +2854,9 @@
      the password that opened a channel and only then fills the UPDATES /
      COMUNICAZIONI / TURNI / SCADENZE_PRODOTTI lists below, so none of
      that content is readable in the page source before the password.
-     The bell badge therefore appears only after the first unlock of the
-     session. To edit: decrypt this payload with the shared password
+     Only the bell badge metadata (entry ids + dates, NOVITA_META
+     below) sits outside, so the badge can show before unlock without
+     revealing any entry title or text. To edit: decrypt this payload with the shared password
      (trimmed), edit the JSON ({ updates, comunicazioni, turni,
      scadenze }), re-encrypt with a fresh salt and IV, replace only this
      payload. Never write the data or the password in plain text here. */
@@ -3705,7 +3706,12 @@
      the channel + section hash it leads to (e.g. campagne / #mccafe,
      hospitality / #divise, azienda, cruscotto).
      Entries live encrypted in PRIVATE_PAYLOAD (above) and are read
-     only after unlocking, but keep them generic anyway: name only the
+     only after unlocking; NOVITA_META below mirrors ONLY their ids
+     and dates (plus the ids/dates of comunicazione/turni entries
+     that generate a bell entry) so the badge counts unexpired,
+     unseen entries before unlock too. Whenever an entry is added,
+     add its { id, date } to NOVITA_META in the same publish.
+     Keep entries generic anyway: name only the
      section and the kind of change, never campaign, product, people,
      code or link details.
      Entries disappear on their own after seven days (see
@@ -3717,6 +3723,27 @@
      no channel content is ever stored; if storage is unavailable the
      badge simply clears for the session. */
   var UPDATES = [];
+  /* Badge metadata only: id + date of every bell entry (hand-written
+     UPDATES plus generated comunicazione/turni entries). No titles,
+     no text, no channel: the entries themselves stay encrypted in
+     PRIVATE_PAYLOAD and render only after unlock. Tapping the bell
+     before unlock opens the panel with an unlock prompt and does
+     NOT mark anything seen. */
+  var NOVITA_META = [
+    { id: 22, date: '21 dicembre 2026' },
+    { id: 21, date: '21 dicembre 2026' },
+    { id: 20, date: '21 dicembre 2026' },
+    { id: 19, date: '21 dicembre 2026' },
+    { id: 18, date: '21 dicembre 2026' },
+    { id: 17, date: '21 dicembre 2026' },
+    { id: 16, date: '20 dicembre 2026' },
+    { id: 15, date: '20 dicembre 2026' },
+    { id: 14, date: '20 dicembre 2026' },
+    { id: 13, date: '20 dicembre 2026' },
+    { id: 12, date: '20 dicembre 2026' },
+    { id: 11, date: '20 dicembre 2026' },
+    { id: 7, date: '20 dicembre 2026' }
+  ];
 
   /* =====================================================================
      Azienda: Comunicazioni e Turni
@@ -3868,7 +3895,12 @@
   var novitaOpener = null;
 
   function novitaUnreadCount(){
-    return allUpdates().filter(function(entry){ return entry.id > novitaSeenId; }).length;
+    /* Before unlock the entries are still encrypted, so count from
+       the id/date metadata; after unlock count the real entries.
+       Both apply the same seven-day expiry and seen-state. */
+    var entries = privateLoaded ? allUpdates()
+      : NOVITA_META.filter(novitaIsFresh);
+    return entries.filter(function(entry){ return entry.id > novitaSeenId; }).length;
   }
   function novitaUpdateBadges(){
     var count = novitaUnreadCount();
