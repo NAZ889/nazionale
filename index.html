@@ -778,6 +778,20 @@
     margin:0;padding:26px 20px 30px;text-align:center;
     font-size:15.5px;font-weight:800;color:var(--muted);
   }
+  .novita-empty.has-more{padding-bottom:6px}
+  .novita-more-wrap{padding:14px 20px 18px}
+  .novita-more{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    min-height:48px;padding:12px 16px;border-radius:14px;cursor:pointer;
+    background:var(--surface2);border:1px solid var(--line);color:var(--ink);
+    font:inherit;font-size:15px;font-weight:800;letter-spacing:-.01em;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .novita-more:hover{border-color:var(--yellow)}
+  .novita-more:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  .novita-more-chevron{font-size:13px;line-height:1;transition:transform .15s ease}
+  .novita-more[aria-expanded="true"] .novita-more-chevron{transform:rotate(180deg)}
+  @media (prefers-reduced-motion:reduce){.novita-more-chevron{transition:none}}
   .novita-list-end{height:8px}
   @media (max-width:640px){
     /* Su telefono il pannello sale dal basso, a portata di pollice */
@@ -790,6 +804,7 @@
     .novita-head{padding:16px 18px 12px}
     .novita-entry{padding:14px 18px;min-height:64px}
     .novita-date{padding-left:18px;padding-right:18px}
+    .novita-more-wrap{padding-left:18px;padding-right:18px}
   }
   @media print{#novita-overlay,.bell-btn,#refresh-overlay,#refresh-toast,.refresh-btn{display:none!important}}
   nav.jump{top:58px}
@@ -1866,6 +1881,10 @@
   .novita-text{color:var(--app-muted)}
   .novita-arrow{border-color:var(--app-border-strong);background:rgba(255,255,255,.05);color:var(--app-muted)}
   .novita-empty{color:var(--app-muted)}
+  .novita-more{
+    background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff;
+  }
+  .novita-more:hover{background:rgba(255,255,255,.11);border-color:rgba(255,199,44,.55)}
   .refresh-card{
     background:var(--app-surface);border:1px solid var(--app-border-strong);
     border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--app-text);
@@ -4584,6 +4603,43 @@
   var novitaCloseBtn = document.getElementById('novita-close');
   var bellBtns = Array.prototype.slice.call(document.querySelectorAll('.bell-btn'));
   var novitaOpener = null;
+  var novitaShowOlder = false;
+
+  /* Only today's entries show by default; older ones (still inside
+     the seven-day expiry) sit behind a "Vedi le precedenti" button
+     at the end of the list. "Today" is the Europe/Rome calendar
+     day, whatever timezone the device is in. Entry dates are the
+     Italian display form ('22 dicembre 2026'); an ISO date is
+     accepted too. An unreadable date counts as today, so it is
+     never hidden. Badge counting and expiry are unchanged. */
+  function novitaEntryDayKey(entry){
+    var raw = String(entry.date || '').trim();
+    var iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+    if (iso) return Number(iso[1]) * 10000 + Number(iso[2]) * 100 + Number(iso[3]);
+    var match = /^(\d{1,2})\s+([a-z\u00e0]+)\s+(\d{4})$/i.exec(raw);
+    if (!match) return null;
+    var month = NOVITA_MONTHS[match[2].toLowerCase()];
+    if (month === undefined) return null;
+    return Number(match[3]) * 10000 + (month + 1) * 100 + Number(match[1]);
+  }
+  function novitaTodayKey(){
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Rome', year: 'numeric', month: 'numeric', day: 'numeric'
+      }).formatToParts(new Date());
+      var got = {};
+      parts.forEach(function(part){ got[part.type] = Number(part.value); });
+      if (got.year && got.month && got.day) {
+        return got.year * 10000 + got.month * 100 + got.day;
+      }
+    } catch(e){}
+    var now = new Date();
+    return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  }
+  function novitaIsOlder(entry, todayKey){
+    var key = novitaEntryDayKey(entry);
+    return key !== null && key < todayKey;
+  }
 
   function novitaUnreadCount(){
     /* Before unlock the entries are still encrypted, so count from
@@ -4616,8 +4672,23 @@
       novitaList.appendChild(empty);
       return;
     }
+    var todayKey = novitaTodayKey();
+    var todayEntries = updates.filter(function(entry){
+      return !novitaIsOlder(entry, todayKey);
+    });
+    var olderEntries = updates.filter(function(entry){
+      return novitaIsOlder(entry, todayKey);
+    });
+    if (!todayEntries.length) {
+      var noneToday = document.createElement('p');
+      noneToday.className = 'novita-empty' + (olderEntries.length ? ' has-more' : '');
+      noneToday.textContent = 'Nessuna novità oggi.';
+      novitaList.appendChild(noneToday);
+    }
     var lastDate = null;
-    updates.forEach(function(entry){
+    var visible = novitaShowOlder ? todayEntries.concat(olderEntries)
+                                   : todayEntries;
+    visible.forEach(function(entry){
       if (entry.date !== lastDate) {
         lastDate = entry.date;
         var heading = document.createElement('p');
@@ -4667,9 +4738,36 @@
       }
       novitaList.appendChild(item);
     });
+    if (olderEntries.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'novita-more-wrap';
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'novita-more';
+      more.setAttribute('aria-expanded', novitaShowOlder ? 'true' : 'false');
+      var label = document.createElement('span');
+      label.textContent = novitaShowOlder
+        ? 'Nascondi le precedenti'
+        : 'Vedi le precedenti (' + olderEntries.length + ')';
+      var chevron = document.createElement('span');
+      chevron.className = 'novita-more-chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '\u25be';
+      more.appendChild(label);
+      more.appendChild(chevron);
+      more.addEventListener('click', function(){
+        novitaShowOlder = !novitaShowOlder;
+        novitaRender();
+        var again = novitaList.querySelector('.novita-more');
+        if (again) again.focus({ preventScroll:true });
+      });
+      wrap.appendChild(more);
+      novitaList.appendChild(wrap);
+    }
   }
   function novitaOpen(opener){
     novitaOpener = opener || null;
+    novitaShowOlder = false;
     /* Render first, so this viewing still highlights what is new, then
        mark everything seen so the badge clears from now on. */
     novitaRender();
@@ -4690,6 +4788,7 @@
     if (novitaOverlay.hidden) return;
     novitaOverlay.hidden = true;
     document.body.style.overflow = '';
+    novitaShowOlder = false;
     if (restoreFocus && novitaOpener) novitaOpener.focus({ preventScroll:true });
     novitaOpener = null;
   }
