@@ -4604,10 +4604,13 @@
   var bellBtns = Array.prototype.slice.call(document.querySelectorAll('.bell-btn'));
   var novitaOpener = null;
   var novitaShowOlder = false;
+  var novitaSeenAtOpen = null;
 
-  /* Only today's entries show by default; older ones (still inside
-     the seven-day expiry) sit behind a "Vedi le precedenti" button
-     at the end of the list. "Today" is the Europe/Rome calendar
+  /* Visible by default: today's entries plus any unread ones, even
+     from previous days. Older AND already-seen entries (still
+     inside the seven-day expiry) sit behind a "Vedi le precedenti"
+     button at the end of the list; no button when nothing is
+     hidden. "Today" is the Europe/Rome calendar
      day, whatever timezone the device is in. Entry dates are the
      Italian display form ('22 dicembre 2026'); an ISO date is
      accepted too. An unreadable date counts as today, so it is
@@ -4673,11 +4676,15 @@
       return;
     }
     var todayKey = novitaTodayKey();
+    /* Seen-state as it was when the panel opened: opening marks
+       everything seen for the badge, but must not reshuffle this
+       viewing or drop the "Nuovo" pills on toggle. */
+    var seenId = novitaSeenAtOpen === null ? novitaSeenId : novitaSeenAtOpen;
     var todayEntries = updates.filter(function(entry){
-      return !novitaIsOlder(entry, todayKey);
+      return !novitaIsOlder(entry, todayKey) || entry.id > seenId;
     });
     var olderEntries = updates.filter(function(entry){
-      return novitaIsOlder(entry, todayKey);
+      return novitaIsOlder(entry, todayKey) && entry.id <= seenId;
     });
     if (!todayEntries.length) {
       var noneToday = document.createElement('p');
@@ -4696,7 +4703,7 @@
         heading.textContent = entry.date;
         novitaList.appendChild(heading);
       }
-      var isNew = entry.id > novitaSeenId;
+      var isNew = entry.id > seenId;
       var item = document.createElement(entry.channel ? 'button' : 'div');
       if (entry.channel) item.type = 'button';
       item.className = 'novita-entry' + (isNew ? ' is-new' : '');
@@ -4768,6 +4775,7 @@
   function novitaOpen(opener){
     novitaOpener = opener || null;
     novitaShowOlder = false;
+    novitaSeenAtOpen = novitaSeenId;
     /* Render first, so this viewing still highlights what is new, then
        mark everything seen so the badge clears from now on. */
     novitaRender();
@@ -4789,6 +4797,7 @@
     novitaOverlay.hidden = true;
     document.body.style.overflow = '';
     novitaShowOlder = false;
+    novitaSeenAtOpen = null;
     if (restoreFocus && novitaOpener) novitaOpener.focus({ preventScroll:true });
     novitaOpener = null;
   }
