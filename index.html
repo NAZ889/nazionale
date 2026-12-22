@@ -4860,8 +4860,9 @@
      actions and reminders (deadlines, prep, launches/closings
      today, code activations, opt-outs, uniforms to hand over,
      holidays starting/ending today, a bulletin that came out
-     today, a fresh communication, and a comunicazione whose
-     action day is today, see below). Under it, a Domani preview
+     today, a comunicazione published today, and a comunicazione
+     whose action day is today -- never a comunicazione repeated
+     on other days, see below). Under it, a Domani preview
      showing ONLY tomorrow's turno and a small "Piano di Domani"
      button; the button opens tomorrow's piano (same details-only
      logic computed for tomorrow, relative to the plan day) in a
@@ -5243,15 +5244,21 @@
       items.push(item);
     });
 
-    /* Comunicazioni: one whose action day is today belongs in
-       the plan today (structured oggi date first, parsed Italian
-       date as safety net). A fresh one (last three days) is also
-       a reminder on its publish days, unless its action day is
-       today, when the dated row already covers it. */
+    /* Comunicazioni (Momo, 22 Dec 2026): a comunicazione shows
+       in the plan ONLY on the day it is published, and/or on
+       the specific relevant/action day stamped or parsed from
+       it -- never as a reminder repeating on the days in
+       between or after. `today` here is the plan day (06:00
+       Europe/Rome rollover), or tomorrow for the Domani plan,
+       so the same rule covers both. If publish day and action
+       day coincide, one row only (the action line wins). */
     var comShown = {};
     (COMUNICAZIONI || []).forEach(function(entry){
       oggiComActionDays(entry).forEach(function(action){
         if (action.iso !== today) return;
+        var key = entry.id + '|' + (action.testo || '');
+        if (comShown[key]) return;
+        comShown[key] = true;
         comShown[entry.id] = true;
         items.push({ icon:'mega', tone:'blue',
           bold:'Comunicazione: ',
@@ -5259,17 +5266,17 @@
           go:{ channel:'azienda', hash:'#comunicazioni' } });
       });
     });
-    var latestCom = (COMUNICAZIONI || [])[0];
-    if (!isTomorrow && latestCom && !comShown[latestCom.id]) {
-      var comIso = oggiParseItalian(latestCom.date);
-      if (comIso && comIso >= oggiAddDays(today, -3) &&
-          comIso <= today) {
+    (COMUNICAZIONI || []).forEach(function(entry){
+      if (comShown[entry.id]) return;
+      var comIso = /^\d{4}-\d{2}-\d{2}$/.test(entry.date || '')
+        ? entry.date : oggiParseItalian(entry.date);
+      if (comIso === today) {
         items.push({ icon:'mega', tone:'blue',
           bold:'Comunicazione: ',
-          text:'“' + latestCom.text + '” (' + oggiFmt(comIso) + ')',
+          text:'“' + entry.text + '”',
           go:{ channel:'azienda', hash:'#comunicazioni' } });
       }
-    }
+    });
 
     /* The bulletin only on the day it comes out. */
     if (data.fastNews && data.fastNews.numero &&
