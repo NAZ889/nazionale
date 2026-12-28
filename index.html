@@ -5569,10 +5569,45 @@
     .addEventListener('click', openOggi);
   oggiRefreshButton();
 
+  /* "Tutte le date operative, in ordine": a row disappears on its
+     own once its date has passed. Rows carry data-until (ISO end
+     date); an unstamped row is read from its Italian date label
+     (last day/month shown). The plan day rolls over at 06:00
+     Europe/Rome, like Oggi, so a row stays visible through its
+     own day. If every row has passed, the whole section hides. */
+  function pruneOpsList(){
+    var list = root.querySelector('.ops-list');
+    if (!list) return;
+    var today = oggiPlanDate();
+    var months = {gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
+    list.querySelectorAll('li').forEach(function(li){
+      var until = li.getAttribute('data-until');
+      if (!until) {
+        var label = li.querySelector('.ops-date');
+        var text = label ? label.textContent.toLowerCase() : '';
+        var found = null, m;
+        var re = /(\d{1,2})\s*(gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)/g;
+        while ((m = re.exec(text)) !== null) found = m;
+        if (!found) return;
+        var year = Number(today.slice(0,4)), month = months[found[2]];
+        if (month >= 10 && Number(today.slice(5,7)) <= 3) year -= 1;
+        if (month <= 3 && Number(today.slice(5,7)) >= 10) year += 1;
+        until = year + '-' + String(month).padStart(2,'0') + '-' + String(found[1]).padStart(2,'0');
+      }
+      if (until < today) li.remove();
+    });
+    if (!list.querySelector('li')) {
+      var card = list.closest('.ops-card');
+      var head = card && card.previousElementSibling;
+      if (card) card.hidden = true;
+      if (head && head.classList.contains('sub-head')) head.hidden = true;
+    }
+  }
   function openChannel(channel, htmlText){
     current = channel;
     selected = null;
     root.innerHTML = htmlText;
+    pruneOpsList();
     gate.hidden = true;
     bar.hidden = false;
     root.hidden = false;
