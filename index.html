@@ -4076,6 +4076,7 @@
     });
   }
   function afterEntryUnlock(){
+    if (window.__usagePing) window.__usagePing('unlock', null);
     if (pendingChannel) {
       var channel = pendingChannel;
       var hash = pendingHash;
@@ -5513,6 +5514,7 @@
     return section;
   }
   function openOggi(){
+    if (window.__usagePing) window.__usagePing('open', 'oggi');
     if (!sessionUnlocked || busy) return;
     var render = function(){
       if (!sessionUnlocked) return;
@@ -5605,6 +5607,7 @@
   }
   function openChannel(channel, htmlText){
     current = channel;
+    if (window.__usagePing) window.__usagePing('open', channel);
     selected = null;
     root.innerHTML = htmlText;
     pruneOpsList();
@@ -7579,6 +7582,33 @@
       .then(function(reg){ return reg.update(); })
       .catch(function(){});
   }
+</script>
+<script>
+  /* Anonymous usage counter (Momo, 2026-12-30): random device id,
+     event and section only. No names, no content, nothing shown.
+     Fire-and-forget: failures are silent and never block the app. */
+  window.__usagePing = function(event, section){
+    try {
+      var id = null;
+      try {
+        id = localStorage.getItem('nazionale-device-v1');
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+          localStorage.setItem('nazionale-device-v1', id);
+        }
+      } catch(e) { id = 'unknown-device'; }
+      fetch('https://mybroabrwejzajnhgoez.supabase.co/rest/v1/dashboard_usage', {
+        method: 'POST', keepalive: true,
+        headers: {
+          'apikey': 'sb_publishable_XUSTe7xWIx-smDhOiI8L6g_txZUVfeq',
+          'Authorization': 'Bearer sb_publishable_XUSTe7xWIx-smDhOiI8L6g_txZUVfeq',
+          'Content-Type': 'application/json', 'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ device_id: id, event: event, section: section || null })
+      }).catch(function(){});
+    } catch(e) {}
+  };
 </script>
 </body>
 </html>
